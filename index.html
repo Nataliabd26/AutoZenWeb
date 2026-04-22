@@ -3,107 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoZen | Alquiler de coches</title>
+    <title>AutoZen - Catálogo Premium</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        zenPrimary: '#6366f1', // Indigo elegante
-                        zenBg: '#f8fafc'
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        .hero-gradient {
-            background: linear-gradient(135deg, #ebf2ff 0%, #ffffff 100%);
-        }
+        /* Suavizado de transiciones globales */
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
     </style>
 </head>
-<body class="bg-slate-50 font-sans">
+<body class="bg-white text-slate-900 font-sans">
 
-    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100">
+    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-zenPrimary rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="bg-[#0f172a] p-2 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
                 </div>
-                <span class="text-2xl font-bold tracking-tight text-slate-800 tracking-tighter">AutoZen</span>
+                <span class="text-2xl font-black tracking-tighter italic">AutoZen</span>
             </div>
 
-            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-                <a href="#" class="hover:text-zenPrimary transition-colors">Inicio</a>
-                <a href="#" class="hover:text-zenPrimary transition-colors">Reservas</a>
-                <a href="#" class="hover:text-zenPrimary transition-colors">Vehículos</a>
-                <a href="#" class="hover:text-zenPrimary transition-colors">Filiales</a>
-            </div>
+            <nav id="user-menu-central" class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-600">
+                <a href="reservas.html" class="hover:text-blue-600 transition-colors">Mis Reservas</a>
+                <a href="favoritos.html" class="hover:text-blue-600 transition-colors">Mis Favoritos</a>
+                <a href="perfil.html" class="hover:text-blue-600 transition-colors">Perfil Usuario</a>
+            </nav>
 
-            <div id="auth-nav">
-                </div>
+            <nav id="auth-nav" class="flex items-center gap-4">
+                </nav>
         </div>
-    </nav>
+    </header>   
 
-    <section class="hero-gradient pt-16 pb-24 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-            <div class="relative z-10">
-                <h1 class="text-5xl lg:text-6xl font-black text-slate-900 leading-[1.1] mb-6">
-                    Alquiler de coches <br><span class="text-zenPrimary">sin complicaciones</span>
+    <main class="pt-32 pb-20">
+        
+        <section class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center mb-24">
+            <div class="space-y-6">
+                <h1 class="text-6xl font-black leading-[1.1] text-slate-900">
+                    Alquiler de coches <br>
+                    <span class="text-blue-600 italic">sin complicaciones</span>
                 </h1>
-                <p class="text-lg text-slate-500 mb-10 max-w-md">
-                    Descubre la forma más sencilla de alquilar vehículos en Madrid, Barcelona y Sevilla con nuestra plataforma.
+                <p class="text-lg text-slate-400 font-medium max-w-md">
+                    Descubre la forma más sencilla de alquilar vehículos premium en Madrid, Barcelona y Sevilla con nuestra plataforma.
                 </p>
+            </div>
+            <div class="rounded-[3rem] overflow-hidden shadow-2xl">
+                <img src="assets/img/hero.jpg" class="w-full h-[400px] object-cover" 
+                     onerror="this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=1000'">
+            </div>
+        </section>
 
-                <div class="bg-white p-8 rounded-3xl shadow-2xl shadow-indigo-100 border border-slate-100">
-                    <h2 class="text-lg font-bold text-slate-800 mb-6">Encuentra tu vehículo ideal</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-2">
-                            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ubicación</label>
-                            <select id="select-ciudad" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm focus:ring-2 focus:ring-zenPrimary transition-all">
-                                <option value="">Selecciona una ciudad</option>
-                                <option value="Madrid">Madrid</option>
-                                <option value="Barcelona">Barcelona</option>
-                                <option value="Sevilla">Sevilla</option>
-                            </select>
-                        </div>
-                        <div class="space-y-2">
-                            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tipo de vehículo</label>
-                            <select class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm focus:ring-2 focus:ring-zenPrimary transition-all">
-                                <option>Todos los vehículos</option>
-                            </select>
-                        </div>
+        <section class="max-w-7xl mx-auto px-6">
+            <div class="mb-10">
+                <h2 class="text-3xl font-black text-slate-900">Vehículos destacados</h2>
+                <p class="text-slate-400 font-medium mt-1">Descubre nuestra selección premium para tu próximo viaje.</p>
+            </div>
+
+            <div id="vehicle-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-50 py-10 border-t border-slate-100 mt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center text-slate-400 text-sm font-bold tracking-tight">
+            &copy; 2026 AUTOZEN WEB - PROYECTO TFG
+        </div>
+    </footer>
+
+    <template id="vehicle-card-template">
+        <div class="vehicle-card bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all border border-slate-50 group">
+            <div class="relative h-56 overflow-hidden bg-slate-100">
+                <img src="" alt="" class="card-img w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-500">
+                <div class="card-transmission absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-500">
                     </div>
-                    <button class="w-full mt-8 bg-zenPrimary text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200">
-                        Buscar vehículos disponibles
+            </div>
+
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="card-title text-xl font-bold text-slate-900"></h3>
+                        <p class="text-sm text-slate-400 flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span class="card-city"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mt-6 pt-6 border-t border-slate-50">
+                    <div>
+                        <span class="card-price text-3xl font-black text-blue-600"></span>
+                        <span class="text-slate-400 text-xs font-bold">/ día</span>
+                    </div>
+                    <button class="reserve-btn bg-slate-900 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-600 transition-colors shadow-lg shadow-slate-200">
+                        Reservar
                     </button>
                 </div>
             </div>
-
-            <div class="relative hidden lg:block">
-                <div class="absolute -right-20 top-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-indigo-100/50 rounded-full blur-3xl"></div>
-                <img src="https://images.unsplash.com/photo-1617469767053-d3b523a0b982?auto=format&fit=crop&q=80&w=1000" class="relative z-10 w-full drop-shadow-2xl" alt="Hero Car">
-            </div>
         </div>
-    </section>
-
-    <section class="max-w-7xl mx-auto px-6 py-24">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-                <h2 class="text-3xl font-black text-slate-900 mb-2">Vehículos destacados</h2>
-                <p class="text-slate-500 italic">Descubre nuestra selección de vehículos premium para tu próximo viaje.</p>
-            </div>
-            <a href="#" class="text-zenPrimary font-bold flex items-center gap-2 hover:underline">
-                Ver todos los vehículos 
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-            </a>
-        </div>
-
-        <div id="vehicle-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            </div>
-    </section>
+    </template>
 
     <script type="module" src="src/app.js"></script>
+
 </body>
 </html>

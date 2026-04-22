@@ -84,21 +84,25 @@ export class VehicleRepository extends VehicleRepositoryInterface {
     async saveReservation(data) {
     try {
         const formData = new FormData();
-        formData.append('id_usuario', data.idUsuario);
-        formData.append('id_vehiculo', data.idVehiculo);
-        formData.append('fecha_inicio', data.fechaInicio);
-        formData.append('fecha_fin', data.fechaFin);
-        formData.append('precio_total', data.precioTotal);
+        // Mapeamos a los nombres exactos de addReservation.php
+        formData.append('UsuarioID', data.idUsuario);
+        formData.append('VehiculoID', data.idVehiculo);
+        formData.append('FechaInicio', data.fechaInicio);
+        formData.append('HoraInicio', data.horaInicio);
+        formData.append('FechaFin', data.fechaFin);
+        formData.append('HoraFin', data.horaFin);
+        formData.append('MetodoPago', data.metodoPago);
+        formData.append('ImporteTotal', data.precioTotal);
 
-        // Ruta hacia añadir reserva
         const response = await fetch(`${this.baseUrl}reservas/addReservation.php`, {
             method: 'POST',
             body: formData
         });
+        
         return await response.json();
     } catch (error) {
         console.error("Error al guardar reserva:", error);
-        return { success: false, message: "Error de conexión" };
+        return { success: false, message: "Error de red o servidor" };
     }
 }
 }

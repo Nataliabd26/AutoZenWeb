@@ -1,33 +1,48 @@
-import { Usuario } from '../../Domain/Entities/Usuario.js';
-import { UserRepositoryInterface } from '../../Domain/Interfaces/UserRepositoryInterface.js';
+/**
+ * src/Infrastructure/Controllers/UserController.js
+ * Controlador encargado de la gestión de usuarios y sesiones.
+ */
+import { LoginUser } from '../../Application/UseCases/LoginUser.js';
+import { UserRepository } from '../Repositories/UserRepository.js'; 
 
-export class UserRepository extends UserRepositoryInterface {
+export class UserController {
     constructor() {
-        super();
-        this.baseUrl = 'api/routes/usuarios/';
+        const repository = new UserRepository();
+        this.loginUseCase = new LoginUser(repository);
     }
 
-    async login(email, password) {
+    /**
+     * Gestiona el proceso de login llamando al caso de uso.
+     * Si tiene éxito, guarda al usuario en sessionStorage para mantener la sesión.
+     */
+    async handleLogin(email, password) {
         try {
-            // Según login.php, recibe parámetros por GET
-            const response = await fetch(`${this.baseUrl}login.php?email=${email}&password=${password}`);
-            const data = await response.json();
-
-            // El PHP devuelve un array: [] si falla, [{...}] si acierta
-            if (data && data.length > 0) {
-                const u = data[0];
-                return new Usuario({
-                    id: u.id,
-                    nombre: u.nombre,
-                    apellidos: u.apellidos,
-                    email: u.email,
-                    dni: u.dni
-                });
+            const user = await this.loginUseCase.execute(email, password);
+            if (user) {
+                // Persistimos el objeto usuario en el navegador
+                sessionStorage.setItem('user', JSON.stringify(user));
+                return { success: true, user };
             }
-            return null;
+            return { success: false, message: "Las credenciales no coinciden con nuestros registros." };
         } catch (error) {
-            console.error("Error en el repositorio de usuarios:", error);
-            return null;
+            console.error("Error en el proceso de login:", error);
+            return { success: false, message: error.message };
         }
+    }
+
+    /**
+     * Recupera el usuario logueado actualmente.
+     */
+    getCurrentUser() {
+        const userJson = sessionStorage.getItem('user');
+        return userJson ? JSON.parse(userJson) : null;
+    }
+
+    /**
+     * Cierra la sesión eliminando los datos y refrescando la interfaz.
+     */
+    logout() {
+        sessionStorage.removeItem('user');
+        window.location.reload();
     }
 }
