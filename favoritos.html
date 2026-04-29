@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoZen - Mis Favoritos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 font-sans min-h-screen">
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="bg-[#0f172a] p-2 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-black tracking-tighter italic">AutoZen</span>
+            </div>
+            <nav class="flex items-center gap-8 text-sm font-bold text-slate-600">
+                <a href="index.html" class="hover:text-blue-600 transition-colors">Volver al catálogo</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <!-- Encabezado de la sección -->
+        <div class="mb-12">
+            <h1 class="text-5xl font-black text-slate-900">Mis Favoritos</h1>
+            <p class="text-slate-400 font-medium mt-2">Los vehículos que te han robado el corazón, listos para reservar.</p>
+        </div>
+
+        <!-- Contenedor de Favoritos -->
+        <div id="favorites-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Cargando... (Este contenido se reemplaza por el JS) -->
+            <div class="col-span-full text-center py-20">
+                <div class="animate-spin inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                <p class="text-slate-400 font-bold">Buscando tus favoritos...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 py-12 border-t border-slate-100 mt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center md:text-left">
+            <p class="text-slate-400 text-sm font-bold">&copy; 2026 AUTOZEN WEB - SECCIÓN FAVORITOS</p>
+        </div>
+    </footer>
+
+    <!-- TEMPLATE PARA LAS TARJETAS (Idéntico al de index.html) -->
+    <template id="vehicle-card-template">
+        <div class="vehicle-card bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all border border-slate-50 group">
+            <div class="relative h-56 overflow-hidden bg-slate-50">
+                <!-- El botón de favorito en esta pantalla servirá para "Eliminar" de favoritos -->
+                <button class="favorite-btn absolute top-4 left-4 z-10 p-2 rounded-full bg-white/80 backdrop-blur hover:bg-white transition-all shadow-sm">
+                    <svg class="heart-icon w-5 h-5 text-red-500" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                </button>
+                <img src="" alt="" class="card-img p-4 group-hover:scale-110 transition-transform duration-500">
+                <div class="card-transmission absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-500 shadow-sm"></div>
+            </div>
+            <div class="p-8">
+                <h3 class="card-title text-xl font-bold text-slate-900"></h3>
+                <p class="text-sm text-slate-400 card-city mt-1"></p>
+                <div class="flex items-center justify-between mt-6 pt-6 border-t border-slate-50">
+                    <div>
+                        <span class="card-price text-3xl font-black text-blue-600"></span>
+                        <span class="text-slate-400 text-xs font-bold">/ día</span>
+                    </div>
+                    <button class="reserve-btn bg-[#0f172a] text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-600 transition-all shadow-lg">
+                        Reservar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script type="module" src="src/favorites.js"></script>
+
+</body>
+</html>

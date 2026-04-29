@@ -1,45 +1,60 @@
 <?php
+/**
+ * Procesa el inicio de sesión devolviendo el formato esperado por el Frontend.
+ */
 
-// 1. Configuración de errores (útil en desarrollo)
+// 1. Configuración de errores
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-// 2. Inyectamos los permisos de CORS primero
-// Subimos dos niveles (../../) para salir de 'v1/usuarios' y entrar en 'config'
+// 2. Carga de dependencias y CORS
 require_once "../../config/cors.php"; 
-
-// 3. Cargamos la nueva conexión
 require_once "../../config/conexion.php";
 
-// Recoger email y password vía GET 
+// 3. Recoger credenciales
 $email = isset($_GET['email']) ? $_GET['email'] : '';
 $password = isset($_GET['password']) ? $_GET['password'] : '';
 
-// Preparar la consulta para obtener datos del usuario
-$sql = "SELECT ID, Nombre, Apellidos, Email, Password, DNI FROM Usuarios WHERE Email = ?";
-$consulta = $db->prepare($sql);
-$consulta->execute([$email]);
+header('Content-Type: application/json; charset=utf-8');
 
-$datos = array();
-
-// Si se encontró el usuario
-if ($consulta->rowCount() > 0) {
-    $row = $consulta->fetch(PDO::FETCH_ASSOC);
-
-    // Verificación de la contraseña
-    if (password_verify($password, $row['Password'])) {
-        $datos[] = array(
-            'id' => $row['ID'],
-            'nombre' => $row['Nombre'],
-            'apellidos' => $row['Apellidos'],
-            'email' => $row['Email'],
-            'dni' => $row['DNI']
-        );
+try {
+    if (empty($email) || empty($password)) {
+        echo json_encode(["success" => false, "message" => "Email y contraseña requeridos."]);
+        exit;
     }
+
+    // 4. Consulta a la base de datos
+    $sql = "SELECT ID, Nombre, Apellidos, Email, Password, DNI FROM Usuarios WHERE Email = ? LIMIT 1";
+    $consulta = $db->prepare($sql);
+    $consulta->execute([$email]);
+
+    if ($consulta->rowCount() > 0) {
+        $row = $consulta->fetch(PDO::FETCH_ASSOC);
+
+        if (password_verify($password, $row['Password'])) {
+            
+            // Preparamos el objeto de usuario según la entidad del Frontend
+            $userData = [
+                'id' => $row['ID'],
+                'nombre' => $row['Nombre'],
+                'apellidos' => $row['Apellidos'],
+                'email' => $row['Email'],
+                'dni' => $row['DNI']
+            ];
+
+            // Formato que espera UserRepository.js
+            echo json_encode([
+                "success" => true,
+                "user" => $userData
+            ]);
+        } else {
+            echo json_encode(["success" => false, "message" => "La contraseña es incorrecta."]);
+        }
+    } else {
+        echo json_encode(["success" => false, "message" => "El usuario no existe."]);
+    }
+
+} catch (Throwable $e) {
+    echo json_encode(["success" => false, "message" => "Error de servidor: " . $e->getMessage()]);
 }
-
-// Enviamos la respuesta como JSON
-header('Content-Type: application/json');
-echo json_encode($datos);
-
 ?>

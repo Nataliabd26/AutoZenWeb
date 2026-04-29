@@ -1,5 +1,8 @@
-// Este archivo es el que sabe que existe la carpeta "api/routes/vehiculos/getVehicle.php. 
-// Pide los datos, los recibe y los convierte en objetos de la clase Vehiculo
+/**
+ * src/Infrastructure/Repositories/VehicleRepository.js
+ * Repositorio encargado de la gestión de vehículos y comunicación con la API.
+ * Implementa la interfaz VehicleRepositoryInterface siguiendo Clean Architecture.
+ */
 
 import { Vehiculo } from '../../Domain/Entities/Vehiculo.js';
 import { VehicleRepositoryInterface } from '../../Domain/Interfaces/VehicleRepositoryInterface.js';
@@ -7,23 +10,41 @@ import { VehicleRepositoryInterface } from '../../Domain/Interfaces/VehicleRepos
 export class VehicleRepository extends VehicleRepositoryInterface {
     constructor() {
         super();
+        /**
+         * Ruta base para las peticiones de vehículos.
+         * Se asume que el archivo JS se ejecuta desde la raíz del proyecto.
+         */
         this.baseUrl = 'api/routes/vehiculos/';
     }
 
     /**
-     * Obtiene vehículos, opcionalmente filtrados por filial
+     * Obtiene la lista de vehículos desde el servidor.
+     * @param {number|null} idFilial - ID opcional para filtrar por sede.
+     * @returns {Promise<Vehiculo[]>} Array de objetos de la entidad Vehiculo.
      */
     async getAll(idFilial = null) {
         try {
+            // Construimos la URL dependiendo de si hay filtro por filial o no
             const url = idFilial 
                 ? `${this.baseUrl}getVehicle.php?id_filial=${idFilial}`
                 : `${this.baseUrl}getVehicle.php`;
 
             const response = await fetch(url);
+            
+            if (!response.ok) {
+                throw new Error(`Error en la red: ${response.status}`);
+            }
+
             const data = await response.json();
 
-            if (!data.success) throw new Error(data.message);
+            if (!data.success) {
+                throw new Error(data.message || "Error desconocido al obtener vehículos");
+            }
 
+            /**
+             * Mapeo de datos del JSON a la Entidad Vehiculo.
+             * Importante: El PHP ahora devuelve la URL completa en 'imagenRuta'.
+             */
             return data.vehiculos.map(v => new Vehiculo({
                 id: v.ID,
                 marca: v.Marca,
@@ -34,32 +55,39 @@ export class VehicleRepository extends VehicleRepositoryInterface {
                 ciudad: v.Ciudad,
                 plazas: v.Plazas,
                 transmision: v.Transmision,
-                imagenRuta: v.imagenRuta // url completa generada por el php
+                // Tomamos la URL cocinada directamente del PHP para evitar errores 404
+                imagenRuta: v.imagenRuta 
             }));
+
         } catch (error) {
-            console.error("Error cargando vehículos:", error);
+            console.error("Error crítico en VehicleRepository.getAll:", error);
             return [];
         }
     }
 
     /**
-     * Guarda un vehículo nuevo (Soporta envío de imagen)
+     * Registra un nuevo vehículo en el sistema.
+     * @param {FormData} formData - Datos del vehículo incluyendo el archivo de imagen.
+     * @returns {Promise<Object>} Resultado de la operación.
      */
     async save(formData) {
         try {
-            // Usamos el script que acepta imágenes y POST
             const response = await fetch(`${this.baseUrl}addVehicleWithImage.php`, {
                 method: 'POST',
-                body: formData // Enviamos el objeto FormData directamente
+                body: formData // Enviamos FormData para soportar la subida de archivos
             });
             return await response.json();
         } catch (error) {
-            return { success: false, message: error.message };
+            console.error("Error al guardar vehículo:", error);
+            return { success: false, message: "Error de red al intentar registrar el vehículo." };
         }
     }
 
     /**
-     * Elimina un vehículo (Requiere rol para validación en php)
+     * Elimina un vehículo validando el rol del solicitante.
+     * @param {number} id - ID del vehículo a borrar.
+     * @param {string} rol - Rol del usuario (ej: 'admin').
+     * @param {number} idFilial - ID de la filial del administrador.
      */
     async delete(id, rol, idFilial = 0) {
         const formData = new FormData();
@@ -74,35 +102,37 @@ export class VehicleRepository extends VehicleRepositoryInterface {
             });
             return await response.json();
         } catch (error) {
-            return { success: false, message: error.message };
+            console.error("Error al eliminar vehículo:", error);
+            return { success: false, message: "Error de conexión al intentar eliminar." };
         }
     }
 
     /**
-     * Guarda una reserva de un vehículo 
+     * Crea una nueva reserva para un vehículo y usuario específicos.
+     * @param {Object} data - Objeto con fechas, IDs y método de pago.
      */
     async saveReservation(data) {
-    try {
-        const formData = new FormData();
-        // Mapeamos a los nombres exactos de addReservation.php
-        formData.append('UsuarioID', data.idUsuario);
-        formData.append('VehiculoID', data.idVehiculo);
-        formData.append('FechaInicio', data.fechaInicio);
-        formData.append('HoraInicio', data.horaInicio);
-        formData.append('FechaFin', data.fechaFin);
-        formData.append('HoraFin', data.horaFin);
-        formData.append('MetodoPago', data.metodoPago);
-        formData.append('ImporteTotal', data.precioTotal);
+        try {
+            const formData = new FormData();
+            // Mapeo exacto para que coincida con lo que espera addReservation.php
+            formData.append('UsuarioID', data.UsuarioID);
+            formData.append('VehiculoID', data.VehiculoID);
+            formData.append('FechaInicio', data.FechaInicio);
+            formData.append('HoraInicio', data.HoraInicio);
+            formData.append('FechaFin', data.FechaFin);
+            formData.append('HoraFin', data.HoraFin);
+            formData.append('MetodoPago', data.MetodoPago);
+            formData.append('ImporteTotal', data.ImporteTotal);
 
-        const response = await fetch(`${this.baseUrl}reservas/addReservation.php`, {
-            method: 'POST',
-            body: formData
-        });
-        
-        return await response.json();
-    } catch (error) {
-        console.error("Error al guardar reserva:", error);
-        return { success: false, message: "Error de red o servidor" };
+            const response = await fetch(`api/routes/reservas/addReservation.php`, {
+                method: 'POST',
+                body: formData
+            });
+            
+            return await response.json();
+        } catch (error) {
+            console.error("Error al procesar reserva en repositorio:", error);
+            return { success: false, message: "No se pudo conectar con el servicio de reservas." };
+        }
     }
-}
 }
