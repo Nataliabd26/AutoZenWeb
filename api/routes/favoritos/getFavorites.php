@@ -5,15 +5,17 @@ require_once "../../config/conexion.php";
 header('Content-Type: application/json; charset=utf-8');
 
 if (!isset($_GET['UsuarioID']) || !is_numeric($_GET['UsuarioID'])) {
-    echo json_encode(["success" => false, "message" => "UsuarioID no proporcionado."]);
+    echo json_encode(["success" => false, "message" => "ID no válido"]);
     exit;
 }
 
 $usuarioID = intval($_GET['UsuarioID']);
 
-// Configuramos la URL base para las imágenes de forma dinámica
+// --- CAMBIO AQUÍ: Añadimos la carpeta doble AutoZenWeb/AutoZenWeb ---
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$baseImgUrl = $protocol . $_SERVER['HTTP_HOST'] . "/AutoZenWeb/vehicles_images/";
+$host = $_SERVER['HTTP_HOST'];
+// Ajustado a tu estructura real de carpetas
+$baseImgUrl = $protocol . $host . "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 
 try {
     $sql = "SELECT v.ID, v.Marca, v.Modelo, v.Ano, v.Kilometros, v.Precio, v.Ciudad,
@@ -28,9 +30,11 @@ try {
     $vehiculosFavoritos = [];
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        // Si la imagen existe, le ponemos la URL completa para el <img> de HTML
         if (!empty($row['imagenRuta'])) {
-            $row['imagenRuta'] = $baseImgUrl . $row['imagenRuta'];
+            // Limpiamos el nombre 
+            $soloNombre = basename(trim($row['imagenRuta']));
+            // Resultado: http://localhost/AutoZenWeb/AutoZenWeb/vehicles_images/archivo.jpg
+            $row['imagenRuta'] = $baseImgUrl . $soloNombre;
         }
         $vehiculosFavoritos[] = $row;
     }
@@ -38,9 +42,8 @@ try {
     echo json_encode([
         "success" => true,
         "favoritos" => $vehiculosFavoritos
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ]);
 
 } catch (PDOException $e) {
-    echo json_encode(["success" => false, "message" => "Error: " . $e->getMessage()]);
+    echo json_encode(["success" => false, "message" => $e->getMessage()]);
 }
-?>
