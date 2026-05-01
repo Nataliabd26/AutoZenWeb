@@ -1,7 +1,6 @@
 /**
  * src/app.js
- * 
- * Se encarga de conectar lo que el usuario ve con la lógica de los controladores
+ * * Se encarga de conectar lo que el usuario ve con la lógica de los controladores
  * Gestiona el catálogo de coches, quién ha iniciado sesión y los favoritos
  */
 
@@ -118,10 +117,8 @@ async function loadVehicleCatalog(container) {
 
             // --- GESTIÓN DE LA IMAGEN ---
             const imgElement = clone.querySelector('.card-img');
-            // Limpiamos la ruta 
             const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
             
-            // Construimos la URL final apuntando a nuestra carpeta de imágenes
             imgElement.src = BASE_IMG_URL + fileName;
             imgElement.alt = `${v.marca} ${v.modelo}`;
 
@@ -135,7 +132,6 @@ async function loadVehicleCatalog(container) {
             const favBtn = clone.querySelector('.favorite-btn');
             const heartIcon = clone.querySelector('.heart-icon');
 
-            // ¿Este coche ya es favorito? (Comparamos IDs como números)
             const isAlreadyFav = userFavorites.some(fav => parseInt(fav.ID) === parseInt(vehicleId));
             
             if (isAlreadyFav) {
@@ -155,7 +151,6 @@ async function loadVehicleCatalog(container) {
                 const currentlyFav = heartIcon.getAttribute('fill') === 'currentColor';
                 
                 try {
-                    // El toggleFavorite se encarga de llamar a addFavorite.php o removeFavorite.php
                     const result = await favoriteController.toggleFavorite(user.id, vehicleId, currentlyFav);
                     
                     if (result && result.success) {
@@ -173,6 +168,7 @@ async function loadVehicleCatalog(container) {
             };
 
             // --- LÓGICA DE RESERVA ---
+            // Ahora redirige al formulario de reserva en lugar de ejecutarla directamente
             const btnReserva = clone.querySelector('.reserve-btn');
             btnReserva.onclick = () => handleReserve(vehicleId);
 
@@ -191,7 +187,6 @@ async function loadVehicleCatalog(container) {
  */
 function showStatusAlert(mensaje) {
     const alerta = document.createElement('div');
-    // Estilo elegante: oscuro, bordes redondeados y animación de entrada
     alerta.className = "fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold shadow-2xl flex items-center gap-3 animate-bounce border border-slate-700";
     alerta.innerHTML = `<span>${mensaje}</span>`;
     
@@ -206,8 +201,8 @@ function showStatusAlert(mensaje) {
 }
 
 /**
- * GESTIÓN DE RESERVAS
- * Pide confirmación al usuario y envía los datos al controlador de vehículos.
+ * GESTIÓN DE RESERVAS (FLUJO REDIRIGIDO)
+ * Verifica sesión y redirige al formulario detallado de reservas.
  */
 async function handleReserve(vehicleId) {
     const user = userController.getCurrentUser();
@@ -216,28 +211,11 @@ async function handleReserve(vehicleId) {
         return;
     }
 
-    if (confirm("¿Confirmas que quieres reservar este vehículo?")) {
-        const reservaData = {
-            UsuarioID: user.id,
-            VehiculoID: vehicleId,
-            FechaInicio: new Date().toISOString().split('T')[0],
-            HoraInicio: "10:00:00",
-            FechaFin: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-            HoraFin: "10:00:00",
-            MetodoPago: "TARJETA",
-            ImporteTotal: 100 // Valor de ejemplo
-        };
-
-        try {
-            const result = await vehiclesController.makeReservation(reservaData);
-            if (result.success) {
-                alert("¡Reserva realizada con éxito! Nos vemos pronto.");
-                window.location.href = 'reservas.html';
-            }
-        } catch (error) {
-            alert("Hubo un problema al procesar tu reserva.");
-        }
-    }
+    // Guardamos el ID en sessionStorage para leerlo en la página de reservas (reservas.html)
+    sessionStorage.setItem('selectedVehicleId', vehicleId);
+    
+    // Redirigimos al usuario a la página dedicada para completar los detalles
+    window.location.href = 'reservas.html';
 }
 
 /**
@@ -247,7 +225,6 @@ function checkUrlNotifications() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('update') === 'success') {
         showStatusAlert("✨ Perfil actualizado correctamente");
-        // Limpiamos la URL para que no salga el mensaje al recargar
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 }

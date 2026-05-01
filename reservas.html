@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoZen - Completar Reserva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen">
+
+    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="bg-[#0f172a] p-2 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-black tracking-tighter italic">AutoZen</span>
+            </div>
+            <nav class="flex items-center gap-8 text-sm font-bold text-slate-600">
+                <a href="index.html" class="hover:text-blue-600 transition-colors">Volver al catálogo</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-6 max-w-2xl mx-auto">
+        <div id="form-container">
+            <div class="mb-8">
+                <h1 class="text-4xl font-black text-slate-900">Confirmar tu reserva</h1>
+                <p class="text-slate-400 font-medium mt-2">Finaliza los detalles para tu próximo viaje.</p>
+            </div>
+            
+            <form id="reserva-form" class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 space-y-6">
+                <div id="vehicle-summary" class="p-4 bg-blue-50 text-blue-900 rounded-xl font-bold border border-blue-100">
+                    Cargando datos del vehículo...
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Fecha Inicio</label>
+                        <input type="date" id="fechaInicio" class="w-full p-3 border rounded-xl" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Fecha Fin</label>
+                        <input type="date" id="fechaFin" class="w-full p-3 border rounded-xl" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Método de Pago</label>
+                    <select id="metodoPago" class="w-full p-3 border rounded-xl bg-white">
+                        <option value="TARJETA">Tarjeta de Crédito / Débito / Bizum</option>
+                        <option value="EFECTIVO">Pago en Efectivo (al recoger)</option>
+                    </select>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <p class="text-xl font-bold">Total estimado: <span id="precioTotal" class="text-blue-600">0€</span></p>
+                </div>
+
+                <button type="submit" class="w-full bg-[#0f172a] text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all active:scale-95 shadow-lg">
+                    Confirmar y Reservar
+                </button>
+                <button type="button" id="cancelar-btn" class="w-full bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                    Cancelar y volver al catálogo
+                </button>
+            </form>
+        </div>
+
+        <div id="error-view" class="hidden text-center py-20 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+            <h2 class="text-3xl font-black text-slate-900 mb-4">Acceso limitado</h2>
+            <p class="text-slate-400 font-medium mb-8">Debes seleccionar un vehículo para proceder con la reserva.</p>
+            <a href="index.html" class="inline-block bg-[#0f172a] text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all">
+                Volver al catálogo
+            </a>
+        </div>
+    </main>
+
+    <script type="module" src="src/reservas.js"></script>
+</body>
+</html>

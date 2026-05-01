@@ -150,4 +150,3 @@ INSERT INTO Trabajadores (Email, Password, Nombre, Apellidos, DNI, Rol, ID_filia
 ('barcelona.admin@empresa.com', '$2y$10$P0fVlzzNkmghtya9OhkwOuxYyT3c6LTpbV/ErRvte6P31TrQc1lMu', 'Luis', 'Martínez', '00000003C', 'administrador_filial', 2),
 ('sevilla.admin@empresa.com', '$2y$10$E.VJT8n2Ejn71IPMSmgmMONy3bXS7N4H2nJC8MqzyQAVHmAZUDC46', 'Carmen', 'Hernández', '00000004D', 'administrador_filial', 3),
 ('asesor@empresa.com', '$2y$10$6H3VyzM1Ot2lrGlSlwHDTuQm6HLiuE1d1RdUcY7QS5rfmw8vtpNza', 'Pedro', 'López', '00000005E', 'asesor', 1);
-
