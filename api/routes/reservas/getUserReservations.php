@@ -16,15 +16,13 @@ if (isset($_POST['UsuarioID'])) {
 
     try {
         $query = "
-            SELECT r.ID,
-                   r.UsuarioID AS UsuarioID,
-                   r.FechaInicio, r.HoraInicio, r.FechaFin, r.HoraFin,
-                   r.VehiculoID,
-                   CONCAT(v.Marca, ' ', v.Modelo) AS MarcaModelo,
-                   v.imagenRuta
-            FROM Reservas r
-            INNER JOIN Vehiculos v ON r.VehiculoID = v.ID
-            WHERE r.UsuarioID = :usuarioID
+        SELECT r.ID, r.UsuarioID, r.FechaInicio, r.HoraInicio, r.FechaFin, r.HoraFin,
+           r.VehiculoID, r.MetodoPago, r.ImporteTotal,
+           CONCAT(v.Marca, ' ', v.Modelo) AS MarcaModelo,
+           v.imagenRuta
+        FROM Reservas r
+        INNER JOIN Vehiculos v ON r.VehiculoID = v.ID
+        WHERE r.UsuarioID = :usuarioID
         ";
 
         $stmt = $db->prepare($query);

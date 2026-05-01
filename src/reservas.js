@@ -1,6 +1,9 @@
 /**
  * src/reservas.js
- * * Gestiona la lógica de la reserva y el estado de la vista.
+ * * Gestiona la lógica de la reserva y el flujo de confirmación.
+ * 1. Valida el estado (usuario y vehículo).
+ * 2. Calcula el precio total de forma dinámica.
+ * 3. Prepara los datos y redirige al usuario a la pantalla de justificante.
  */
 
 import { VehiclesController } from './Infrastructure/Controllers/VehiclesController.js';
@@ -17,10 +20,10 @@ async function initReserva() {
     const vehicleId = sessionStorage.getItem('selectedVehicleId');
     const user = userController.getCurrentUser();
 
-    // 1. Validación: Si falta info, mostramos la vista de error en lugar de redirigir
+    // 1. Validación: Si falta info, mostramos la vista de error
     if (!vehicleId || !user) {
-        formContainer.classList.add('hidden');
-        errorView.classList.remove('hidden');
+        if (formContainer) formContainer.classList.add('hidden');
+        if (errorView) errorView.classList.remove('hidden');
         return;
     }
 
@@ -28,8 +31,8 @@ async function initReserva() {
     const vehicle = allVehicles.find(v => (v.ID || v.id) == vehicleId);
     
     if (!vehicle) {
-        formContainer.classList.add('hidden');
-        errorView.classList.remove('hidden');
+        if (formContainer) formContainer.classList.add('hidden');
+        if (errorView) errorView.classList.remove('hidden');
         return;
     }
 
@@ -44,13 +47,18 @@ async function initReserva() {
     summaryEl.textContent = `Reservando: ${vehicle.marca} ${vehicle.modelo} (${vehicle.precio}€/día)`;
 
     // 3. Lógica de cálculo del precio total
+    const calcularDias = (inicio, fin) => {
+        const diffTime = Math.abs(new Date(fin) - new Date(inicio));
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    };
+
     const calcularPrecio = () => {
-        const inicio = new Date(inputInicio.value);
-        const fin = new Date(inputFin.value);
+        const inicio = inputInicio.value;
+        const fin = inputFin.value;
         
-        if (fin > inicio) {
-            const diffDays = Math.ceil(Math.abs(fin - inicio) / (1000 * 60 * 60 * 24));
-            precioTotalDisplay.textContent = `${(diffDays * parseFloat(vehicle.precio)).toFixed(2)}€`;
+        if (inicio && fin && new Date(fin) > new Date(inicio)) {
+            const total = calcularDias(inicio, fin) * parseFloat(vehicle.precio);
+            precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
         } else {
             precioTotalDisplay.textContent = "0€";
         }
@@ -59,41 +67,34 @@ async function initReserva() {
     inputInicio.addEventListener('change', calcularPrecio);
     inputFin.addEventListener('change', calcularPrecio);
 
-    // 4. Gestión del botón CANCELAR (limpia sesión y redirige)
+    // 4. Gestión del botón CANCELAR
     cancelarBtn.addEventListener('click', () => {
         sessionStorage.removeItem('selectedVehicleId');
         window.location.href = 'index.html';
     });
 
-    // 5. Gestión del botón CONFIRMAR (envío al servidor)
-    form.addEventListener('submit', async (e) => {
+    // 5. Gestión del botón CONFIRMAR: Redirige a justificante.html
+    form.addEventListener('submit', (e) => {
         e.preventDefault();
         
-        const reservaData = {
+        const reservaProvisional = {
             UsuarioID: user.id,
             VehiculoID: vehicleId,
+            VehiculoNombre: `${vehicle.marca} ${vehicle.modelo}`,
             FechaInicio: inputInicio.value,
             HoraInicio: "10:00:00",
             FechaFin: inputFin.value,
             HoraFin: "10:00:00",
             MetodoPago: document.getElementById('metodoPago').value,
-            ImporteTotal: parseFloat(precioTotalDisplay.textContent.replace('€', ''))
+            ImporteTotal: parseFloat(precioTotalDisplay.textContent.replace('€', '')),
+            Dias: calcularDias(inputInicio.value, inputFin.value)
         };
 
-        try {
-            const result = await vehiclesController.makeReservation(reservaData);
-            
-            // Verificamos si la respuesta del backend tiene éxito
-            if (result && (result.success === true)) {
-                alert("¡Reserva realizada con éxito!");
-                sessionStorage.removeItem('selectedVehicleId');
-                window.location.href = 'index.html';
-            } else {
-                alert("Error: " + (result.error || "No se pudo procesar la reserva."));
-            }
-        } catch (error) {
-            alert("Error de conexión con el servidor.");
-        }
+        // Guardamos en sesión para que justificante.js pueda leerlos
+        sessionStorage.setItem('reservaProvisional', JSON.stringify(reservaProvisional));
+        
+        // Redirigimos a la pantalla de revisión final
+        window.location.href = 'justificante.html';
     });
 }
 
