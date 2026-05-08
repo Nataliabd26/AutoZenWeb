@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoZen - Completar Reserva</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="assets/css/reservas.css">
+    
     <style>
         /* Estilo para los selectores de pago principales */
         .main-payment-radio:checked + .payment-card {
@@ -20,6 +24,28 @@
         input:focus {
             outline: none;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* --- Estilos personalizados para Flatpickr (Estilo Booking) --- */
+        .flatpickr-calendar {
+            font-size: 14px;
+            border-radius: 1.5rem !important;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1) !important;
+        }
+
+        /* Días deshabilitados (Ocupados) */
+        .flatpickr-day.disabled, 
+        .flatpickr-day.disabled:hover {
+            background: #f1f5f9 !important; /* Gris suave */
+            color: #cbd5e1 !important;    /* Texto apagado */
+            cursor: not-allowed !important;
+            text-decoration: line-through; /* Tachado estilo Booking */
+        }
+
+        /* Rango seleccionado */
+        .flatpickr-day.selected {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
         }
     </style>
 </head>
@@ -45,7 +71,7 @@
         <div id="form-container">
             <div class="mb-8 text-center sm:text-left">
                 <h1 class="text-4xl font-black text-slate-900 leading-tight">Finalizar Reserva</h1>
-                <p class="text-slate-400 font-medium mt-2">Completa los datos de pago y confirma tu viaje.</p>
+                <p class="text-slate-400 font-medium mt-2">Días tachados indican que el vehículo no está disponible.</p>
             </div>
             
             <form id="reserva-form" class="bg-white p-6 sm:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
@@ -57,11 +83,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fecha de Recogida</label>
-                        <input type="date" id="fechaInicio" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" required>
+                        <input type="text" id="fechaInicioFlatpickr" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" placeholder="Seleccionar fecha" required>
                     </div>
                     <div class="space-y-2">
                         <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fecha de Devolución</label>
-                        <input type="date" id="fechaFin" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" required>
+                        <input type="text" id="fechaFinFlatpickr" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" placeholder="Seleccionar fecha" required>
                     </div>
                 </div>
 
@@ -138,6 +164,9 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+    
     <script type="module" src="src/reservas.js"></script>
 </body>
 </html>

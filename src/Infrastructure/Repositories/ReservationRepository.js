@@ -125,4 +125,14 @@ export class ReservationRepository {
             throw error;
         }
     }
+
+    /**
+     * Obtiene las fechas ocupadas para un vehículo específico.
+     * @param {number} vehiculoID - El ID del vehículo.
+     * @returns {Promise<Array>} Lista de fechas ocupadas.
+     */
+    async getOccupiedDates(vehiculoID) {
+    const response = await fetch(`api/routes/reservas/getOccupiedDates.php?vehiculoID=${vehiculoID}`);
+    return await response.json();
+    }
 }

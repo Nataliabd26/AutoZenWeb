@@ -20,7 +20,7 @@ export class ReservasController {
         }
     }
 
-    // NUEVO: Para editar reservas existentes 
+    // Para editar reservas existentes 
     async updateReservation(reservationData) {
         try {
             // Llamamos directamente al método del repositorio que ya tenías creado
@@ -30,4 +30,11 @@ export class ReservasController {
             return { success: false, message: error.message };
         }
     }
+
+    /*
+     * Obtiene las fechas ocupadas para un vehículo específico.
+     */
+    async getOccupiedDates(vehiculoID) {
+    return await this.repository.getOccupiedDates(vehiculoID);
+}
 }

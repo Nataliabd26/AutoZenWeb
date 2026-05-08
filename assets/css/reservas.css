@@ -1,0 +1,39 @@
+/* --- Estilos personalizados para Flatpickr (Efecto Booking) --- */
+
+/* Hace el calendario un poco más grande y legible */
+.flatpickr-calendar {
+    font-size: 16px;
+    width: 350px !important; /* Ajusta según tu diseño */
+}
+
+/* Estilo para los días deshabilitados (ocupados) */
+.flatpickr-day.disabled, 
+.flatpickr-day.disabled:hover,
+.flatpickr-day.notAllowed,
+.flatpickr-day.notAllowed:hover {
+    background: #e6e6e6 !important; /* Fondo gris claro */
+    color: #a0a0a0 !important;   /* Texto gris oscuro */
+    cursor: not-allowed !important;
+    text-decoration: line-through; /* Raya debajo (o tachado) */
+    opacity: 0.7;
+    border-color: transparent !important;
+}
+
+/* Evita que los días de otros meses se vean raros al estar deshabilitados */
+.flatpickr-day.prevMonthDay.disabled,
+.flatpickr-day.nextMonthDay.disabled {
+    background: transparent !important;
+    text-decoration: none;
+}
+
+/* Ajuste opcional para el rango seleccionado */
+.flatpickr-day.selected.startRange,
+.flatpickr-day.selected.endRange {
+    background: #003580 !important; /* Azul Booking */
+    border-color: #003580 !important;
+}
+
+.flatpickr-day.inRange {
+    background: #ebf3ff !important; /* Azul claro rango */
+    border-color: transparent !important;
+}

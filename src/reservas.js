@@ -1,7 +1,7 @@
 /**
  * src/reservas.js
  * Orquestador de la vista de reservas.
- * Gestiona la UI, validaciones de pago y comunica con ReservasController para el guardado.
+ * Incorpora Flatpickr para un calendario inteligente estilo Booking (días tachados).
  */
 
 import { VehiclesController } from './Infrastructure/Controllers/VehiclesController.js';
@@ -20,7 +20,6 @@ async function initReserva() {
     const esEdicion = sessionStorage.getItem('editandoReserva') === 'true';
     const reservaPrevia = JSON.parse(sessionStorage.getItem('reservaProvisional'));
     
-    // Normalizamos el ID para evitar problemas de mayúsculas/minúsculas
     if (reservaPrevia && reservaPrevia.id && !reservaPrevia.ID) {
         reservaPrevia.ID = reservaPrevia.id;
     }
@@ -48,8 +47,11 @@ async function initReserva() {
     // 2. REFERENCIAS AL DOM
     const summaryEl = document.getElementById('vehicle-summary');
     const form = document.getElementById('reserva-form');
-    const inputInicio = document.getElementById('fechaInicio');
-    const inputFin = document.getElementById('fechaFin');
+    
+    // Referenciamos los IDs preparados para Flatpickr
+    const inputInicio = document.getElementById('fechaInicioFlatpickr');
+    const inputFin = document.getElementById('fechaFinFlatpickr');
+    
     const precioTotalDisplay = document.getElementById('precioTotal');
     const submitBtn = document.getElementById('btn-confirmar');
 
@@ -61,23 +63,64 @@ async function initReserva() {
     const inputCvvTarjeta = document.getElementById('cvvTarjeta');
     const inputTelBizum = document.getElementById('telBizum');
 
-    // 3. REGLA DE NEGOCIO: BLOQUEO DE CAMBIO DE PAGO
-    // Solo permitimos cambiar el método si la reserva original era EFECTIVO.
+    // ---------------------------------------------------------
+    // 3. INICIALIZACIÓN DE FLATPICKR (CALENDARIO INTELIGENTE)
+    // ---------------------------------------------------------
+    
+    // Obtenemos del servidor las fechas ya reservadas para este coche
+    const fechasOcupadas = await reservasController.getOccupiedDates(vehicleId);
+
+    const fpConfigBase = {
+        locale: "es", 
+        dateFormat: "Y-m-d", 
+        altInput: true, 
+        altFormat: "d/m/Y", 
+        minDate: "today", 
+        disable: fechasOcupadas, // Bloquea y tacha automáticamente los días ocupados
+        onChange: function(selectedDates, dateStr, instance) {
+            // Si cambia la fecha de recogida, la de devolución no puede ser anterior
+            if (instance.element.id === 'fechaInicioFlatpickr') {
+                fpFin.set('minDate', dateStr);
+            }
+            actualizarPrecio();
+        }
+    };
+
+    // Instancia para fecha de recogida
+    const fpInicio = flatpickr(inputInicio, fpConfigBase);
+
+    // Instancia para fecha de devolución
+    const fpFin = flatpickr(inputFin, {
+        ...fpConfigBase,
+        onChange: function() {
+            actualizarPrecio();
+        }
+    });
+
+    // Carga de fechas si estamos editando
+    if (esEdicion && reservaPrevia) {
+        const fIni = reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio;
+        const fFin = reservaPrevia.FechaFin || reservaPrevia.fecha_fin;
+        if (fIni) fpInicio.setDate(fIni);
+        if (fFin) fpFin.setDate(fFin);
+    }
+
+    // ---------------------------------------------------------
+    // 4. REGLA DE NEGOCIO: BLOQUEO DE PAGO EN EDICIÓN
+    // ---------------------------------------------------------
     if (esEdicion && reservaPrevia) {
         const metodoOriginal = (reservaPrevia.MetodoPago || reservaPrevia.metodo_pago || "").toUpperCase();
-        
         if (metodoOriginal !== "EFECTIVO" && metodoOriginal !== "") {
             radioEfectivo.disabled = true;
             radioDigital.disabled = true;
-            
             const aviso = document.createElement('p');
             aviso.className = "text-xs text-red-500 mt-1 font-bold";
-            aviso.textContent = "⚠ No se puede cambiar el método de pago de una reserva ya pagada (" + metodoOriginal + ").";
+            aviso.textContent = "⚠ El pago (" + metodoOriginal + ") ya ha sido procesado y no puede cambiarse.";
             radioDigital.parentElement.parentElement.appendChild(aviso);
         }
     }
 
-    // 4. MÁSCARAS UX
+    // 5. MÁSCARAS UX (TARJETA)
     inputNumTarjeta?.addEventListener('input', (e) => {
         let v = e.target.value.replace(/\D/g, ''); 
         let formateado = v.match(/.{1,4}/g)?.join(' ') || v;
@@ -94,7 +137,7 @@ async function initReserva() {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
 
-    // 5. INTERFAZ DINÁMICA
+    // 6. INTERFAZ DINÁMICA
     radioEfectivo.addEventListener('change', () => {
         pasarelaDigital.classList.add('hidden');
         submitBtn.querySelector('span').textContent = "Confirmar Reserva";
@@ -113,11 +156,12 @@ async function initReserva() {
         });
     });
 
-    // 6. PRECIO
+    // 7. CÁLCULO DE PRECIO
     const actualizarPrecio = () => {
-        const d1 = new Date(inputInicio.value);
-        const d2 = new Date(inputFin.value);
-        if (!isNaN(d1) && !isNaN(d2) && d2 > d1) {
+        const d1 = fpInicio.selectedDates[0];
+        const d2 = fpFin.selectedDates[0];
+
+        if (d1 && d2 && d2 > d1) {
             const dias = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
             const total = dias * parseFloat(vehicle.precio);
             precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
@@ -126,26 +170,27 @@ async function initReserva() {
         }
     };
 
-    inputInicio.addEventListener('change', actualizarPrecio);
-    inputFin.addEventListener('change', actualizarPrecio);
-
-    // 7. VALIDACIÓN PAGO
+    // 8. VALIDACIÓN PAGO
     const validarDatosPago = (metodo) => {
         if (metodo === 'EFECTIVO') return true;
         if (metodo === 'TARJETA') {
-            if (inputNumTarjeta.value.replace(/\s/g, '').length !== 16) return alert("Tarjeta inválida.");
-            if (!/^\d{2} \/ \d{2}$/.test(inputExpTarjeta.value)) return alert("Fecha expiración inválida.");
-            if (inputCvvTarjeta.value.length !== 3) return alert("CVV inválido.");
+            if (inputNumTarjeta.value.replace(/\s/g, '').length !== 16) return alert("Número de tarjeta incompleto.");
+            if (!/^\d{2} \/ \d{2}$/.test(inputExpTarjeta.value)) return alert("Fecha de expiración incorrecta.");
+            if (inputCvvTarjeta.value.length !== 3) return alert("CVV incorrecto.");
         }
         if (metodo === 'BIZUM') {
-            if (!/^[67]\d{8}$/.test(inputTelBizum.value)) return alert("Teléfono Bizum inválido.");
+            if (!/^[67]\d{8}$/.test(inputTelBizum.value)) return alert("Número de teléfono Bizum no válido.");
         }
         return true;
     };
 
-    // 8. SUBMIT
+    // 9. ENVÍO DE DATOS
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        if (!fpInicio.selectedDates[0] || !fpFin.selectedDates[0]) {
+            return alert("Por favor, selecciona las fechas del viaje.");
+        }
 
         const metodoFinal = radioDigital.checked ? 
             document.querySelector('input[name="subMetodo"]:checked').value : "EFECTIVO";
@@ -161,9 +206,9 @@ async function initReserva() {
             ID: esEdicion ? reservaPrevia.ID : null,
             UsuarioID: user.id,
             VehiculoID: vehicleId,
-            FechaInicio: inputInicio.value,
+            FechaInicio: fpInicio.formatDate(fpInicio.selectedDates[0], "Y-m-d"),
             HoraInicio: "10:00",
-            FechaFin: inputFin.value,
+            FechaFin: fpFin.formatDate(fpFin.selectedDates[0], "Y-m-d"),
             HoraFin: "10:00",
             MetodoPago: metodoFinal,
             ImporteTotal: parseFloat(precioTotalDisplay.textContent)
@@ -196,13 +241,11 @@ async function initReserva() {
         }
     });
 
-    // 9. CARGA INICIAL
+    // 10. CARGA INICIAL
     summaryEl.innerHTML = `<span>Vehículo: <b>${vehicle.marca} ${vehicle.modelo}</b></span>`;
     
     if (esEdicion && reservaPrevia) {
-        inputInicio.value = reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio;
-        inputFin.value = reservaPrevia.FechaFin || reservaPrevia.fecha_fin;
-        
+        actualizarPrecio();
         const met = (reservaPrevia.MetodoPago || reservaPrevia.metodo_pago || "").toUpperCase();
         if (met !== "EFECTIVO" && met !== "") {
             radioDigital.checked = true;
@@ -210,7 +253,6 @@ async function initReserva() {
         } else {
             radioEfectivo.checked = true;
         }
-        actualizarPrecio();
     }
 
     document.getElementById('cancelar-btn').onclick = () => {
