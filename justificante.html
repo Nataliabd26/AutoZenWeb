@@ -2,32 +2,85 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>AutoZen - Justificante</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoZen - Detalle de Reserva</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="bg-slate-50 min-h-screen font-sans flex flex-col">
+
     <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <span class="text-2xl font-black italic">AutoZen</span>
-            <a href="index.html" class="text-sm font-bold text-slate-600 hover:text-blue-600">Volver al inicio</a>
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="bg-[#0f172a] p-2 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-black tracking-tighter italic">AutoZen</span>
+            </div>
+            
+            <nav class="flex flex-col items-end gap-1">
+                <a href="index.html" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-blue-600 transition-colors">Volver al catálogo</a>
+                <a href="mis_reservas.html" class="text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Volver a mis reservas
+                </a>
+            </nav>
         </div>
     </header>
 
-    <main class="pt-32 pb-20 px-6 max-w-lg mx-auto">
-        <div class="bg-white p-8 rounded-[2rem] border shadow-sm space-y-6">
-            <h1 class="text-2xl font-black">Justificante de Reserva</h1>
-            <div id="datos-reserva" class="text-slate-600 space-y-2 border-t pt-4"></div>
+    <main class="flex-grow pt-32 pb-20 px-6 max-w-lg mx-auto w-full">
+        <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-black text-slate-900">Tu Reserva</h1>
+                    <p class="text-slate-400 text-sm font-medium">Revisa o gestiona los detalles.</p>
+                </div>
+                <span class="bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">Confirmada</span>
+            </div>
             
-            <div class="flex gap-4 mt-8">
-                <button id="btn-cancelar" class="flex-1 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200">
-                    Cancelar
+            <div id="datos-reserva" class="text-slate-600 space-y-4 border-t border-slate-50 pt-6">
+                </div>
+            
+            <div class="flex gap-4 mt-8 pt-4">
+                <button id="btn-editar" class="flex-1 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all active:scale-95">
+                    Editar
                 </button>
-                <button id="btn-finalizar" class="flex-2 w-full bg-[#0f172a] text-white py-4 rounded-2xl font-bold hover:bg-blue-600">
-                    Confirmar y Finalizar
+                <button id="btn-cancelar-reserva" class="flex-1 bg-red-50 text-red-600 py-4 rounded-2xl font-bold hover:bg-red-100 transition-all active:scale-95">
+                    Cancelar
                 </button>
             </div>
         </div>
+
+        <p class="text-center text-slate-400 text-xs mt-8 font-medium">
+            Si editas tu reserva, los precios pueden variar según la disponibilidad actual.
+        </p>
     </main>
+
+    <div id="modal-cancelar" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-6">
+        <div class="bg-white w-full max-w-sm p-8 rounded-[3rem] shadow-2xl text-center animate-in fade-in zoom-in duration-300">
+            <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-3">¿Estás seguro?</h3>
+            <p class="text-slate-500 font-medium mb-8">Esta acción no se puede deshacer. Se liberará el vehículo para otros usuarios.</p>
+            
+            <div class="flex flex-col gap-3">
+                <button id="confirmar-cancelar" class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition-all shadow-lg shadow-red-200">
+                    Sí, estoy seguro
+                </button>
+                <button id="cerrar-modal" class="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                    No, mantener reserva
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="src/justificante.js"></script>
+
 </body>
 </html>

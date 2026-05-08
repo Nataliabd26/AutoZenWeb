@@ -1,22 +1,34 @@
 <?php
+/**
+ * api/routes/reservas/deleteReservation.php
+ */
+ob_clean(); // Evita que espacios en blanco rompan el JSON
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
-header('Content-Type: application/json; charset=utf-8'); // Asegura que la respuesta sea JSON
+header('Content-Type: application/json; charset=utf-8');
 
-if (isset($_GET['id'])) {
-    $id = $_GET['id'];
+// Leemos el JSON que viene del Fetch de JS
+$json = file_get_contents("php://input");
+$data = json_decode($json, true);
 
+// Buscamos el ID tanto en el JSON como en la URL (por si acaso)
+$id = $data['ID'] ?? ($data['id'] ?? ($_GET['id'] ?? null));
+
+if ($id) {
     try {
         $query = "DELETE FROM Reservas WHERE ID = :id";
         $stmt = $db->prepare($query);
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        echo json_encode(["success" => true]); 
+        // Es mejor devolver siempre un booleano 'success' para el JS
+        echo json_encode(["success" => true, "message" => "Reserva eliminada"]); 
     } catch (PDOException $e) {
-        echo json_encode(["error" => "Error al eliminar la reserva: " . $e->getMessage()]);
+        http_response_code(500);
+        echo json_encode(["success" => false, "error" => "Error al eliminar: " . $e->getMessage()]);
     }
 } else {
-    echo json_encode(["error" => "ID no proporcionado"]); 
+    http_response_code(400);
+    echo json_encode(["success" => false, "error" => "ID no proporcionado"]); 
 }

@@ -1,4 +1,5 @@
 <?php
+ob_clean();
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
@@ -10,8 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 // Configuración de URL base para imágenes dinámica
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$baseImgUrl = $protocol . $_SERVER['HTTP_HOST'] . "/AutoZenWeb/vehicles_images/";
-
+$baseImgUrl = $protocol . $_SERVER['HTTP_HOST'] . "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 /**
  * RECEPCIÓN DE DATOS:
  * Intentamos leer primero desde el cuerpo de la petición (JSON)

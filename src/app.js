@@ -1,7 +1,10 @@
 /**
  * src/app.js
- * * Se encarga de conectar lo que el usuario ve con la lógica de los controladores
- * Gestiona el catálogo de coches, quién ha iniciado sesión y los favoritos
+ * Se encarga de conectar lo que el usuario ve con la lógica de los controladores.
+ * Gestiona el catálogo de coches, quién ha iniciado sesión y los favoritos.
+ * * * Modificación para Edición:
+ * Ahora handleReserve detecta si el usuario está editando una reserva existente
+ * para permitir el cambio de vehículo de forma fluida.
  */
 
 import { VehiclesController } from './Infrastructure/Controllers/VehiclesController.js';
@@ -15,33 +18,26 @@ const favoriteController = new FavoriteController();
 
 /**
  * RUTA PARA IMÁGENES:
- * Definimos la ruta de forma absoluta desde la raíz del servidor (empezando con /).
- * Esto evita que las imágenes dejen de cargar cuando el usuario navega a 
- * subpáginas como /reservas.html o /justificante.html
+ * Definimos la ruta de forma absoluta desde la raíz del servidor.
  */
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 
 /**
  * FUNCIÓN DE ARRANQUE (init)
- * Se ejecuta cuando el navegador termina de cargar el HTML.
  */
 async function init() {
     console.log("AutoZen: Sistema de navegación iniciado...");
     
-    // 1. Miramos si hay alguien "logueado"
     const user = userController.getCurrentUser();
     renderNavbar(user);
 
-    // 2. Si existe el contenedor de vehículos, cargamos el catálogo
     const container = document.getElementById('vehicle-container');
     if (container) {
         await loadVehicleCatalog(container);
     }
 
-    // 3. Verificamos si hay que mostrar algún mensaje de éxito
     checkUrlNotifications();
     
-    // 4. Comprobamos si venimos de una reserva exitosa
     if (sessionStorage.getItem('reservaExito') === 'true') {
         showStatusAlert("¡Tu reserva se ha realizado correctamente!");
         sessionStorage.removeItem('reservaExito'); 
@@ -62,18 +58,27 @@ function renderNavbar(user) {
     if (user && user.nombre) {
         userMenu.classList.remove('hidden');
         
+        const wrapper = document.createElement('div');
+        wrapper.className = "flex items-center gap-4";
+
         const welcome = document.createElement('span');
         welcome.className = "text-sm font-medium text-slate-600 italic";
-        welcome.innerHTML = `Bienvenido, <strong>${user.nombre}</strong>`;
+        welcome.innerHTML = `Hola, <strong>${user.nombre}</strong>`;
         
+        const btnMisReservas = document.createElement('a');
+        btnMisReservas.href = 'mis_reservas.html';
+        btnMisReservas.className = "bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition-all";
+        btnMisReservas.textContent = 'Mis Reservas';
+
         const btnLogout = document.createElement('button');
-        btnLogout.className = "ml-4 bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold hover:bg-red-50 hover:text-red-600 transition-all";
+        btnLogout.className = "bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold hover:bg-red-50 hover:text-red-600 transition-all";
         btnLogout.textContent = 'Cerrar Sesión';
         btnLogout.onclick = () => {
             userController.logout();
         };
 
-        authNav.append(welcome, btnLogout);
+        wrapper.append(welcome, btnMisReservas, btnLogout);
+        authNav.append(wrapper);
     } else {
         userMenu.classList.add('hidden');
         authNav.innerHTML = `
@@ -98,14 +103,14 @@ async function loadVehicleCatalog(container) {
             try {
                 userFavorites = await favoriteController.getUserFavorites(user.id);
             } catch (e) {
-                console.warn(" No se pudieron sincronizar los favoritos del usuario.");
+                console.warn(" No se pudieron sincronizar los favoritos.");
             }
         }
 
         container.innerHTML = ''; 
 
         if (!vehicles || vehicles.length === 0) {
-            container.innerHTML = '<p class="text-center py-10 text-slate-400 italic">No hay vehículos disponibles en este momento.</p>';
+            container.innerHTML = '<p class="text-center py-10 text-slate-400 italic">No hay vehículos disponibles.</p>';
             return;
         }
 
@@ -115,7 +120,6 @@ async function loadVehicleCatalog(container) {
             const clone = template.content.cloneNode(true);
             const vehicleId = v.ID || v.id; 
 
-            // Gestión de imagen usando BASE_IMG_URL absoluta
             const imgElement = clone.querySelector('.card-img');
             const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
             imgElement.src = BASE_IMG_URL + fileName;
@@ -158,6 +162,13 @@ async function loadVehicleCatalog(container) {
             };
 
             const btnReserva = clone.querySelector('.reserve-btn');
+            
+            // Si estamos en modo edición, cambiamos el texto del botón del catálogo para Natalia
+            if (sessionStorage.getItem('editandoReserva') === 'true') {
+                btnReserva.textContent = "Seleccionar este nuevo coche";
+                btnReserva.classList.add('bg-blue-600');
+            }
+
             btnReserva.onclick = () => handleReserve(vehicleId);
 
             container.appendChild(clone);
@@ -184,7 +195,7 @@ function showStatusAlert(mensaje) {
 }
 
 /**
- * GESTIÓN DE RESERVAS
+ * GESTIÓN DE RESERVAS (Híbrida: Nueva o Cambio de vehículo en edición)
  */
 async function handleReserve(vehicleId) {
     const user = userController.getCurrentUser();
@@ -192,14 +203,22 @@ async function handleReserve(vehicleId) {
         showStatusAlert("Inicia sesión para reservar este coche");
         return;
     }
+
+    // Guardamos el nuevo ID seleccionado
     sessionStorage.setItem('selectedVehicleId', vehicleId);
+    
+    // Si el usuario estaba editando, volvemos al formulario para confirmar los cambios
+    if (sessionStorage.getItem('editandoReserva') === 'true') {
+        showStatusAlert("Vehículo actualizado en tu edición");
+    }
+    
     window.location.href = 'reservas.html';
 }
 
 function checkUrlNotifications() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('update') === 'success') {
-        showStatusAlert("✨ Perfil actualizado correctamente");
+        showStatusAlert(" Perfil actualizado correctamente");
     }
 }
 

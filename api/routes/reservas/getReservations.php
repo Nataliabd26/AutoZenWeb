@@ -8,7 +8,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 // Configuración de URL base para imágenes dinámica
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$baseImgUrl = $protocol . $_SERVER['HTTP_HOST'] . "/AutoZenWeb/vehicles_images/";
+$baseImgUrl = $protocol . $_SERVER['HTTP_HOST'] . "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 
 // Verifica si se recibió UsuarioID
 if (isset($_POST['UsuarioID'])) {
