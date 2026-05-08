@@ -26,16 +26,12 @@ export class VehiclesController {
 
     // Inyectamos el caso de uso de CreateReservarion
     async makeReservation(data) {
-        const formData = new FormData();
-        // Añadimos cada campo al FormData
-        for (const key in data) {
-            formData.append(key, data[key]);
+        try {
+            // Llamamos al caso de uso, que a su vez llama a VehicleRepository.saveReservation
+            return await this.createReservationUseCase.execute(data);
+        } catch (error) {
+            console.error("Error en el caso de uso de reserva:", error);
+            return { success: false, message: error.message };
         }
-    
-        const response = await fetch('api/routes/reservas/addReservation.php', {
-            method: 'POST',
-            body: formData 
-        });
-        return await response.json();
     }
 }

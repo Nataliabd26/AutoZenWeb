@@ -1,5 +1,4 @@
 /**
- * src/justificante.js
  * * Gestiona la visualización del justificante de reserva.
  * 1. Lee los datos desde sessionStorage (se usa tanto para crear como para consultar).
  * 2. Si es modo consulta (procedente de mis_reservas.js), oculta el botón de confirmación.
@@ -57,15 +56,23 @@ if (btnFinalizar) {
     btnFinalizar.addEventListener('click', async () => {
         if (esModoConsulta) return;
 
-        const result = await controller.makeReservation(reserva);
-        
-        if (result && result.success) {
-            // Marcamos éxito en sesión para mostrar el aviso en index.html
-            sessionStorage.setItem('reservaExito', 'true');
-            limpiarSesion();
-            window.location.href = 'index.html';
-        } else {
-            alert("Error al procesar la reserva: " + (result?.message || "Inténtalo de nuevo."));
+        try {
+            const result = await controller.makeReservation(reserva);
+            
+            // Evaluamos la respuesta robustecida del servidor
+            if (result && result.success === true) {
+                // Marcamos éxito en sesión para mostrar el aviso en index.html
+                sessionStorage.setItem('reservaExito', 'true');
+                limpiarSesion();
+                window.location.href = 'index.html';
+            } else {
+                // Capturamos el mensaje específico enviado por el PHP o mensaje por defecto
+                const errorMsg = result?.message || "No se ha recibido una respuesta válida del servidor.";
+                alert("Error al procesar la reserva: " + errorMsg);
+            }
+        } catch (error) {
+            console.error("Fallo crítico en el proceso de reserva:", error);
+            alert("Error de conexión. Por favor, verifica tu internet e inténtalo de nuevo.");
         }
     });
 }
@@ -92,6 +99,8 @@ function limpiarSesion() {
 
 // Limpieza automática si el usuario abandona la página o recarga
 window.addEventListener('beforeunload', () => {
-    // Si el usuario sale del flujo, limpiamos el modo consulta
-    sessionStorage.removeItem('modoConsulta');
+    // Si el usuario sale del flujo (excepto al finalizar con éxito), limpiamos estados temporales
+    if (sessionStorage.getItem('reservaProvisional')) {
+        sessionStorage.removeItem('modoConsulta');
+    }
 });

@@ -31,21 +31,25 @@ if (
     $telefonoPagador  = $_POST['TelefonoPagador'] ?? null;
 
     try {
-        // Validación de fecha/hora: no permitir reservas en el pasado
-        $ahora  = new DateTime();
-        $inicio = new DateTime("$fechaInicio $horaInicio");
-        $fin    = new DateTime("$fechaFin $horaFin");
+        // --- VALIDACIÓN DE FECHA/HORA ---
+        // Comparamos el día de hoy (a las 00:00:00) con la fecha de inicio recibida
+        $hoySoloFecha = (new DateTime())->setTime(0, 0, 0); 
+        $inicio       = new DateTime("$fechaInicio $horaInicio");
+        $fin          = new DateTime("$fechaFin $horaFin");
 
-        if ($inicio < $ahora) {
-            echo json_encode(['error' => 'La fecha/hora de inicio no puede ser anterior a la actual.']);
+        // Validar que el día de inicio no sea anterior al día actual
+        if ($inicio->setTime(0,0,0) < $hoySoloFecha) {
+            echo json_encode(['success' => false, 'message' => 'La fecha de inicio no puede ser anterior al día de hoy.']);
             exit;
         }
+        
+        // Validar que la fecha de fin sea posterior a la de inicio
         if ($fin <= $inicio) {
-            echo json_encode(['error' => 'La fecha/hora de fin debe ser posterior a la de inicio.']);
+            echo json_encode(['success' => false, 'message' => 'La fecha/hora de fin debe ser posterior a la de inicio.']);
             exit;
         }
 
-        // Validación: evitar reservas duplicadas para el mismo vehículo en el mismo rango
+        // --- VALIDACIÓN: evitar reservas duplicadas ---
         $check = $db->prepare("
             SELECT COUNT(*) FROM Reservas
             WHERE VehiculoID = :vehiculoID AND (
@@ -58,11 +62,11 @@ if (
         $check->execute();
 
         if ($check->fetchColumn() > 0) {
-            echo json_encode(['error' => 'Ya existe una reserva para este vehículo en ese rango de fechas.']);
+            echo json_encode(['success' => false, 'message' => 'Ya existe una reserva para este vehículo en ese rango de fechas.']);
             exit;
         }
 
-        // Inserción de la reserva con todos los datos
+        // --- INSERCIÓN DE LA RESERVA ---
         $stmt = $db->prepare("
             INSERT INTO Reservas 
             (UsuarioID, VehiculoID, FechaInicio, HoraInicio, FechaFin, HoraFin, MetodoPago, ImporteTotal, NombrePagador, ApellidosPagador, DniPagador, TelefonoPagador)
@@ -84,13 +88,15 @@ if (
 
         $stmt->execute();
 
-        echo json_encode(['success' => true]);
+        echo json_encode(['success' => true, 'message' => 'Reserva realizada con éxito.']);
 
     } catch (PDOException $e) {
-        echo json_encode(['error' => 'Error en la base de datos: ' . $e->getMessage()]);
+        // En caso de error de base de datos, devolvemos success false
+        echo json_encode(['success' => false, 'message' => 'Error en la base de datos: ' . $e->getMessage()]);
     }
 
 } else {
-    echo json_encode(['error' => 'Faltan datos para registrar la reserva.']);
+    // Si faltan parámetros obligatorios
+    echo json_encode(['success' => false, 'message' => 'Faltan datos obligatorios para registrar la reserva.']);
 }
 ?>

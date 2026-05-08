@@ -124,7 +124,7 @@ export class VehicleRepository extends VehicleRepositoryInterface {
             formData.append('MetodoPago', data.MetodoPago);
             formData.append('ImporteTotal', data.ImporteTotal);
 
-            const response = await fetch(`api/routes/reservas/addReservation.php`, {
+            const response = await fetch('api/routes/reservas/addReservation.php', {
                 method: 'POST',
                 body: formData
             });

@@ -15,10 +15,11 @@ const favoriteController = new FavoriteController();
 
 /**
  * RUTA PARA IMÁGENES:
- * Debido a que el proyecto está en una carpeta doble (/AutoZenWeb/AutoZenWeb/),
- * definimos esta base para que el navegador siempre encuentre las fotos de los coches
+ * Definimos la ruta de forma absoluta desde la raíz del servidor (empezando con /).
+ * Esto evita que las imágenes dejen de cargar cuando el usuario navega a 
+ * subpáginas como /reservas.html o /justificante.html
  */
-const BASE_IMG_URL = "http://localhost/AutoZenWeb/AutoZenWeb/vehicles_images/";
+const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 
 /**
  * FUNCIÓN DE ARRANQUE (init)
@@ -27,11 +28,11 @@ const BASE_IMG_URL = "http://localhost/AutoZenWeb/AutoZenWeb/vehicles_images/";
 async function init() {
     console.log("AutoZen: Sistema de navegación iniciado...");
     
-    // 1. Miramos si hay alguien "logueado" para adaptar la barra de navegación
+    // 1. Miramos si hay alguien "logueado"
     const user = userController.getCurrentUser();
     renderNavbar(user);
 
-    // 2. Si existe el contenedor de vehículos, cargamos el catálogo (solo en index.html)
+    // 2. Si existe el contenedor de vehículos, cargamos el catálogo
     const container = document.getElementById('vehicle-container');
     if (container) {
         await loadVehicleCatalog(container);
@@ -39,11 +40,16 @@ async function init() {
 
     // 3. Verificamos si hay que mostrar algún mensaje de éxito
     checkUrlNotifications();
+    
+    // 4. Comprobamos si venimos de una reserva exitosa
+    if (sessionStorage.getItem('reservaExito') === 'true') {
+        showStatusAlert("¡Tu reserva se ha realizado correctamente!");
+        sessionStorage.removeItem('reservaExito'); 
+    }
 }
 
 /**
  * RENDERIZADO DE LA BARRA DE NAVEGACIÓN
- * Cambia dinámicamente entre mostrar "Iniciar Sesión" o el nombre del usuario.
  */
 function renderNavbar(user) {
     const authNav = document.getElementById('auth-nav');
@@ -54,7 +60,6 @@ function renderNavbar(user) {
     authNav.innerHTML = ''; 
 
     if (user && user.nombre) {
-        // Usuario identificado: mostramos menú interno y bienvenida
         userMenu.classList.remove('hidden');
         
         const welcome = document.createElement('span');
@@ -66,12 +71,10 @@ function renderNavbar(user) {
         btnLogout.textContent = 'Cerrar Sesión';
         btnLogout.onclick = () => {
             userController.logout();
-            window.location.href = 'index.html';
         };
 
         authNav.append(welcome, btnLogout);
     } else {
-        // Visitante: mostramos botones de acceso
         userMenu.classList.add('hidden');
         authNav.innerHTML = `
             <div class="flex items-center gap-3">
@@ -84,21 +87,18 @@ function renderNavbar(user) {
 
 /**
  * CARGA DEL CATÁLOGO DE VEHÍCULOS
- * Pedimos los coches, los favoritos y dibuja las tarjetas.
  */
 async function loadVehicleCatalog(container) {
     try {
-        // Pedimos la lista de coches al controlador
         const vehicles = await vehiclesController.renderVehicleList();
         const user = userController.getCurrentUser();
         
-        // Si hay usuario, traemos sus favoritos para saber qué corazones pintar de rojo
         let userFavorites = [];
         if (user) {
             try {
                 userFavorites = await favoriteController.getUserFavorites(user.id);
             } catch (e) {
-                console.warn("⚠️ No se pudieron sincronizar los favoritos del usuario.");
+                console.warn(" No se pudieron sincronizar los favoritos del usuario.");
             }
         }
 
@@ -115,25 +115,21 @@ async function loadVehicleCatalog(container) {
             const clone = template.content.cloneNode(true);
             const vehicleId = v.ID || v.id; 
 
-            // --- GESTIÓN DE LA IMAGEN ---
+            // Gestión de imagen usando BASE_IMG_URL absoluta
             const imgElement = clone.querySelector('.card-img');
             const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
-            
             imgElement.src = BASE_IMG_URL + fileName;
             imgElement.alt = `${v.marca} ${v.modelo}`;
 
-            // --- RELLENO DE DATOS ---
             clone.querySelector('.card-title').textContent = `${v.marca} ${v.modelo}`;
             clone.querySelector('.card-transmission').textContent = v.transmision || 'Manual';
             clone.querySelector('.card-city').textContent = v.ciudad || 'Disponibilidad inmediata';
             clone.querySelector('.card-price').textContent = `${v.precio}€`;
 
-            // --- LÓGICA DEL BOTÓN FAVORITOS ---
             const favBtn = clone.querySelector('.favorite-btn');
             const heartIcon = clone.querySelector('.heart-icon');
 
             const isAlreadyFav = userFavorites.some(fav => parseInt(fav.ID) === parseInt(vehicleId));
-            
             if (isAlreadyFav) {
                 heartIcon.setAttribute('fill', 'currentColor');
                 heartIcon.classList.add('text-red-500');
@@ -142,67 +138,53 @@ async function loadVehicleCatalog(container) {
             favBtn.onclick = async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-
                 if (!user) {
                     showStatusAlert("¡Ups! Identifícate para guardar favoritos");
                     return;
                 }
-
                 const currentlyFav = heartIcon.getAttribute('fill') === 'currentColor';
-                
                 try {
                     const result = await favoriteController.toggleFavorite(user.id, vehicleId, currentlyFav);
-                    
                     if (result && result.success) {
                         const willBeFav = !currentlyFav;
                         heartIcon.setAttribute('fill', willBeFav ? 'currentColor' : 'none');
                         heartIcon.classList.toggle('text-red-500', willBeFav);
                         heartIcon.classList.toggle('text-slate-400', !willBeFav);
-                        
                         showStatusAlert(willBeFav ? "Añadido a favoritos" : "Eliminado de favoritos");
                     }
                 } catch (err) {
                     console.error("Error al procesar el favorito:", err);
-                    showStatusAlert("Error de conexión con el servidor");
                 }
             };
 
-            // --- LÓGICA DE RESERVA ---
-            // Ahora redirige al formulario de reserva en lugar de ejecutarla directamente
             const btnReserva = clone.querySelector('.reserve-btn');
             btnReserva.onclick = () => handleReserve(vehicleId);
 
             container.appendChild(clone);
         });
-
     } catch (error) {
         console.error("Fallo crítico en el catálogo:", error);
-        container.innerHTML = '<p class="text-center py-10 text-red-500 font-bold">Error al conectar con la flota AutoZen. Inténtalo más tarde.</p>';
+        container.innerHTML = '<p class="text-center py-10 text-red-500 font-bold">Error al conectar con la flota.</p>';
     }
 }
 
 /**
  * ALERTAS VISUALES
- * Muestra un mensaje flotante que desaparece a los 3 segundos
  */
 function showStatusAlert(mensaje) {
     const alerta = document.createElement('div');
     alerta.className = "fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold shadow-2xl flex items-center gap-3 animate-bounce border border-slate-700";
     alerta.innerHTML = `<span>${mensaje}</span>`;
-    
     document.body.appendChild(alerta);
-    
     setTimeout(() => {
         alerta.style.transition = "all 0.5s ease";
         alerta.style.opacity = "0";
-        alerta.style.transform = "translate(-50%, 20px)";
         setTimeout(() => alerta.remove(), 500);
     }, 3000);
 }
 
 /**
- * GESTIÓN DE RESERVAS (FLUJO REDIRIGIDO)
- * Verifica sesión y redirige al formulario detallado de reservas.
+ * GESTIÓN DE RESERVAS
  */
 async function handleReserve(vehicleId) {
     const user = userController.getCurrentUser();
@@ -210,24 +192,15 @@ async function handleReserve(vehicleId) {
         showStatusAlert("Inicia sesión para reservar este coche");
         return;
     }
-
-    // Guardamos el ID en sessionStorage para leerlo en la página de reservas (reservas.html)
     sessionStorage.setItem('selectedVehicleId', vehicleId);
-    
-    // Redirigimos al usuario a la página dedicada para completar los detalles
     window.location.href = 'reservas.html';
 }
 
-/**
- * NOTIFICACIONES POR URL
- */
 function checkUrlNotifications() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('update') === 'success') {
         showStatusAlert("✨ Perfil actualizado correctamente");
-        window.history.replaceState({}, document.title, window.location.pathname);
     }
 }
 
-// Escuchamos el evento de carga 
 document.addEventListener('DOMContentLoaded', init);
