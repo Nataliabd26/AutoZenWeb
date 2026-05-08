@@ -5,64 +5,62 @@
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
+// Desactivar salida de errores crudos que rompen el JSON, pero loguearlos
+ini_set('display_errors', 0);
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    // Leemos el cuerpo de la petición (JSON)
     $json = file_get_contents("php://input");
     $data = json_decode($json, true);
 
-    if (!$data) {
-        echo json_encode(["success" => false, "error" => "No se recibieron datos"]);
+    if (!$data || !isset($data['ID'])) {
+        echo json_encode(["success" => false, "error" => "ID de reserva no proporcionado o JSON inválido"]);
         exit;
     }
 
-    // Mapeamos los datos del JSON
-    $reservaID = $data['ID'] ?? $data['ReservaID']; // Soportamos ambos nombres
-    $usuarioID = $data['UsuarioID'];
-    $vehiculoID = $data['VehiculoID'];
-    $fechaInicio = $data['FechaInicio'];
-    $horaInicio = $data['HoraInicio'] ?? '10:00'; // Valor por defecto si no viene
-    $fechaFin = $data['FechaFin'];
-    $horaFin = $data['HoraFin'] ?? '10:00';
-    $metodoPago = $data['MetodoPago'] ?? 'Tarjeta';
-    $importeTotal = $data['ImporteTotal'] ?? 0;
+    // Extraemos y saneamos
+    $id           = intval($data['ID']);
+    $usuarioID    = intval($data['UsuarioID']);
+    $vehiculoID   = intval($data['VehiculoID']);
+    $fechaInicio  = $data['FechaInicio'];
+    $fechaFin     = $data['FechaFin'];
+    $metodoPago   = $data['MetodoPago'];
+    $importeTotal = floatval($data['ImporteTotal']);
+    $horaInicio   = $data['HoraInicio'] ?? '10:00';
+    $horaFin      = $data['HoraFin'] ?? '10:00';
 
-    // Consulta de actualización completa
     $query = "UPDATE Reservas SET 
-        UsuarioID = :usuarioID,
-        VehiculoID = :vehiculoID,
-        FechaInicio = :fechaInicio,
-        HoraInicio = :horaInicio,
-        FechaFin = :fechaFin,
-        HoraFin = :horaFin,
-        MetodoPago = :metodoPago,
-        ImporteTotal = :importeTotal
-        WHERE ID = :reservaID";
+                UsuarioID = :uid, 
+                VehiculoID = :vid, 
+                FechaInicio = :fi, 
+                HoraInicio = :hi, 
+                FechaFin = :ff, 
+                HoraFin = :hf, 
+                MetodoPago = :mp, 
+                ImporteTotal = :it 
+              WHERE ID = :id";
 
     $stmt = $db->prepare($query);
-
     $success = $stmt->execute([
-        ':usuarioID' => $usuarioID,
-        ':vehiculoID' => $vehiculoID,
-        ':fechaInicio' => $fechaInicio,
-        ':horaInicio' => $horaInicio,
-        ':fechaFin' => $fechaFin,
-        ':horaFin' => $horaFin,
-        ':metodoPago' => $metodoPago,
-        ':importeTotal' => $importeTotal,
-        ':reservaID' => $reservaID
+        ':uid' => $usuarioID,
+        ':vid' => $vehiculoID,
+        ':fi'  => $fechaInicio,
+        ':hi'  => $horaInicio,
+        ':ff'  => $fechaFin,
+        ':hf'  => $horaFin,
+        ':mp'  => $metodoPago,
+        ':it'  => $importeTotal,
+        ':id'  => $id
     ]);
 
-    if ($success) {
-        echo json_encode([
-            "success" => true,
-            "message" => "Reserva actualizada correctamente"
-        ]);
-    } else {
-        echo json_encode(["success" => false, "error" => "Error al actualizar en la base de datos"]);
-    }
+    echo json_encode([
+        "success" => $success,
+        "message" => $success ? "Reserva actualizada con éxito" : "No se realizaron cambios o la reserva no existe"
+    ]);
+
+} catch (PDOException $e) {
+    http_response_code(200); // Evitamos el 500 para poder leer el error en el JS
+    echo json_encode(["success" => false, "error" => "Error de BD: " . $e->getMessage()]);
 } catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "error" => "Excepción: " . $e->getMessage()]);
+    echo json_encode(["success" => false, "error" => "Error general: " . $e->getMessage()]);
 }

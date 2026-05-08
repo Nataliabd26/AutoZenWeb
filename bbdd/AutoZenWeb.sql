@@ -134,7 +134,7 @@ INSERT INTO Vehiculos (Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plazas, T
 ('Citroen', 'C5', 2022, 30000, 59, 'Madrid', 6, 'Automático', 'citroen_c5.jpg'),
 ('Citroen', 'C4', 2022, 30000, 77, 'Barcelona', 6, 'Manual', 'citroen_c4.jpg'),
 ('Citroen', 'Berlingo', 2022, 30000, 66, 'Sevilla', 6, 'Automático', 'citroen_berlingo.jpg'),
-('Citroen', 'Jumpy Furgon', 2022, 30000, 50, 'Madrid', 6, 'Manual', 'citroen_jumpy.jpg');
+('Citroen', 'Jumpy Furgon', 2022, 30000, 50, 'Madrid', 6, 'Manual', 'citroen_jumpyfurgon.jpg');
 
 --  Insertar usuarios (clientes) con contraseñas hasheadas
 INSERT INTO Usuarios (Nombre, Apellidos, Email, Password, DNI, Usuario) VALUES 

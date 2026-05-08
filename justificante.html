@@ -25,7 +25,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
-                    Volver a mis reservas
+                    Mis reservas
                 </a>
             </nav>
         </div>
@@ -38,49 +38,46 @@
                     <h1 class="text-2xl font-black text-slate-900">Tu Reserva</h1>
                     <p class="text-slate-400 text-sm font-medium">Revisa o gestiona los detalles.</p>
                 </div>
-                <span class="bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">Confirmada</span>
+                <span id="status-badge" class="bg-blue-50 text-blue-600 text-[10px] font-black px-2 py-1 rounded-md uppercase">Provisional</span>
             </div>
             
             <div id="datos-reserva" class="text-slate-600 space-y-4 border-t border-slate-50 pt-6">
                 </div>
             
-            <div class="flex gap-4 mt-8 pt-4">
-                <button id="btn-editar" class="flex-1 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all active:scale-95">
-                    Editar
+            <button id="btn-finalizar" class="w-full bg-[#0f172a] text-white py-4 rounded-2xl font-black hover:bg-blue-600 transition-all active:scale-95 shadow-xl shadow-slate-100">
+                Confirmar Reserva
+            </button>
+
+            <div class="flex gap-4 pt-2">
+                <button id="btn-editar" class="flex-1 bg-slate-50 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-100 transition-all text-sm">
+                    Modificar
                 </button>
-                <button id="btn-cancelar-reserva" class="flex-1 bg-red-50 text-red-600 py-4 rounded-2xl font-bold hover:bg-red-100 transition-all active:scale-95">
+                <button id="btn-cancelar-reserva" class="flex-1 bg-red-50 text-red-500 py-3 rounded-xl font-bold hover:bg-red-100 transition-all text-sm">
                     Cancelar
                 </button>
             </div>
         </div>
 
         <p class="text-center text-slate-400 text-xs mt-8 font-medium">
-            Si editas tu reserva, los precios pueden variar según la disponibilidad actual.
+            El pago ha sido procesado mediante la pasarela segura de AutoZen.
         </p>
     </main>
 
     <div id="modal-cancelar" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-6">
-        <div class="bg-white w-full max-w-sm p-8 rounded-[3rem] shadow-2xl text-center animate-in fade-in zoom-in duration-300">
-            <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                </svg>
-            </div>
-            <h3 class="text-2xl font-black text-slate-900 mb-3">¿Estás seguro?</h3>
-            <p class="text-slate-500 font-medium mb-8">Esta acción no se puede deshacer. Se liberará el vehículo para otros usuarios.</p>
-            
+        <div class="bg-white w-full max-w-sm p-8 rounded-[3rem] shadow-2xl text-center">
+            <h3 class="text-2xl font-black text-slate-900 mb-3">¿Anular reserva?</h3>
+            <p class="text-slate-500 font-medium mb-8">Esta acción liberará el vehículo inmediatamente.</p>
             <div class="flex flex-col gap-3">
-                <button id="confirmar-cancelar" class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition-all shadow-lg shadow-red-200">
-                    Sí, estoy seguro
+                <button id="confirmar-cancelar" class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition-all">
+                    Sí, anular reserva
                 </button>
-                <button id="cerrar-modal" class="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
-                    No, mantener reserva
+                <button id="cerrar-modal" class="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold">
+                    Mantenerla
                 </button>
             </div>
         </div>
     </div>
 
     <script type="module" src="src/justificante.js"></script>
-
 </body>
 </html>

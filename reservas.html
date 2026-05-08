@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoZen - Completar Reserva</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo para los selectores de pago principales */
+        .main-payment-radio:checked + .payment-card {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+        }
+        .main-payment-radio:checked + .payment-card span.icon {
+            transform: scale(1.1);
+        }
+
+        /* Máscara suave para los inputs */
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen">
 
@@ -26,54 +43,98 @@
 
     <main class="pt-32 pb-20 px-6 max-w-2xl mx-auto">
         <div id="form-container">
-            <div class="mb-8">
-                <h1 class="text-4xl font-black text-slate-900">Confirmar tu reserva</h1>
-                <p class="text-slate-400 font-medium mt-2">Finaliza los detalles para tu próximo viaje.</p>
+            <div class="mb-8 text-center sm:text-left">
+                <h1 class="text-4xl font-black text-slate-900 leading-tight">Finalizar Reserva</h1>
+                <p class="text-slate-400 font-medium mt-2">Completa los datos de pago y confirma tu viaje.</p>
             </div>
             
-            <form id="reserva-form" class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 space-y-6">
-                <div id="vehicle-summary" class="p-4 bg-blue-50 text-blue-900 rounded-xl font-bold border border-blue-100">
-                    Cargando datos del vehículo...
+            <form id="reserva-form" class="bg-white p-6 sm:p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
+                
+                <div id="vehicle-summary" class="p-6 bg-[#0f172a] text-white rounded-3xl font-bold flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <span>Cargando vehículo...</span>
                 </div>
                 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Fecha Inicio</label>
-                        <input type="date" id="fechaInicio" class="w-full p-3 border rounded-xl" required>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fecha de Recogida</label>
+                        <input type="date" id="fechaInicio" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" required>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Fecha Fin</label>
-                        <input type="date" id="fechaFin" class="w-full p-3 border rounded-xl" required>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fecha de Devolución</label>
+                        <input type="date" id="fechaFin" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer" required>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">Método de Pago</label>
-                    <select id="metodoPago" class="w-full p-3 border rounded-xl bg-white">
-                        <option value="TARJETA">Tarjeta de Crédito / Débito / Bizum</option>
-                        <option value="EFECTIVO">Pago en Efectivo (al recoger)</option>
-                    </select>
+                <div class="space-y-6">
+                    <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Método de Pago</label>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="relative">
+                            <input type="radio" name="metodoPagoPrincipal" value="EFECTIVO" class="main-payment-radio hidden" checked>
+                            <div class="payment-card cursor-pointer p-5 border-2 border-slate-100 rounded-[2rem] transition-all text-center hover:bg-slate-50">
+                                <span class="icon text-3xl mb-2 block transition-transform">💵</span>
+                                <span class="text-xs font-black uppercase tracking-widest text-slate-600">En Local</span>
+                            </div>
+                        </label>
+                        
+                        <label class="relative">
+                            <input type="radio" name="metodoPagoPrincipal" value="DIGITAL" class="main-payment-radio hidden">
+                            <div class="payment-card cursor-pointer p-5 border-2 border-slate-100 rounded-[2rem] transition-all text-center hover:bg-slate-50">
+                                <span class="icon text-3xl mb-2 block transition-transform">💳</span>
+                                <span class="text-xs font-black uppercase tracking-widest text-slate-600">Digital</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="pasarela-digital" class="hidden animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div class="bg-blue-50/50 p-6 sm:p-8 rounded-[2.5rem] border border-blue-100 space-y-6">
+                            
+                            <div class="flex gap-8 justify-center pb-2 border-b border-blue-100/50">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="radio" name="subMetodo" value="TARJETA" checked class="w-4 h-4 accent-blue-600">
+                                    <span class="text-[11px] font-black uppercase tracking-widest text-slate-500 group-hover:text-blue-600">Tarjeta Bancaria</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="radio" name="subMetodo" value="BIZUM" class="w-4 h-4 accent-blue-600">
+                                    <span class="text-[11px] font-black uppercase tracking-widest text-slate-500 group-hover:text-blue-600">Bizum</span>
+                                </label>
+                            </div>
+
+                            <div id="inputs-tarjeta" class="space-y-4">
+                                <div class="space-y-1">
+                                    <input type="text" id="numTarjeta" inputmode="numeric" placeholder="0000 0000 0000 0000" class="w-full p-4 bg-white rounded-2xl border-none text-sm shadow-sm font-mono tracking-[0.2em]" maxlength="19">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="text" id="expTarjeta" placeholder="MM / AA" class="p-4 bg-white rounded-2xl border-none text-sm shadow-sm text-center font-bold" maxlength="7">
+                                    <input type="text" id="cvvTarjeta" inputmode="numeric" placeholder="CVV" class="p-4 bg-white rounded-2xl border-none text-sm shadow-sm text-center font-bold" maxlength="3">
+                                </div>
+                            </div>
+
+                            <div id="inputs-bizum" class="hidden space-y-4">
+                                <div class="flex items-center bg-white rounded-2xl shadow-sm px-5 group">
+                                    <span class="text-blue-600 font-black text-sm tracking-widest border-r border-blue-50 pr-4">+34</span>
+                                    <input type="tel" id="telBizum" inputmode="tel" placeholder="600 000 000" class="w-full p-4 border-none text-sm font-black tracking-[0.3em]" maxlength="9">
+                                </div>
+                                <p class="text-[9px] text-blue-400 text-center font-bold uppercase tracking-widest">Pago instantáneo limitado a 1.000€</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="pt-4 border-t border-slate-100">
-                    <p class="text-xl font-bold">Total estimado: <span id="precioTotal" class="text-blue-600">0€</span></p>
+                <div class="pt-8 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-6">
+                    <div class="text-center sm:text-left">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Total a Pagar</span>
+                        <span id="precioTotal" class="text-4xl font-black text-blue-600 tracking-tighter">0.00€</span>
+                    </div>
+                    <button type="submit" id="btn-confirmar" class="w-full sm:w-auto px-10 bg-[#0f172a] text-white py-5 rounded-[2rem] font-black hover:bg-blue-600 transition-all active:scale-95 shadow-2xl shadow-blue-200/40 flex items-center justify-center gap-3">
+                        <span>Confirmar Reserva</span>
+                    </button>
                 </div>
-
-                <button type="submit" class="w-full bg-[#0f172a] text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all active:scale-95 shadow-lg">
-                    Confirmar y Reservar
-                </button>
-                <button type="button" id="cancelar-btn" class="w-full bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
-                    Cancelar y volver al catálogo
-                </button>
             </form>
-        </div>
-
-        <div id="error-view" class="hidden text-center py-20 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
-            <h2 class="text-3xl font-black text-slate-900 mb-4">Acceso limitado</h2>
-            <p class="text-slate-400 font-medium mb-8">Debes seleccionar un vehículo para proceder con la reserva.</p>
-            <a href="index.html" class="inline-block bg-[#0f172a] text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all">
-                Volver al catálogo
-            </a>
+            
+            <button type="button" id="cancelar-btn" class="w-full mt-6 text-slate-400 text-xs font-bold hover:text-red-500 transition-colors uppercase tracking-widest">
+                Cancelar y salir
+            </button>
         </div>
     </main>
 

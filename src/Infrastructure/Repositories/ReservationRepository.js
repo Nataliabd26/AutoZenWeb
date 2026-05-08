@@ -6,8 +6,48 @@
 
 export class ReservationRepository {
     constructor() {
-        // Ruta base relativa al index.html. 
-        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/reservas/';
+        // Ruta base relativa al index.html para las rutas de reservas
+        this.baseUrl = 'api/routes/reservas/';
+    }
+
+    /**
+     * Registra una nueva reserva en la base de datos.
+     * Utiliza FormData para ser compatible con la recepción de $_POST en PHP.
+     * @param {Object} data - Datos de la reserva.
+     * @returns {Promise<Object>} Resultado de la operación.
+     */
+    async save(data) {
+        try {
+            const formData = new FormData();
+            
+            // Mapeo exacto para que addReservation.php reciba los campos requeridos
+            formData.append('UsuarioID', data.UsuarioID);
+            formData.append('VehiculoID', data.VehiculoID);
+            formData.append('FechaInicio', data.FechaInicio);
+            formData.append('HoraInicio', data.HoraInicio || '10:00');
+            formData.append('FechaFin', data.FechaFin);
+            formData.append('HoraFin', data.HoraFin || '10:00');
+            formData.append('MetodoPago', data.MetodoPago);
+            formData.append('ImporteTotal', data.ImporteTotal);
+
+            // Campos opcionales (por si se usan en el futuro)
+            if (data.NombrePagador) formData.append('NombrePagador', data.NombrePagador);
+            if (data.ApellidosPagador) formData.append('ApellidosPagador', data.ApellidosPagador);
+
+            const response = await fetch(`${this.baseUrl}addReservation.php`, {
+                method: 'POST',
+                body: formData // Enviamos como FormData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error en el servidor: ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error("Error en ReservationRepository.save:", error);
+            return { success: false, message: "No se pudo conectar con el servicio de reservas." };
+        }
     }
 
     /**
@@ -28,22 +68,17 @@ export class ReservationRepository {
             });
 
             const responseText = await response.text();
-            console.log("DEBUG - Respuesta bruta del servidor (get):", responseText);
-
+            
             let data;
             try {
                 data = JSON.parse(responseText);
             } catch (e) {
-                console.error("DEBUG - JSON inválido al obtener reservas:", responseText);
+                console.error("JSON inválido al obtener reservas:", responseText);
                 throw new Error("Respuesta no válida del servidor");
             }
 
             if (!response.ok) {
-                throw new Error(`Error en la red: ${response.status} - ${data.error || 'Sin mensaje'}`);
-            }
-
-            if (data.error) {
-                throw new Error(data.error);
+                throw new Error(`Error en la red: ${response.status}`);
             }
 
             return Array.isArray(data) ? data : [];
@@ -57,7 +92,6 @@ export class ReservationRepository {
     /**
      * Elimina una reserva de la base de datos de forma permanente.
      * @param {number|string} reservaId - El ID único de la reserva.
-     * @returns {Promise<Object>} Resultado de la operación {success: true...}.
      */
     async deleteReservation(reservaId) {
         try {
@@ -67,9 +101,7 @@ export class ReservationRepository {
                 body: JSON.stringify({ ID: reservaId })
             });
 
-            const responseText = await response.text();
-            console.log("DEBUG - Borrado respuesta bruta:", responseText);
-            return JSON.parse(responseText);
+            return await response.json();
         } catch (error) {
             console.error("Error en el repositorio al borrar:", error);
             throw error;
@@ -78,31 +110,16 @@ export class ReservationRepository {
 
     /**
      * Actualiza los datos de una reserva existente.
-     * @param {Object} datosReserva - Objeto con ID, FechaInicio, FechaFin, etc.
-     * @returns {Promise<Object>} Respuesta del servidor.
      */
     async updateReservation(datosReserva) {
         try {
-            console.log("Enviando actualización de reserva:", datosReserva);
-
             const response = await fetch(`${this.baseUrl}updateReservation.php`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(datosReserva)
             });
 
-            const responseText = await response.text();
-            console.log("DEBUG - Respuesta bruta del servidor (update):", responseText);
-            
-            let data;
-            try {
-                data = JSON.parse(responseText);
-            } catch (e) {
-                console.error("DEBUG - JSON inválido al actualizar:", responseText);
-                throw new Error("El servidor no devolvió un JSON válido al actualizar.");
-            }
-
-            return data;
+            return await response.json();
         } catch (error) {
             console.error("Error en el repositorio al actualizar:", error);
             throw error;

@@ -1,106 +1,104 @@
 /**
  * src/justificante.js
- * Gestiona la visualización, edición y cancelación de las reservas.
- * * Lógica de control:
- * - Detecta si se está creando, consultando o editando una reserva.
- * - Conecta con el Repositorio para ejecutar DELETE o UPDATE según la acción del usuario.
+ * Gestiona la visualización, edición y persistencia final de las reservas.
  */
 
 import { VehiclesController } from './Infrastructure/Controllers/VehiclesController.js';
 import { ReservationRepository } from './Infrastructure/Repositories/ReservationRepository.js';
 
-// Instanciamos los controladores y repositorios necesarios
 const controller = new VehiclesController();
 const reservationRepo = new ReservationRepository();
 
-// Referencias al DOM (Contenedores y Estados)
 const container = document.getElementById('datos-reserva');
 const reserva = JSON.parse(sessionStorage.getItem('reservaProvisional'));
 const esModoConsulta = sessionStorage.getItem('modoConsulta') === 'true';
 const esEdicion = sessionStorage.getItem('editandoReserva') === 'true';
 
-// Referencias a los Botones de Acción
+// Botones
 const btnEditar = document.getElementById('btn-editar');
 const btnAbrirModal = document.getElementById('btn-cancelar-reserva');
-const btnFinalizar = document.getElementById('btn-finalizar'); // Botón de confirmación principal
+const btnFinalizar = document.getElementById('btn-finalizar');
+const badge = document.getElementById('status-badge');
 
-// Referencias al Modal de Cancelación
+// Modal
 const modal = document.getElementById('modal-cancelar');
 const btnConfirmarCancelar = document.getElementById('confirmar-cancelar');
 const btnCerrarModal = document.getElementById('cerrar-modal');
 
 /**
- * RENDERIZADO DE DATOS
+ * 1. RENDERIZADO DE LOS DATOS CON MÉTODO DE PAGO
  */
 if (reserva && container) {
     container.innerHTML = ''; 
 
-    const crearParrafo = (label, value) => {
-        const p = document.createElement('p');
-        const b = document.createElement('b');
-        b.className = "text-slate-900";
-        b.textContent = `${label}: `;
-        p.appendChild(b);
-        p.appendChild(document.createTextNode(value));
-        return p;
+    const crearFila = (label, value, isPrimary = false) => {
+        const div = document.createElement('div');
+        div.className = "flex justify-between items-center py-1";
+        div.innerHTML = `
+            <span class="text-xs font-black uppercase tracking-widest text-slate-400">${label}</span>
+            <span class="${isPrimary ? 'font-black text-slate-900' : 'font-bold text-slate-700'} text-sm">${value}</span>
+        `;
+        return div;
     };
 
-    container.appendChild(crearParrafo("Vehículo", reserva.VehiculoNombre || reserva.MarcaModelo));
-    container.appendChild(crearParrafo("Fecha Inicio", reserva.FechaInicio));
-    container.appendChild(crearParrafo("Fecha Fin", reserva.FechaFin));
-    container.appendChild(crearParrafo("Método de Pago", reserva.MetodoPago));
+    container.appendChild(crearFila("Vehículo", reserva.VehiculoNombre || reserva.MarcaModelo, true));
+    container.appendChild(crearFila("Recogida", reserva.FechaInicio));
+    container.appendChild(crearFila("Devolución", reserva.FechaFin));
+    
+    // Mostramos el método de pago que viene de la reserva (Tarjeta o Bizum)
+    const metodoLabel = reserva.MetodoPago === 'BIZUM' ? '📱 Bizum' : '💳 Tarjeta de Crédito';
+    container.appendChild(crearFila("Pago", metodoLabel));
 
-    const total = document.createElement('p');
-    total.className = "text-2xl font-black text-blue-600 mt-6 pt-4 border-t border-slate-100";
-    total.textContent = `Total: ${reserva.ImporteTotal}€`;
+    const total = document.createElement('div');
+    total.className = "mt-6 pt-6 border-t border-slate-100 flex justify-between items-end";
+    total.innerHTML = `
+        <span class="text-xs font-black uppercase tracking-widest text-blue-600">Importe Total</span>
+        <span class="text-3xl font-black text-blue-600">${reserva.ImporteTotal}€</span>
+    `;
     container.appendChild(total);
 }
 
 /**
- * CONTROL DE INTERFAZ (BOTONES)
- * Si Natalia acaba de modificar sus fechas, el botón debe decir "Confirmar Cambios".
+ * 2. CONTROL DE INTERFAZ SEGÚN FLUJO
  */
 if (btnFinalizar) {
     if (esEdicion) {
-        btnFinalizar.textContent = "Confirmar Cambios";
-        btnFinalizar.classList.remove('hidden');
+        btnFinalizar.textContent = "Guardar Cambios";
+        badge.textContent = "Editando";
+        badge.className = "bg-orange-100 text-orange-600 text-[10px] font-black px-2 py-1 rounded-md uppercase";
     } else if (esModoConsulta) {
-        btnFinalizar.classList.add('hidden'); // En modo lectura ocultamos el botón de confirmar
+        // Si solo estamos consultando una reserva ya hecha desde "Mis Reservas"
+        btnFinalizar.classList.add('hidden');
+        badge.textContent = "Confirmada";
+        badge.className = "bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded-md uppercase";
+    } else {
+        btnFinalizar.textContent = "Confirmar Reserva";
     }
 }
 
 /**
- * GESTIÓN DEL MODAL DE CANCELACIÓN
+ * 3. GESTIÓN DE ACCIONES (ELIMINAR / EDITAR / FINALIZAR)
  */
+
+// Abrir/Cerrar Modal
 if (btnAbrirModal) btnAbrirModal.onclick = () => modal.classList.remove('hidden');
 if (btnCerrarModal) btnCerrarModal.onclick = () => modal.classList.add('hidden');
 
-/**
- * ACCIÓN: CANCELAR (BORRAR) RESERVA
- */
+// CANCELAR RESERVA
 if (btnConfirmarCancelar) {
     btnConfirmarCancelar.onclick = async () => {
-        try {
-            const idParaBorrar = reserva.ID || reserva.id;
-            if (!idParaBorrar) return alert("Error: ID no encontrado.");
+        const idParaBorrar = reserva.ID || reserva.id;
+        if (!idParaBorrar) return alert("Error: ID no encontrado.");
 
-            const result = await reservationRepo.deleteReservation(idParaBorrar);
-            if (result.success) {
-                sessionStorage.setItem('mensajeExito', 'Reserva eliminada correctamente');
-                limpiarSesion();
-                window.location.href = 'mis_reservas.html';
-            } else {
-                alert("Error: " + result.error);
-            }
-        } catch (error) {
-            console.error("Error al borrar:", error);
+        const result = await reservationRepo.deleteReservation(idParaBorrar);
+        if (result.success) {
+            sessionStorage.setItem('mensajeExito', 'Reserva anulada correctamente');
+            limpiarYSalir('mis_reservas.html');
         }
     };
 }
 
-/**
- * ACCIÓN: EDITAR RESERVA
- */
+// EDITAR RESERVA (Vuelve al formulario)
 if (btnEditar) {
     btnEditar.onclick = () => {
         sessionStorage.setItem('editandoReserva', 'true');
@@ -108,50 +106,35 @@ if (btnEditar) {
     };
 }
 
-/**
- * ACCIÓN: FINALIZAR (CREAR O ACTUALIZAR)
- * Aquí es donde decidimos si llamamos a makeReservation (nuevo) o updateReservation (editar)
- */
+// FINALIZAR (CREAR O ACTUALIZAR)
 if (btnFinalizar) {
     btnFinalizar.addEventListener('click', async () => {
         try {
             if (esEdicion) {
-                // FLUJO DE ACTUALIZACIÓN
                 const result = await reservationRepo.updateReservation(reserva);
                 if (result.success) {
-                    sessionStorage.setItem('mensajeExito', 'Reserva actualizada con éxito');
-                    limpiarSesion();
-                    window.location.href = 'mis_reservas.html';
-                } else {
-                    alert("Error al actualizar: " + (result.error || result.message));
+                    sessionStorage.setItem('mensajeExito', '¡Cambios guardados!');
+                    limpiarYSalir('mis_reservas.html');
                 }
             } else {
-                // FLUJO DE NUEVA RESERVA
                 const result = await controller.makeReservation(reserva);
                 if (result && result.success) {
                     sessionStorage.setItem('reservaExito', 'true');
-                    limpiarSesion();
-                    window.location.href = 'index.html';
+                    limpiarYSalir('index.html');
                 }
             }
         } catch (error) {
-            console.error("Error en la operación final:", error);
-            alert("Ocurrió un error al procesar la solicitud.");
+            console.error("Fallo en la operación:", error);
         }
     });
 }
 
-/**
- * LIMPIEZA DE SESIÓN
- */
-function limpiarSesion() {
+function limpiarYSalir(url) {
     sessionStorage.removeItem('reservaProvisional');
     sessionStorage.removeItem('modoConsulta');
     sessionStorage.removeItem('editandoReserva');
     sessionStorage.removeItem('selectedVehicleId');
+    window.location.href = url;
 }
 
-// Cerrar modal al hacer clic fuera
-window.onclick = (event) => {
-    if (event.target == modal) modal.classList.add('hidden');
-};
+window.onclick = (e) => { if (e.target == modal) modal.classList.add('hidden'); };
