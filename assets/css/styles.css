@@ -1,0 +1,287 @@
+/**
+ * AutoZen- Hoja de Estilos Principal
+ * Estructura: Variables > Reset > Layout > Componentes > Secciones > Animaciones.
+ */
+
+/* 1. CONFIGURACIÓN DE COLORES Y VARIABLES 
+   -------------------------------------------------------------------------- */
+   :root {
+    /* La paleta ZenCar que me pasaste */
+    --primary-lavender: #E6E6FA;   /* El color principal suave */
+    --secondary-blue: #ADD8E6;     /* El azul de apoyo */
+    --text-main: #1f2937;          /* Gris casi negro para que no canse la vista */
+    --text-muted: #6b7280;         /* Gris para descripciones y secundarios */
+    
+    /* Fondos y superficies */
+    --bg-white: #ffffff;
+    --bg-soft: #f9fafb;            /* Para inputs y fondos de tarjetas */
+    
+    /* Sombras (para que las cosas parezcan que flotan un poquito) */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.08);
+    --shadow-lg: 0 20px 50px -12px rgba(0,0,0,0.15);
+
+    /* Bordes y curvas */
+    --radius-standard: 12px;
+    --radius-premium: 24px;        
+    --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 2. RESET Y TIPOGRAFÍA 
+   -------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif; 
+    background-color: var(--bg-white);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased; 
+}
+
+/* 3. NAVEGACIÓN Y CABECERA 
+   -------------------------------------------------------------------------- */
+.nav-gradient {
+    background: linear-gradient(90deg, var(--primary-lavender) 0%, var(--secondary-blue) 100%);
+}
+
+.nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-main);
+    transition: var(--transition);
+    position: relative;
+    opacity: 0.8;
+}
+
+.nav-link:hover {
+    opacity: 1;
+}
+
+/* 4. SECCIÓN HERO (El primer impacto) 
+   -------------------------------------------------------------------------- */
+.hero-gradient {
+    background: linear-gradient(135deg, rgba(230, 230, 250, 0.9) 0%, rgba(173, 216, 230, 0.8) 100%);
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* 5. EL BUSCADOR (Search Panel) 
+   -------------------------------------------------------------------------- */
+.search-panel {
+    background: white;
+    border-radius: var(--radius-standard);
+    box-shadow: var(--shadow-lg);
+    padding: 2rem;
+    margin-top: -4rem; /* Esto hace que el buscador pise el Hero*/
+    position: relative;
+    z-index: 30;
+}
+
+.input-zen {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    background-color: var(--bg-soft);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.input-zen:focus {
+    outline: none;
+    border-color: var(--primary-lavender);
+    background-color: white;
+}
+
+/* Contenedor de iconos dentro de los inputs */
+.icon-container {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+}
+
+/* 6. CATÁLOGO DE VEHÍCULOS 
+   -------------------------------------------------------------------------- */
+.vehicle-card {
+    background: white;
+    border-radius: var(--radius-premium);
+    padding: 1.25rem;
+    border: 1px solid #f1f5f9;
+    transition: var(--transition);
+}
+
+.vehicle-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-md);
+}
+
+.card-image-bg {
+    background-color: var(--bg-soft);
+    border-radius: 1.25rem;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: var(--transition);
+}
+
+.vehicle-card:hover .card-img {
+    transform: scale(1.08); /* Un zoom suavecito al pasar el ratón */
+}
+
+/* 7. BOTONES (Estilo ZenCar) 
+   -------------------------------------------------------------------------- */
+.btn-primary {
+    background-color: var(--primary-lavender);
+    color: var(--text-main);
+    font-weight: 600;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-blue);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 8. SECCIONES EXTRA (Testimonios y Filiales) 
+   -------------------------------------------------------------------------- */
+.benefit-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-premium);
+    border: 1px solid #f1f5f9;
+    transition: var(--transition);
+}
+
+.filial-card {
+    position: relative;
+    border-radius: var(--radius-premium);
+    overflow: hidden;
+    height: 300px;
+}
+
+.filial-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(31, 41, 55, 0.9) 0%, transparent 70%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem;
+}
+
+/* 9. FOOTER 
+   -------------------------------------------------------------------------- */
+.footer-main {
+    background-color: var(--text-main);
+    color: white;
+    padding: 80px 0 40px 0;
+}
+
+.footer-text-muted {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+/* 10. ANIMACIONES 
+   -------------------------------------------------------------------------- */
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-up {
+    animation: slideUp 0.6s ease-out forwards;
+}
+
+/* Scrollbar personalizada para que no rompa la estética */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-soft);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-blue);
+}
+
+header.nav-gradient {
+  background: linear-gradient(90deg, #e6e6fa 0%, #add8e6 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hero-gradient {
+  background: linear-gradient(135deg, rgba(230,230,250,0.9) 0%, rgba(173,216,230,0.8) 100%);
+  padding-bottom: 6rem;
+}
+
+.hero-title {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #1f2937;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #e6e6fa 0%, #add8e6 100%);
+  color: #1f2937;
+  font-weight: 600;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.search-panel {
+  border-radius: 20px;
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+  background: #fff;
+}
+
+.vehicle-card {
+  border-radius: 24px;
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.08);
+  transition: transform .25s ease;
+}
+.vehicle-card:hover {
+  transform: translateY(-6px);
+}
+
+.footer-main {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
