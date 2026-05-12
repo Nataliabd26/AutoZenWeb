@@ -5,338 +5,338 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoZen - Alquiler de Vehículos Premium</title>
 
-    <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
 
-    <!-- Estilos personalizados -->
     <link rel="stylesheet" href="assets/css/styles.css">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        :root {
+            --text-main: #1e293b;
+            --text-heading: #1f2a37;
+        }
+        
+        .text-marine { 
+            color: var(--text-main) !important; 
+        }
+
+        .animate-up {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-auth-custom {
+            border: 1px solid #e2e8f0;
+            color: var(--text-main);
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            background: transparent;
+        }
+
+        .btn-auth-custom:hover {
+            background-color: #f1f5f9; 
+            border-color: #cbd5e1;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(230, 230, 250, 0.6) 100%);
+        }
+
+        /* Estilo para el saludo de usuario en el header */
+        .user-greeting {
+            display: flex;
+            items-center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.4);
+            border-radius: 12px;
+        }
+    </style>
 </head>
 
-<body class="bg-white">
+<body class="bg-white font-['Poppins']">
 
-    <!-- NAVBAR -->
-    <header class="nav-gradient fixed w-full top-0 z-[100] backdrop-blur-md shadow-sm">
-        <div class="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
+    <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
-            <!-- LOGO -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='index.html'">
-                <img src="assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto">
-                <span class="text-2xl font-black tracking-tight text-slate-900">AutoZen</span>
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='index.html'">
+                <img src="assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
+                <span class="text-2xl font-['Pacifico'] text-marine">AutoZen</span>
             </div>
 
-            <!-- MENÚ CENTRAL (solo si user logueado) -->
-            <nav id="user-menu-central" class="hidden md:flex items-center gap-10">
-                <a href="mis_reservas.html" class="nav-link">Mis Reservas</a>
-                <a href="favoritos.html" class="nav-link">Favoritos</a>
-                <a href="perfil.html" class="nav-link">Mi Perfil</a>
+            <nav id="user-menu-central" class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-home-4-line text-lg"></i> Inicio
+                </a>
+                <a href="mis_reservas.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-calendar-event-line text-lg"></i> Mis Reservas
+                </a>
+                <a href="favoritos.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-heart-3-line text-lg"></i> Mis Favoritos
+                </a>
+                <a href="perfil.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-user-6-line text-lg"></i> Perfil
+                </a>
+                <a href="#seccion-filiales" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-map-pin-2-line text-lg"></i> Filiales
+                </a>
             </nav>
 
-            <!-- LOGIN / SIGNUP o MENÚ USUARIO -->
-            <nav id="auth-nav" class="flex items-center gap-4"></nav>
+            <div id="auth-nav" class="flex items-center gap-3">
+                <div class="user-greeting">
+                    <i class="ri-user-smile-line text-blue-500"></i>
+                    <span>Hola, <span id="user-name-display">Natalia</span></span>
+                </div>
+                <button class="btn-auth-custom">Cerrar Sesión</button>
+            </div>
         </div>
     </header>
 
-    <!-- HERO -->
-    <section class="pt-20 relative w-full" style="background-image: url('assets/img/hero-car.png'); background-size: cover; background-position: center;">
+    <section class="pt-52 pb-20 relative w-full min-h-[750px] flex items-start" style="background-image: url('assets/img/hero-car.png'); background-size: cover; background-position: center;">
         <div class="hero-gradient w-full h-full absolute top-0 left-0"></div>
-        <div class="container mx-auto px-4 py-16 md:py-24 relative z-10">
-            <div class="max-w-2xl">
-                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Alquiler de coches sin complicaciones</h1>
-                <p class="text-lg text-gray-700 mb-8">Descubre la forma más sencilla de alquilar vehículos en Madrid, Barcelona y Sevilla con nuestra plataforma ZenCar.</p>
+        
+        <div class="container mx-auto px-8 relative z-10">
+            <div class="max-w-2xl animate-up">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-[#1f2a37] mb-6 leading-tight">
+                    Alquiler de coches <br><span class="text-blue-500">sin complicaciones</span>
+                </h1>
+                <p class="text-xl text-slate-700 mb-10 leading-relaxed">
+                    Descubre la forma más sencilla y relajada de moverte con la flota premium de AutoZen.
+                </p>
                 
-                <!-- Buscador -->
-                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Encuentra tu vehículo ideal</h2>
+                <div class="bg-white rounded-[2rem] shadow-2xl p-8 border border-gray-100">
+                    <h2 class="text-lg font-bold text-marine mb-6 flex items-center gap-2">
+                        <i class="ri-find-replace-line text-blue-400"></i> Encuentra tu vehículo ideal
+                    </h2>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Ubicación</label>
                             <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="ri-map-pin-line text-gray-400"></i>
-                                </div>
-                                <select id="location" class="w-full pl-10 pr-8 py-2 border-none bg-gray-50 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
-                                    <option value="">Selecciona una ciudad</option>
-                                    <option value="madrid">Madrid</option>
-                                    <option value="barcelona">Barcelona</option>
-                                    <option value="sevilla">Sevilla</option>
+                                <i class="ri-map-pin-range-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <select id="location" class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none">
+                                    <option value="">¿Dónde recoges el coche?</option>
+                                    <option value="madrid">Madrid - Gran Vía</option>
+                                    <option value="barcelona">Barcelona - Diagonal</option>
+                                    <option value="sevilla">Sevilla - Sta. Justa</option>
                                 </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                                    <i class="ri-arrow-down-s-line text-gray-400"></i>
-                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Tipo</label>
+                            <div class="relative">
+                                <i class="ri-car-wrench-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <select class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none">
+                                    <option value="">Todos los modelos</option>
+                                    <option value="suv">SUVs Familiares</option>
+                                    <option value="deportivo">Deportivos Premium</option>
+                                    <option value="electrico">Eléctricos Zen</option>
+                                </select>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                        <div>
-                            <label for="pickup-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha de recogida</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="ri-calendar-line text-gray-400"></i>
-                                </div>
-                                <input type="date" id="pickup-date" class="w-full pl-10 py-2 border-none bg-gray-50 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
-                            </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Recogida</label>
+                            <input type="date" id="pickup-date" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200">
                         </div>
-                        
-                        <div>
-                            <label for="return-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha de devolución</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="ri-calendar-line text-gray-400"></i>
-                                </div>
-                                <input type="date" id="return-date" class="w-full pl-10 py-2 border-none bg-gray-50 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
-                            </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Devolución</label>
+                            <input type="date" id="return-date" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200">
                         </div>
                     </div>
                     
-                    <button class="btn-primary w-full">Buscar Vehículos</button>
+                    <button class="btn-primary w-full py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-lg">
+                        <i class="ri-search-2-line"></i> Buscar Vehículos
+                    </button>
                 </div>
             </div>
         </div>
     </section>
 
-    <main class="mt-32">
-
-        <!-- BENEFICIOS -->
+    <main class="mt-20">
         <section class="max-w-7xl mx-auto px-8 mb-40">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-black tracking-tight">¿Por qué elegir AutoZen?</h2>
-                <p class="text-slate-500 mt-4 text-lg">Elevamos los estándares del alquiler convencional.</p>
+            <div class="text-center mb-20">
+                <h2 class="text-4xl font-black text-marine tracking-tight">¿Por qué elegir AutoZen?</h2>
+                <div class="w-20 h-1 bg-blue-400 mx-auto mt-4 rounded-full"></div>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="benefit-card">
-                    <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="benefit-card group">
+                    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mb-8 group-hover:bg-blue-600 group-hover:text-white transition-all duration-500">
+                        <i class="ri-flashlight-line text-3xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Reserva Instantánea</h3>
-                    <p class="text-slate-500">Confirmación en tiempo real sin papeleos innecesarios.</p>
+                    <h3 class="text-2xl font-bold mb-4 text-marine">Reserva Instantánea</h3>
+                    <p class="text-gray-500 leading-relaxed">Confirmación en tiempo real. Olvida las esperas y los correos eternos.</p>
                 </div>
-
-                <div class="benefit-card">
-                    <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-width="2" d="M9 12l2 2 4-4"/>
-                        </svg>
+                <div class="benefit-card group">
+                    <div class="w-16 h-16 bg-purple-50 text-purple-600 rounded-3xl flex items-center justify-center mb-8 group-hover:bg-purple-600 group-hover:text-white transition-all duration-500">
+                        <i class="ri-shield-star-line text-3xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Seguro a Todo Riesgo</h3>
-                    <p class="text-slate-500">Protección premium incluida en todas las tarifas.</p>
+                    <h3 class="text-2xl font-bold mb-4 text-marine">Seguro Premium</h3>
+                    <p class="text-gray-500 leading-relaxed">Protección total incluida. Sin letras pequeñas ni sorpresas.</p>
                 </div>
-
-                <div class="benefit-card">
-                    <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-width="2" d="M13 3l2.3 6.8L21 12l-5.7 2.1L13 21"/>
-                        </svg>
+                <div class="benefit-card group">
+                    <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-3xl flex items-center justify-center mb-8 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-500">
+                        <i class="ri-medal-line text-3xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Flota de Estreno</h3>
-                    <p class="text-slate-500">Vehículos con menos de 12 meses de antigüedad.</p>
+                    <h3 class="text-2xl font-bold mb-4 text-marine">Flota de Estreno</h3>
+                    <p class="text-gray-500 leading-relaxed">Solo modelos del año actual. Disfruta del confort Zen.</p>
                 </div>
             </div>
         </section>
 
-        <!-- CATÁLOGO -->
         <section id="catalogo" class="max-w-7xl mx-auto px-8 mb-40">
-            <div class="mb-16">
-                <h2 class="text-4xl font-black tracking-tight">Nuestra Selección de Vehículos</h2>
-                <p class="text-slate-500 text-lg">Encuentra el compañero perfecto para tu viaje.</p>
-            </div>
-
-            <div id="vehicle-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
-        </section>
-
-        <!-- FILIALES -->
-        <section class="max-w-7xl mx-auto px-8 mb-40">
-            <div class="mb-12">
-                <h2 class="text-3xl font-black">Nuestras Filiales en España</h2>
-                <p class="text-slate-500 mt-2">Encuéntranos en los puntos más estratégicos.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="filial-card">
-                    <img src="assets/img/madrid.jpg" class="w-full h-full object-cover">
-                    <div class="filial-overlay">
-                        <h3 class="text-white text-xl font-bold">Madrid</h3>
-                        <p class="text-slate-300 text-sm">Gran Vía, 45</p>
-                    </div>
-                </div>
-
-                <div class="filial-card">
-                    <img src="assets/img/bcn.jpeg" class="w-full h-full object-cover">
-                    <div class="filial-overlay">
-                        <h3 class="text-white text-xl font-bold">Barcelona</h3>
-                        <p class="text-slate-300 text-sm">Avenida Diagonal, 20</p>
-                    </div>
-                </div>
-
-                <div class="filial-card">
-                    <img src="assets/img/sevilla.jpg" class="w-full h-full object-cover">
-                    <div class="filial-overlay">
-                        <h3 class="text-white text-xl font-bold">Sevilla</h3>
-                        <p class="text-slate-300 text-sm">San Fernando, 30</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TESTIMONIOS -->
-        <section class="bg-slate-50 py-32">
-            <div class="max-w-7xl mx-auto px-8 grid lg:grid-cols-3 gap-12 items-center">
-
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
                 <div>
-                    <h2 class="text-4xl font-black leading-tight">
-                        Lo que dicen <br>
-                        <span class="text-blue-600">nuestros clientes</span>
-                    </h2>
-                    <p class="text-slate-500 mt-6 text-lg">
-                        Más de 5,000 usuarios confían en nosotros.
-                    </p>
+                    <h2 class="text-4xl font-black tracking-tight text-marine">Nuestra Selección de Vehículos</h2>
+                    <p class="text-gray-500 text-lg mt-2">Modelos premium seleccionados por su confort.</p>
                 </div>
-
-                <div class="lg:col-span-2 grid md:grid-cols-2 gap-6">
-
-                    <div class="testimonial-card shadow-sm">
-                        <div class="flex gap-1 text-orange-400 mb-4">★★★★★</div>
-                        <p class="text-slate-600 italic mb-6">
-                            "El proceso fue increíblemente rápido. El coche estaba impecable."
-                        </p>
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-xs">NL</div>
-                            <div>
-                                <p class="font-bold text-sm">Natalia López</p>
-                                <p class="text-xs text-slate-400">Cliente desde 2024</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="testimonial-card shadow-sm">
-                        <div class="flex gap-1 text-orange-400 mb-4">★★★★★</div>
-                        <p class="text-slate-600 italic mb-6">
-                            "La transparencia de AutoZen no tiene competencia. Sin sorpresas."
-                        </p>
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center font-bold text-green-600 text-xs">JM</div>
-                            <div>
-                                <p class="font-bold text-sm">Javier Moreno</p>
-                                <p class="text-xs text-slate-400">Viajero de Negocios</p>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="flex gap-2 bg-gray-100 p-1.5 rounded-2xl">
+                    <button class="px-6 py-2.5 bg-white shadow-sm rounded-xl font-bold text-xs text-marine uppercase tracking-widest">Todos</button>
+                    <button class="px-6 py-2.5 hover:bg-white/50 rounded-xl font-bold text-xs text-gray-400 uppercase tracking-widest transition-all">SUVs</button>
+                    <button class="px-6 py-2.5 hover:bg-white/50 rounded-xl font-bold text-xs text-gray-400 uppercase tracking-widest transition-all">Berlinas</button>
                 </div>
+            </div>
+
+            <div id="vehicle-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"></div>
+
+            <div id="container-ver-todos" class="flex justify-center mt-16 hidden">
+                <button id="show-all-vehicles">Ver todos los vehículos</button>
             </div>
         </section>
 
+        <section id="seccion-filiales" class="max-w-7xl mx-auto px-8 mb-40 scroll-mt-32">
+            <div class="mb-14 text-center md:text-left">
+                <h2 class="text-4xl font-black text-marine">Nuestras Filiales en España</h2>
+                <div class="w-20 h-1 bg-blue-400 mt-4 mb-3 rounded-full"></div>
+                <p class="text-gray-500 text-lg">Puntos de recogida estratégicos y atención personalizada.</p>
+            </div>
+
+            <div class="filial-grid-modern">
+                <div class="filial-item-card animate-up">
+                    <div class="filial-img-wrapper"><img src="assets/img/madrid.jpg" alt="Filial Madrid"></div>
+                    <div class="filial-info-content">
+                        <h3 class="filial-title">Filial Madrid</h3>
+                        <p class="filial-address"><i class="ri-map-pin-line text-blue-500"></i> Calle Gran Vía 45, Madrid</p>
+                        <div class="filial-details-list">
+                            <div class="detail-row"><i class="ri-user-star-line text-blue-400"></i> <span>Resp: Juan Pérez</span></div>
+                            <div class="detail-row"><i class="ri-phone-line text-blue-400"></i> <span>911234567</span></div>
+                            <div class="detail-row"><i class="ri-mail-line text-blue-400"></i> <span>madrid@autozen.com</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filial-item-card animate-up" style="animation-delay: 0.1s;">
+                    <div class="filial-img-wrapper"><img src="assets/img/bcn.jpeg" alt="Filial Barcelona"></div>
+                    <div class="filial-info-content">
+                        <h3 class="filial-title">Filial Barcelona</h3>
+                        <p class="filial-address"><i class="ri-map-pin-line text-blue-500"></i> Avenida Diagonal 20, Barcelona</p>
+                        <div class="filial-details-list">
+                            <div class="detail-row"><i class="ri-user-star-line text-blue-400"></i> <span>Resp: Ana García</span></div>
+                            <div class="detail-row"><i class="ri-phone-line text-blue-400"></i> <span>933876543</span></div>
+                            <div class="detail-row"><i class="ri-mail-line text-blue-400"></i> <span>barcelona@autozen.com</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filial-item-card animate-up" style="animation-delay: 0.2s;">
+                    <div class="filial-img-wrapper"><img src="assets/img/sevilla.jpg" alt="Filial Sevilla"></div>
+                    <div class="filial-info-content">
+                        <h3 class="filial-title">Filial Sevilla</h3>
+                        <p class="filial-address"><i class="ri-map-pin-line text-blue-500"></i> Calle San Fernando 30, Sevilla</p>
+                        <div class="filial-details-list">
+                            <div class="detail-row"><i class="ri-user-star-line text-blue-400"></i> <span>Resp: Pedro López</span></div>
+                            <div class="detail-row"><i class="ri-phone-line text-blue-400"></i> <span>954321987</span></div>
+                            <div class="detail-row"><i class="ri-mail-line text-blue-400"></i> <span>sevilla@autozen.com</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="footer-main">
-        <div class="max-w-7xl mx-auto px-8">
-
-            <div class="grid md:grid-cols-3 gap-16">
-
+    <footer class="footer-main pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-8 text-center md:text-left">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
                 <div class="space-y-6">
-                    <span class="text-white text-2xl font-black tracking-tight">AutoZen</span>
-                    <p class="footer-text-muted max-w-xs">
-                        La forma más sencilla de alquilar vehículos en España.
-                    </p>
+                    <span class="text-white text-3xl font-['Pacifico']">AutoZen</span>
+                    <p class="footer-text-muted leading-relaxed">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
                 </div>
-
                 <div>
-                    <h4 class="footer-title">Filiales</h4>
-                    <div class="space-y-4">
-                        <div class="footer-list-item">
-                            <span class="footer-text-muted">Madrid: Gran Vía, 45</span>
-                        </div>
-                        <div class="footer-list-item">
-                            <span class="footer-text-muted">Barcelona: Diagonal, 20</span>
-                        </div>
-                        <div class="footer-list-item">
-                            <span class="footer-text-muted">Sevilla: San Fernando, 30</span>
-                        </div>
-                    </div>
+                    <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ubicaciones</h4>
+                    <ul class="space-y-4 footer-text-muted">
+                        <li>Madrid Gran Vía</li>
+                        <li>Barcelona Diagonal</li>
+                        <li>Sevilla Santa Justa</li>
+                    </ul>
                 </div>
-
                 <div>
-                    <h4 class="footer-title">Contacto</h4>
-                    <div class="space-y-4">
-                        <div class="footer-list-item">
-                            <span class="text-white font-bold text-sm">+34 900 123 456</span>
-                        </div>
-                        <div class="footer-list-item">
-                            <span class="footer-text-muted">info@autozen.es</span>
-                        </div>
-                        <div class="footer-list-item">
-                            <span class="footer-text-muted">
-                                Lun - Sáb: 8:00 - 20:00<br>
-                                Dom: 9:00 - 14:00
-                            </span>
-                        </div>
-                    </div>
+                    <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ayuda</h4>
+                    <ul class="space-y-4 footer-text-muted">
+                        <li>Preguntas Frecuentes</li>
+                        <li>Política de Seguros</li>
+                        <li>Contacto</li>
+                    </ul>
                 </div>
-
-            </div>
-
-            <hr class="footer-divider">
-
-            <div class="flex flex-col md:flex-row justify-between items-center gap-6 mt-6">
-                <p class="footer-text-muted text-xs italic">
-                    © 2026 AutoZen. Todos los derechos reservados.
-                </p>
-
-                <div class="flex gap-8 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    <a href="#" class="hover:text-white">Términos</a>
-                    <a href="#" class="hover:text-white">Privacidad</a>
-                    <a href="#" class="hover:text-white">Cookies</a>
+                <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
+                    <h4 class="text-white font-bold mb-4 flex items-center justify-center md:justify-start gap-2">
+                        <i class="ri-customer-service-2-line text-blue-400"></i> Soporte 24/7
+                    </h4>
+                    <span class="text-2xl font-black text-white">+34 900 123 456</span>
                 </div>
             </div>
-
+            <div class="pt-10 border-t border-white/10 text-center">
+                <p class="footer-text-muted text-[10px] uppercase tracking-[0.2em]">© 2026 AutoZen S.L.</p>
+            </div>
         </div>
     </footer>
 
-    <!-- TEMPLATE DE VEHÍCULOS (DEBE IR FUERA DEL FOOTER) -->
     <template id="vehicle-card-template">
-        <div class="vehicle-card">
-            <div class="card-image-bg">
-                <button class="favorite-btn absolute top-6 left-6 z-10 p-2.5 bg-white rounded-full shadow-sm hover:scale-110 transition-transform">
-                    <svg class="heart-icon w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                    </svg>
+        <div class="vehicle-card group bg-white rounded-[2.5rem] p-5 shadow-lg border border-gray-50 transition-all duration-500">
+            <div class="card-image-bg bg-gray-50 rounded-[2rem] h-52 flex items-center justify-center p-8 relative overflow-hidden">
+                <button class="favorite-btn absolute top-4 left-4 z-10 p-2.5 bg-white rounded-full shadow-md hover:scale-110 transition-transform">
+                    <i class="ri-heart-line heart-icon text-gray-300 text-xl"></i>
                 </button>
-                <div class="card-transmission absolute top-6 right-6 bg-white/80 backdrop-blur px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border border-slate-100"></div>
-                <img src="" alt="" class="card-img">
+                <div class="card-transmission absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border border-gray-100 text-marine"></div>
+                <img src="" alt="" class="card-img w-full h-full object-contain transition-transform duration-700 group-hover:scale-110">
             </div>
-
-            <div class="p-6">
+            <div class="px-3 py-6">
                 <div class="mb-6">
-                    <h3 class="card-title text-2xl font-black tracking-tight text-slate-900 mb-1"></h3>
-                    <div class="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-widest">
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/>
-                        </svg>
+                    <h3 class="card-title text-2xl font-black tracking-tight text-marine mb-1"></h3>
+                    <div class="flex items-center gap-2 text-gray-400 text-[10px] font-bold uppercase tracking-[0.15em]">
+                        <i class="ri-map-pin-2-fill text-blue-400"></i>
                         <span class="card-city"></span>
                     </div>
                 </div>
-
-                <div class="flex items-center justify-between pt-6 border-t border-slate-50">
+                <div class="flex items-center justify-between pt-6 border-t border-gray-50">
                     <div>
-                        <span class="card-price text-3xl font-black text-slate-900"></span>
-                        <span class="text-slate-400 text-[11px] font-bold uppercase ml-1">/ día</span>
+                        <span class="card-price text-3xl font-black text-marine"></span>
+                        <span class="text-gray-400 text-[10px] font-bold uppercase ml-1">/ día</span>
                     </div>
-                    <button class="reserve-btn bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-bold text-xs hover:bg-blue-600 transition-all shadow-lg active:scale-95">
-                        Reservar
-                    </button>
+                    <button class="reserve-btn">Reservar</button>
                 </div>
             </div>
         </div>
     </template>
 
-    <!-- JS -->
     <script type="module" src="src/app.js"></script>
     <script src="assets/js/asistente.js"></script>
-
 </body>
 </html>

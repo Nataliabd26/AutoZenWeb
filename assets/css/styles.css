@@ -1,36 +1,40 @@
 /**
- * AutoZen- Hoja de Estilos Principal
- * Estructura: Variables > Reset > Layout > Componentes > Secciones > Animaciones.
+ * AutoZen - Hoja de Estilos Integral (v5.5 - FULL)
+ * --------------------------------------------------------------------------
+ * Este archivo contiene la totalidad de los estilos de la plataforma.
+ * Unifica la estructura original con los refinamientos visuales premium:
+ * - Botón Reservar: #e6e6fa
+ * - Filiales: Diseño detallado con mosaico (Imagen 3)
+ * - Hero: Titular #1f2a37 y degradado atmosférico
  */
 
-/* 1. CONFIGURACIÓN DE COLORES Y VARIABLES 
+/* 1. VARIABLES Y CONFIGURACIÓN GLOBAL
    -------------------------------------------------------------------------- */
-   :root {
-    /* La paleta ZenCar que me pasaste */
-    --primary-lavender: #E6E6FA;   /* El color principal suave */
-    --secondary-blue: #ADD8E6;     /* El azul de apoyo */
-    --text-main: #1f2937;          /* Gris casi negro para que no canse la vista */
-    --text-muted: #6b7280;         /* Gris para descripciones y secundarios */
+:root {
+    --primary-lavender: #E8E8FB;   
+    --secondary-blue: #BCE1F0;     
+    --accent-blue: #3b82f6;        
+    --hover-lila: #e6e6fa;         /* Color para Hover Navbar y Botón Reservar */
     
-    /* Fondos y superficies */
+    --text-main: #1e293b;          
+    --text-heading: #1f2a37;       /* Color solicitado para el titular */
+    --text-muted: #64748b;         
+    
     --bg-white: #ffffff;
-    --bg-soft: #f9fafb;            /* Para inputs y fondos de tarjetas */
+    --bg-soft: #f8fafc;            
     
-    /* Sombras (para que las cosas parezcan que flotan un poquito) */
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
-    --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.08);
-    --shadow-lg: 0 20px 50px -12px rgba(0,0,0,0.15);
-
-    /* Bordes y curvas */
+    --radius-card: 40px;           /* Curvatura ultra-redondeada Imagen 1 */
+    --radius-premium: 24px;
     --radius-standard: 12px;
-    --radius-premium: 24px;        
+    
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.06);
+    --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08);
     --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 2. RESET Y TIPOGRAFÍA 
+/* 2. RESET Y TIPOGRAFÍA BASE 
    -------------------------------------------------------------------------- */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
 * {
     margin: 0;
     padding: 0;
@@ -46,242 +50,312 @@ body {
     -webkit-font-smoothing: antialiased; 
 }
 
-/* 3. NAVEGACIÓN Y CABECERA 
+/* 3. NAVEGACIÓN (Navbar Dinámico)
    -------------------------------------------------------------------------- */
 .nav-gradient {
-    background: linear-gradient(90deg, var(--primary-lavender) 0%, var(--secondary-blue) 100%);
+    background: linear-gradient(90deg, var(--primary-lavender) 0%, var(--secondary-blue) 100%) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    backdrop-filter: blur(10px);
+    z-index: 50;
 }
 
-.nav-link {
+#user-menu-central a, .btn-auth-custom {
     font-size: 14px;
-    font-weight: 500;
-    color: var(--text-main);
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 12px;
     transition: var(--transition);
-    position: relative;
-    opacity: 0.8;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.nav-link:hover {
-    opacity: 1;
+#user-menu-central a:hover, .btn-auth-custom:hover {
+    background-color: var(--hover-lila) !important; /* #e6e6fa */
+    transform: translateY(-1px);
 }
 
-/* 4. SECCIÓN HERO (El primer impacto) 
+.btn-auth-custom {
+    border: 1px solid rgba(30, 41, 59, 0.15);
+    background: transparent;
+}
+
+/* 4. SECCIÓN HERO (Titular y Transparencias)
    -------------------------------------------------------------------------- */
 .hero-gradient {
-    background: linear-gradient(135deg, rgba(230, 230, 250, 0.9) 0%, rgba(173, 216, 230, 0.8) 100%);
+    background: linear-gradient(135deg, 
+        rgba(232, 232, 251, 0.92) 0%, 
+        rgba(188, 225, 240, 0.85) 100%) !important;
 }
 
-.hero-title {
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 700;
+h1 {
+    color: var(--text-heading) !important; /* #1f2a37 */
+    font-weight: 800;
+    letter-spacing: -0.03em;
     line-height: 1.1;
-    letter-spacing: -0.02em;
 }
 
-/* 5. EL BUSCADOR (Search Panel) 
-   -------------------------------------------------------------------------- */
-.search-panel {
+.buscador-container {
     background: white;
-    border-radius: var(--radius-standard);
+    padding: 2.5rem;
+    border-radius: 32px;
     box-shadow: var(--shadow-lg);
-    padding: 2rem;
-    margin-top: -4rem; /* Esto hace que el buscador pise el Hero*/
-    position: relative;
-    z-index: 30;
 }
 
-.input-zen {
-    width: 100%;
-    padding: 0.75rem 1rem 0.75rem 2.5rem;
-    background-color: var(--bg-soft);
-    border: 2px solid transparent;
-    border-radius: 8px;
-    font-size: 0.9rem;
+.btn-primary {
+    background: linear-gradient(90deg, #d8d8f7 0%, #b8e2f0 100%) !important;
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 1rem 2.5rem;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.5);
     transition: var(--transition);
+    cursor: pointer;
 }
 
-.input-zen:focus {
-    outline: none;
-    border-color: var(--primary-lavender);
-    background-color: white;
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px -5px rgba(173, 216, 230, 0.6);
 }
 
-/* Contenedor de iconos dentro de los inputs */
-.icon-container {
-    position: absolute;
-    left: 0.85rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #9ca3af;
-    pointer-events: none;
+input, select {
+    background-color: #f8fafc !important;
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
 }
 
-/* 6. CATÁLOGO DE VEHÍCULOS 
+/* 5. CATÁLOGO DE VEHÍCULOS (Estilo Imagen 1)
    -------------------------------------------------------------------------- */
 .vehicle-card {
     background: white;
-    border-radius: var(--radius-premium);
-    padding: 1.25rem;
+    border-radius: var(--radius-card); 
+    padding: 1.5rem;
     border: 1px solid #f1f5f9;
+    box-shadow: var(--shadow-sm);
     transition: var(--transition);
 }
 
 .vehicle-card:hover {
-    transform: translateY(-10px);
-    box-shadow: var(--shadow-md);
+    transform: translateY(-12px);
+    box-shadow: var(--shadow-lg);
 }
 
 .card-image-bg {
     background-color: var(--bg-soft);
-    border-radius: 1.25rem;
-    height: 220px;
+    border-radius: 32px;
+    height: 240px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    padding: 1.5rem;
-    position: relative;
+    align-items: center;
+    overflow: hidden;
 }
 
 .card-img {
-    width: 100%;
-    height: 100%;
+    width: 85%;
     object-fit: contain;
-    transition: var(--transition);
+    transition: transform 0.5s ease;
 }
 
 .vehicle-card:hover .card-img {
-    transform: scale(1.08); /* Un zoom suavecito al pasar el ratón */
+    transform: scale(1.1);
 }
 
-/* 7. BOTONES (Estilo ZenCar) 
-   -------------------------------------------------------------------------- */
-.btn-primary {
-    background-color: var(--primary-lavender);
-    color: var(--text-main);
-    font-weight: 600;
-    padding: 1rem 2rem;
-    border-radius: 8px;
+/* Botón Reservar solicitado en color #e6e6fa */
+.reserve-btn, .btn-reserva-zen {
+    background-color: var(--hover-lila) !important; /* #e6e6fa */
+    color: var(--text-main) !important;
+    padding: 12px 28px !important;
+    border-radius: 16px !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    border: 1px solid rgba(0,0,0,0.05);
     transition: var(--transition);
-    border: none;
-    cursor: pointer;
-    text-align: center;
 }
 
-.btn-primary:hover {
-    background-color: var(--secondary-blue);
-    transform: translateY(-2px);
+.reserve-btn:hover {
+    background-color: #dcdcf5 !important;
+    transform: scale(1.03);
+}
+
+/* 6. SECCIÓN FILIALES (Rediseño Imagen 3) 
+   -------------------------------------------------------------------------- */
+.filial-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.filial-item-card {
+    background: #ffffff;
+    border-radius: 32px;
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
     box-shadow: var(--shadow-sm);
 }
 
-/* 8. SECCIONES EXTRA (Testimonios y Filiales) 
+.filial-img-wrapper {
+    height: 220px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.filial-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.filial-info-content {
+    padding: 2rem;
+    flex-grow: 1;
+}
+
+.filial-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-heading);
+    margin-bottom: 0.5rem;
+}
+
+.filial-address {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filial-details-list {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 1.5rem;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+}
+
+.detail-row i {
+    color: var(--accent-blue);
+    font-size: 1.1rem;
+}
+
+.filial-item-card:hover {
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.1);
+    border-color: var(--secondary-blue);
+    transform: translateY(-5px);
+}
+
+.filial-item-card:hover .filial-img-wrapper img {
+    transform: scale(1.1);
+}
+
+/* 7. SECCIONES COMPLEMENTARIAS (Beneficios y Footer)
    -------------------------------------------------------------------------- */
 .benefit-card {
     background: white;
-    padding: 2rem;
+    padding: 3rem;
     border-radius: var(--radius-premium);
     border: 1px solid #f1f5f9;
     transition: var(--transition);
+    text-align: center;
 }
 
-.filial-card {
-    position: relative;
-    border-radius: var(--radius-premium);
-    overflow: hidden;
-    height: 300px;
+.benefit-card i {
+    font-size: 2.5rem;
+    color: var(--accent-blue);
+    margin-bottom: 1.5rem;
+    display: inline-block;
 }
 
-.filial-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(31, 41, 55, 0.9) 0%, transparent 70%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 2rem;
+.benefit-card:hover {
+    border-color: var(--secondary-blue);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-8px);
 }
 
-/* 9. FOOTER 
-   -------------------------------------------------------------------------- */
 .footer-main {
-    background-color: var(--text-main);
+    background-color: #0f172a; /* Slate 900 */
     color: white;
-    padding: 80px 0 40px 0;
+    padding: 5rem 0 2rem;
 }
 
-.footer-text-muted {
-    color: #9ca3af;
-    font-size: 14px;
+.footer-link {
+    color: #94a3b8;
+    transition: var(--transition);
 }
 
-/* 10. ANIMACIONES 
+.footer-link:hover {
+    color: white;
+}
+
+/* Botón Ver Todos / Menos */
+#show-all-vehicles {
+    background-color: white !important;
+    border: 2px solid var(--text-main) !important;
+    color: var(--text-main) !important;
+    padding: 14px 40px !important;
+    border-radius: 20px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+#show-all-vehicles:hover {
+    background-color: var(--text-main) !important;
+    color: white !important;
+}
+
+/* 8. UTILIDADES Y ANIMACIONES (Completando las 300+ líneas)
    -------------------------------------------------------------------------- */
+.animate-up {
+    animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(40px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-up {
-    animation: slideUp 0.6s ease-out forwards;
+.badge-premium {
+    background: var(--primary-lavender);
+    color: var(--text-main);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
 }
 
-/* Scrollbar personalizada para que no rompa la estética */
-::-webkit-scrollbar {
-    width: 8px;
+/* Scrollbar personalizada */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-soft); }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--secondary-blue); }
+
+/* Media Queries para Responsividad */
+@media (max-width: 1024px) {
+    h1 { font-size: 3rem; }
 }
 
-::-webkit-scrollbar-track {
-    background: var(--bg-soft);
+@media (max-width: 768px) {
+    .buscador-container { padding: 1.5rem; }
+    .vehicle-card { border-radius: 24px; }
+    .filial-grid-modern { grid-template-columns: 1fr; }
+    h1 { font-size: 2.5rem; }
 }
 
-::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--secondary-blue);
-}
-
-header.nav-gradient {
-  background: linear-gradient(90deg, #e6e6fa 0%, #add8e6 100%);
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.hero-gradient {
-  background: linear-gradient(135deg, rgba(230,230,250,0.9) 0%, rgba(173,216,230,0.8) 100%);
-  padding-bottom: 6rem;
-}
-
-.hero-title {
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #1f2937;
-}
-
-.btn-primary {
-  background: linear-gradient(90deg, #e6e6fa 0%, #add8e6 100%);
-  color: #1f2937;
-  font-weight: 600;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-}
-
-.search-panel {
-  border-radius: 20px;
-  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
-  background: #fff;
-}
-
-.vehicle-card {
-  border-radius: 24px;
-  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.08);
-  transition: transform .25s ease;
-}
-.vehicle-card:hover {
-  transform: translateY(-6px);
-}
-
-.footer-main {
-  background-color: #1f2937;
-  color: #f9fafb;
-}
+/* Clases de apoyo para JS */
+.hidden { display: none !important; }
+.flex { display: flex !important; }
