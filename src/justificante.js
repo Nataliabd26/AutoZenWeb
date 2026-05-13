@@ -26,16 +26,17 @@ const btnConfirmarCancelar = document.getElementById('confirmar-cancelar');
 const btnCerrarModal = document.getElementById('cerrar-modal');
 
 /**
- * 1. RENDERIZADO DE LOS DATOS CON MÉTODO DE PAGO
+ * 1. RENDERIZADO DE LOS DATOS
+ * Se ajusta el diseño de las filas para que luzcan perfectas sobre el nuevo fondo blanco.
  */
 if (reserva && container) {
     container.innerHTML = ''; 
 
     const crearFila = (label, value, isPrimary = false) => {
         const div = document.createElement('div');
-        div.className = "flex justify-between items-center py-1";
+        div.className = "flex justify-between items-center py-2"; // Un poco más de aire
         div.innerHTML = `
-            <span class="text-xs font-black uppercase tracking-widest text-slate-400">${label}</span>
+            <span class="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">${label}</span>
             <span class="${isPrimary ? 'font-black text-slate-900' : 'font-bold text-slate-700'} text-sm">${value}</span>
         `;
         return div;
@@ -45,34 +46,35 @@ if (reserva && container) {
     container.appendChild(crearFila("Recogida", reserva.FechaInicio));
     container.appendChild(crearFila("Devolución", reserva.FechaFin));
     
-    // Mostramos el método de pago que viene de la reserva (Tarjeta o Bizum)
     const metodoLabel = reserva.MetodoPago === 'BIZUM' ? '📱 Bizum' : '💳 Tarjeta de Crédito';
     container.appendChild(crearFila("Pago", metodoLabel));
 
     const total = document.createElement('div');
     total.className = "mt-6 pt-6 border-t border-slate-100 flex justify-between items-end";
     total.innerHTML = `
-        <span class="text-xs font-black uppercase tracking-widest text-blue-600">Importe Total</span>
-        <span class="text-3xl font-black text-blue-600">${reserva.ImporteTotal}€</span>
+        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Importe Total</span>
+        <span class="text-4xl font-black text-slate-900">${reserva.ImporteTotal}€</span>
     `;
     container.appendChild(total);
 }
 
 /**
- * 2. CONTROL DE INTERFAZ SEGÚN FLUJO
+ * 2. CONTROL DE INTERFAZ (ESTADOS DEL BADGE)
+ * Mantiene la clase .badge-lila-zen que definimos en el CSS.
  */
-if (btnFinalizar) {
+if (badge) {
     if (esEdicion) {
         btnFinalizar.textContent = "Guardar Cambios";
         badge.textContent = "Editando";
-        badge.className = "bg-orange-100 text-orange-600 text-[10px] font-black px-2 py-1 rounded-md uppercase";
+        badge.className = "badge-lila-zen text-[10px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest";
     } else if (esModoConsulta) {
-        // Si solo estamos consultando una reserva ya hecha desde "Mis Reservas"
-        btnFinalizar.classList.add('hidden');
+        if (btnFinalizar) btnFinalizar.classList.add('hidden');
         badge.textContent = "Confirmada";
-        badge.className = "bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded-md uppercase";
+        badge.className = "bg-green-100 text-green-700 text-[10px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest";
     } else {
-        btnFinalizar.textContent = "Confirmar Reserva";
+        if (btnFinalizar) btnFinalizar.textContent = "Confirmar Reserva";
+        badge.textContent = "Provisional";
+        badge.className = "badge-lila-zen text-[10px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest";
     }
 }
 
@@ -80,11 +82,11 @@ if (btnFinalizar) {
  * 3. GESTIÓN DE ACCIONES (ELIMINAR / EDITAR / FINALIZAR)
  */
 
-// Abrir/Cerrar Modal
+// Abrir/Cerrar Modal de cancelación
 if (btnAbrirModal) btnAbrirModal.onclick = () => modal.classList.remove('hidden');
 if (btnCerrarModal) btnCerrarModal.onclick = () => modal.classList.add('hidden');
 
-// CANCELAR RESERVA
+// CANCELAR RESERVA DEFINITIVAMENTE
 if (btnConfirmarCancelar) {
     btnConfirmarCancelar.onclick = async () => {
         const idParaBorrar = reserva.ID || reserva.id;
@@ -98,7 +100,7 @@ if (btnConfirmarCancelar) {
     };
 }
 
-// EDITAR RESERVA (Vuelve al formulario)
+// VOLVER A EDITAR (Vuelve al formulario de reservas.html)
 if (btnEditar) {
     btnEditar.onclick = () => {
         sessionStorage.setItem('editandoReserva', 'true');
@@ -106,17 +108,22 @@ if (btnEditar) {
     };
 }
 
-// FINALIZAR (CREAR O ACTUALIZAR)
+// FINALIZAR (CREAR NUEVA O ACTUALIZAR EXISTENTE)
 if (btnFinalizar) {
-    btnFinalizar.addEventListener('click', async () => {
+    // Usamos .onclick para asegurar que sobreescribimos cualquier listener previo
+    btnFinalizar.onclick = async (e) => {
+        e.preventDefault();
+        
         try {
             if (esEdicion) {
+                // Actualizar reserva existente
                 const result = await reservationRepo.updateReservation(reserva);
                 if (result.success) {
                     sessionStorage.setItem('mensajeExito', '¡Cambios guardados!');
                     limpiarYSalir('mis_reservas.html');
                 }
             } else {
+                // Crear nueva reserva (confirmación inicial)
                 const result = await controller.makeReservation(reserva);
                 if (result && result.success) {
                     sessionStorage.setItem('reservaExito', 'true');
@@ -124,11 +131,15 @@ if (btnFinalizar) {
                 }
             }
         } catch (error) {
-            console.error("Fallo en la operación:", error);
+            console.error("Fallo crítico en la operación:", error);
+            alert("No se pudo procesar la solicitud. Inténtalo de nuevo.");
         }
-    });
+    };
 }
 
+/**
+ * Limpia el estado de la sesión relacionado con la reserva actual y redirige
+ */
 function limpiarYSalir(url) {
     sessionStorage.removeItem('reservaProvisional');
     sessionStorage.removeItem('modoConsulta');
@@ -137,4 +148,7 @@ function limpiarYSalir(url) {
     window.location.href = url;
 }
 
-window.onclick = (e) => { if (e.target == modal) modal.classList.add('hidden'); };
+// Cerrar modal al hacer clic fuera de él
+window.onclick = (e) => { 
+    if (e.target == modal) modal.classList.add('hidden'); 
+};

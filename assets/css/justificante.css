@@ -1,0 +1,94 @@
+/**
+ * AutoZen - Estilos Justificante de Reserva
+ * Versión Final Optimizada
+ */
+
+/* 1. Fondo de pantalla en Blanco puro */
+.justificante-main-content {
+    padding-top: 8rem;
+    padding-bottom: 5rem;
+    background: white !important; 
+    min-height: 85vh;
+}
+
+.justificante-title {
+    font-family: 'Pacifico', cursive;
+    color: #1e293b;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.justificante-card {
+    background: white;
+    border-radius: 2.5rem; 
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.04);
+    position: relative;
+}
+
+/* 2. Recuadro de datos en Blanco con borde suave */
+.resumen-lila-box {
+    background-color: #ffffff !important; 
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid #f1f5f9 !important; 
+    position: relative;
+}
+
+/* Ajuste de líneas divisorias internas para fondo blanco */
+#datos-reserva .border-t {
+    border-color: #f1f5f9 !important;
+}
+
+.precio-final-lila {
+    color: #000000 !important;
+    font-weight: 900;
+}
+
+/* 3. BOTÓN PRINCIPAL (Configuración de Seguridad y Hover) */
+#btn-finalizar {
+    background-color: #0f172a !important;
+    color: white !important;
+    transition: all 0.3s ease;
+    cursor: pointer !important;
+    position: relative;
+    z-index: 50; /* Prioridad de capa para evitar que quede bloqueado */
+    display: block;
+    width: 100%;
+}
+
+#btn-finalizar:hover {
+    background-color: #e6e6fa !important; /* Lila suave de fondo */
+    color: #1e293b !important;           /* Texto oscuro para contraste */
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+}
+
+#btn-finalizar:active {
+    transform: scale(0.98);
+}
+
+/* 4. BADGE PROVISIONAL LILA */
+.badge-lila-zen {
+    background-color: #e6e6fa !important;
+    color: #000000 !important; /* Lila oscuro para el texto del estado */
+}
+
+/* 5. BOTONES SECUNDARIOS */
+.btn-secondary-zen {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary-zen:hover {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+/* 6. ESTILO DEL MODAL */
+.modal-zen-content {
+    border-radius: 3rem;
+    border: none;
+}
