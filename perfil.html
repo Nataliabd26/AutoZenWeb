@@ -4,77 +4,94 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoZen - Mi Perfil</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-900 font-sans min-h-screen">
 
-    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/perfil.css">
+</head>
+
+<body class="bg-white font-['Poppins']">
+
+    <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
-                <div class="bg-[#0f172a] p-2 rounded-xl">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                    </svg>
-                </div>
-                <span class="text-2xl font-black tracking-tighter italic">AutoZen</span>
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='index.html'">
+                <img src="assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
+                <span class="text-2xl font-['Pacifico'] text-[#1e293b]">AutoZen</span>
             </div>
-            <a href="index.html" class="text-sm font-bold text-slate-500 hover:text-blue-600 transition-colors">Volver al catálogo</a>
+
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-home-4-line text-lg"></i> Inicio
+                </a>
+                <a href="mis_reservas.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-calendar-event-line text-lg"></i> Mis Reservas
+                </a>
+                <a href="favoritos.html" class="flex items-center gap-1.5 text-marine font-medium hover:opacity-70 transition-opacity">
+                    <i class="ri-heart-3-line text-lg"></i> Mis Favoritos
+                </a>
+                <a href="perfil.html" class="flex items-center gap-1.5 text-blue-600 font-bold">
+                    <i class="ri-user-6-fill text-lg"></i> Perfil
+                </a>
+            </nav>
+
+            <div id="auth-nav" class="flex items-center gap-3">
+                <div class="user-greeting flex items-center gap-2 font-semibold text-marine px-4 py-2 bg-white/40 rounded-xl">
+                    <i class="ri-user-smile-line text-blue-500"></i>
+                    <span>Hola, <span id="user-name-display">Natalia</span></span>
+                </div>
+                <button class="btn-auth-custom">Cerrar Sesión</button>
+            </div>
         </div>
     </header>
 
-    <main class="pt-32 pb-20 px-6">
-        <div class="max-w-3xl mx-auto">
-            <div class="mb-10">
-                <h1 class="text-4xl font-black text-slate-900">Configuración de Perfil</h1>
-                <p class="text-slate-400 font-medium mt-2">Gestiona tu información personal y credenciales de acceso.</p>
+    <main class="profile-main-content">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="mb-10 animate-up">
+                <h1 class="profile-title">Mi Perfil</h1>
+                <p class="text-slate-500 font-medium">Gestiona tu información personal y seguridad.</p>
             </div>
 
-            <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 border border-slate-100 p-8 md:p-12">
+            <div class="profile-card p-8 md:p-12 animate-up">
                 <form id="profile-form" class="space-y-8">
                     <input type="hidden" id="user-id">
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-2 gap-8">
                         <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">Nombre</label>
-                            <input type="text" id="nombre" required
-                                class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none transition-all font-bold text-slate-700">
+                            <label class="input-label">Nombre</label>
+                            <input type="text" id="nombre" required class="input-field">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">Apellidos</label>
-                            <input type="text" id="apellidos" required
-                                class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none transition-all font-bold text-slate-700">
+                            <label class="input-label">Apellidos</label>
+                            <input type="text" id="apellidos" required class="input-field">
                         </div>
                     </div>
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-2 gap-8">
                         <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">Email</label>
-                            <input type="email" id="email" disabled
-                                class="w-full px-6 py-4 rounded-2xl bg-slate-100 border-2 border-transparent text-slate-400 font-bold cursor-not-allowed">
+                            <label class="input-label">Email</label>
+                            <input type="email" id="email" disabled class="input-field">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">DNI / Documento</label>
-                            <input type="text" id="dni" required
-                                class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none transition-all font-bold text-slate-700">
+                            <label class="input-label">DNI / Documento</label>
+                            <input type="text" id="dni" required class="input-field">
                         </div>
                     </div>
 
-                    <hr class="border-slate-50">
+                    <hr class="border-slate-100">
 
                     <div>
-                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 ml-1">Cambiar Contraseña (Dejar en blanco para mantener)</label>
-                        <input type="password" id="password"
-                            class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none transition-all font-medium text-slate-700"
-                            placeholder="••••••••••••">
+                        <label class="input-label">Cambiar Contraseña (Opcional)</label>
+                        <input type="password" id="password" class="input-field" placeholder="••••••••••••">
                     </div>
 
-                    <div class="flex flex-col md:flex-row items-center gap-4 pt-4">
-                        <button type="submit" 
-                            class="w-full md:w-auto bg-[#0f172a] text-white px-10 py-4 rounded-2xl font-bold hover:bg-blue-600 transform active:scale-95 transition-all shadow-xl shadow-slate-200">
+                    <div class="flex flex-col md:flex-row items-center gap-4 pt-6">
+                        <button type="submit" class="w-full md:w-auto bg-[#0f172a] text-white px-10 py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all shadow-lg active:scale-95">
                             Guardar cambios
                         </button>
-                        <button type="button" onclick="window.location.href='index.html'"
-                            class="w-full md:w-auto bg-slate-100 text-slate-500 px-10 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                        <button type="button" onclick="window.location.href='index.html'" class="w-full md:w-auto bg-slate-100 text-slate-500 px-10 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
                             Cancelar
                         </button>
                     </div>
@@ -83,10 +100,42 @@
         </div>
     </main>
 
-    <script type="module" src="src/profile.js"></script>
+    <footer class="bg-[#0f172a] text-white pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl font-['Pacifico']">AutoZen</span>
+                    </div>
+                    <p class="text-slate-400 text-sm">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 uppercase tracking-widest text-xs text-blue-400">Ubicaciones</h4>
+                    <ul class="space-y-4 text-sm text-slate-300">
+                        <li>Madrid Gran Vía</li>
+                        <li>Barcelona Diagonal</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 uppercase tracking-widest text-xs text-blue-400">Ayuda</h4>
+                    <ul class="space-y-4 text-sm text-slate-300">
+                        <li class="hover:text-white cursor-pointer transition-colors">Preguntas Frecuentes</li>
+                        <li class="hover:text-white cursor-pointer transition-colors">Contacto</li>
+                    </ul>
+                </div>
+                <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700">
+                    <p class="text-xs font-bold uppercase tracking-widest text-blue-400 mb-2">Soporte 24/7</p>
+                    <p class="text-xl font-black">+34 900 123 456</p>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 text-center text-slate-500 text-[10px] tracking-[0.2em]">
+                © 2026 AUTOZEN S.L. — MI PERFIL
+            </div>
+        </div>
+    </footer>
 
-    <div id="chat-widget-container" class="fixed bottom-6 right-6 z-[9999] font-sans">
-        <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center">
+    <div id="chat-widget-container" class="fixed bottom-6 right-6 z-[10000]">
+        <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center relative z-[10001]">
             <svg id="icon-open" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
             </svg>
@@ -95,12 +144,12 @@
             </svg>
         </button>
 
-        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
+        <div id="chat-window" style="display: none;" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
             <div class="bg-[#0f172a] p-5 flex items-center gap-3">
                 <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-xl">🤖</div>
                 <div>
-                    <h3 class="text-white font-black text-[10px] uppercase tracking-widest">Asistente Zenny</h3>
-                    <p class="text-blue-400 text-[9px] font-bold uppercase">IA de AutoZen Activa</p>
+                    <h3 class="text-white font-black text-[10px] uppercase tracking-widest leading-none">Asistente Zenny</h3>
+                    <p class="text-blue-400 text-[9px] font-bold uppercase mt-1">IA de AutoZen Activa</p>
                 </div>
             </div>
 
@@ -113,15 +162,15 @@
             </div>
 
             <form id="chat-form" class="p-4 bg-white border-t border-slate-100 flex gap-2">
-                <input type="text" id="chat-input" placeholder="Escribe tu duda..." class="flex-1 p-3 bg-slate-50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-blue-500 transition-all">
-                <button type="submit" class="bg-[#0f172a] text-white p-3 rounded-xl hover:bg-blue-600 transition-all active:scale-95">
+                <input type="text" id="chat-input" placeholder="Escribe tu duda..." class="flex-1 p-3 bg-slate-50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="bg-[#0f172a] text-white p-3 rounded-xl hover:bg-blue-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </button>
             </form>
         </div>
     </div>
 
+    <script type="module" src="src/profile.js"></script>
     <script src="assets/js/asistente.js"></script>
-
 </body>
 </html>

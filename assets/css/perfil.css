@@ -1,0 +1,59 @@
+/**
+ * AutoZen - Estilos Específicos Perfil
+ */
+
+.profile-main-content {
+    padding-top: 8rem;
+    padding-bottom: 5rem;
+    background: linear-gradient(135deg, rgba(232, 232, 251, 0.3) 0%, rgba(188, 225, 240, 0.1) 100%);
+    min-height: 85vh;
+}
+
+.profile-title {
+    font-family: 'Pacifico', cursive;
+    color: #1e293b;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 2.5rem; /* 40px como las tarjetas */
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.03);
+}
+
+.input-label {
+    display: block;
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: #94a3b8;
+    margin-bottom: 0.75rem;
+    margin-left: 0.25rem;
+}
+
+.input-field {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border-radius: 1.25rem;
+    background-color: #f8fafc;
+    border: 2px solid transparent;
+    font-weight: 600;
+    color: #1e293b;
+    transition: all 0.3s ease;
+}
+
+.input-field:focus {
+    border-color: #3b82f6;
+    background-color: white;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.input-field:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
