@@ -1,0 +1,81 @@
+/**
+ * AutoZen - Mis Reservas CSS 
+ * Estilo unificado con Favoritos
+ */
+
+:root {
+    --text-main: #1e293b;
+    --marine: #0f172a;
+    --lila-zen: #e6e6fa; /* Color lila exacto solicitado */
+    --radius-premium: 2.5rem;
+}
+
+/* --- ESTILO NAVBAR (Para que no sea azul) --- */
+.nav-link-custom {
+    color: var(--marine) !important;
+    opacity: 0.8;
+}
+
+.nav-link-custom:hover {
+    color: var(--marine) !important;
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.active-link-custom {
+    color: var(--marine) !important; /* En "Favoritos" la sección activa es oscura, no azul */
+    border-bottom: 2px solid var(--marine) !important;
+}
+
+/* --- BOTÓN VER DETALLE (Como el de Reservar en Imagen 3) --- */
+.btn-ver-detalle {
+    background-color: var(--lila-zen) !important; /* Fondo lila obligatorio */
+    color: var(--marine) !important;             /* Texto oscuro obligatorio */
+    padding: 0.8rem 2rem !important;
+    border-radius: 1.25rem !important;
+    font-weight: 700 !important;
+    font-family: 'Poppins', sans-serif !important;
+    border: none !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+}
+
+.btn-ver-detalle:hover {
+    background-color: #dcdcf5 !important; /* Un lila ligeramente más oscuro al tocarlo */
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* --- TARJETAS --- */
+.reserva-card {
+    background: white;
+    border-radius: var(--radius-premium);
+    border: 1px solid #f1f5f9;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Para que el botón quede a la derecha */
+    transition: all 0.3s ease;
+}
+
+.reserva-card:hover {
+    border-color: var(--lila-zen);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+/* --- AJUSTES LAYOUT --- */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+    padding-top: 8rem;
+}
+
+footer {
+    flex-shrink: 0;
+}
