@@ -1,0 +1,43 @@
+/**
+ * AutoZen - Estilos Específicos Favoritos
+ */
+
+.favorites-main-content {
+    padding-top: 8rem;
+    padding-bottom: 5rem;
+    min-height: 80vh;
+}
+
+/* Título con la fuente del Logo */
+.favorites-title {
+    font-family: 'Pacifico', cursive;
+    color: #1e293b;
+    font-size: 2.5rem; /* Más pequeño que el H1 del hero */
+    margin-bottom: 0.5rem;
+}
+
+.favorites-subtitle {
+    color: #64748b;
+    font-weight: 500;
+    margin-bottom: 3rem;
+}
+
+/* El grid de tarjetas para que coincida con la imagen 1 */
+#favorites-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2.5rem;
+}
+
+/* Estado vacío sutil */
+#empty-state {
+    text-align: center;
+    padding: 100px 0;
+}
+
+#empty-state i {
+    font-size: 4rem;
+    color: #e2e8f0;
+    display: block;
+    margin-bottom: 1rem;
+}
