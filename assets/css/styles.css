@@ -317,8 +317,8 @@ input, select {
     color: white !important;
 }
 
-/* 8. UTILIDADES Y ANIMACIONES (Completando las 300+ líneas)
-   -------------------------------------------------------------------------- */
+/* 8. UTILIDADES Y ANIMACIONES 
+   ----------------------------*/
 .animate-up {
     animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
@@ -356,6 +356,6 @@ input, select {
     h1 { font-size: 2.5rem; }
 }
 
-/* Clases de apoyo para JS */
+/* Clases de apoyo para JS
 .hidden { display: none !important; }
-.flex { display: flex !important; }
+.flex { display: flex !important; } */

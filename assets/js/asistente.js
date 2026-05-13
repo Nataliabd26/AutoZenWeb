@@ -1,9 +1,13 @@
 /**
  * assets/js/asistente.js
- * Gestión del Asistente Virtual Zenny
+ * Gestión del Asistente Virtual Zenny para AutoZen
+ * ------------------------------------------------
+ * Este script controla la apertura, cierre y comunicación con la IA.
+ * Se ha optimizado para evitar conflictos con la carga dinámica de vehículos.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Seleccionamos todos los elementos necesarios del DOM
     const chatToggle = document.getElementById('chat-toggle');
     const chatWindow = document.getElementById('chat-window');
     const chatMessages = document.getElementById('chat-messages');
@@ -12,81 +16,105 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconOpen = document.getElementById('icon-open');
     const iconClose = document.getElementById('icon-close');
 
-    // 1. ESTADO INICIAL: Asegurar que el chat esté cerrado al cargar la página
+    /**
+     * 1. CONFIGURACIÓN DE SEGURIDAD INICIAL
+     * -------------------------------------
+     * En la pantalla principal (index.html), a veces el CSS de Tailwind tarda en 
+     * procesarse debido a la carga de coches. Para evitar que el chat "parpadee" 
+     * o se quede abierto por error, forzamos el cierre por JavaScript nada más cargar.
+     */
     if (chatWindow) {
-        chatWindow.classList.add('hidden');
+        chatWindow.classList.add('hidden'); // Ocultamos por clase (Tailwind)
+        chatWindow.style.display = 'none';   // Ocultamos por estilo (Fuerza bruta)
     }
 
-    // 2. ABRIR / CERRAR VENTANA
+    /**
+     * 2. LÓGICA DE APERTURA Y CIERRE (El interruptor)
+     * ----------------------------------------------
+     * Aquí manejamos el clic en el botón circular.
+     */
     if (chatToggle) {
         chatToggle.addEventListener('click', (e) => {
-            // Evitamos que el clic se propague a otros elementos del DOM
+            // Evitamos que el clic afecte a elementos que estén debajo del botón
             e.stopPropagation(); 
             
-            const isHidden = chatWindow.classList.toggle('hidden');
+            // Alternamos la clase 'hidden'
+            const isNowHidden = chatWindow.classList.toggle('hidden');
             
-            // Sincronización de iconos (Hamburguesa/Mensaje vs Aspa)
-            if (isHidden) {
-                iconOpen.classList.remove('hidden');
-                iconClose.classList.add('hidden');
+            if (isNowHidden) {
+                // SI SE CIERRA:
+                chatWindow.style.display = 'none';   // Aseguramos que desaparezca
+                iconOpen.classList.remove('hidden'); // Mostramos icono de mensaje
+                iconClose.classList.add('hidden');    // Ocultamos el aspa (X)
             } else {
-                iconOpen.classList.add('hidden');
-                iconClose.classList.remove('hidden');
-                // Al abrir, hacemos foco en el input para mejorar la UX
-                chatInput.focus();
+                // SI SE ABRE:
+                chatWindow.style.display = 'flex';   // Forzamos modo flex para que luzca bien
+                iconOpen.classList.add('hidden');    // Ocultamos icono de mensaje
+                iconClose.classList.remove('hidden'); // Mostramos el aspa (X)
+                
+                // Pequeño truco de UX: ponemos el cursor en el input automáticamente
+                setTimeout(() => chatInput.focus(), 100);
             }
         });
     }
 
-    // 3. ENVIAR MENSAJE
+    /**
+     * 3. GESTIÓN DE ENVÍO DE MENSAJES
+     * -------------------------------
+     * Capturamos el formulario para que la página no se recargue al dar a Enter.
+     */
     if (chatForm) {
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = chatInput.value.trim();
             
+            // Si el usuario no ha escrito nada, no hacemos nada
             if (!text) return;
 
-            // Añadir mensaje del usuario a la pantalla
+            // Pintamos el mensaje del usuario en la pantalla
             appendMsg('user', text);
-            chatInput.value = '';
+            chatInput.value = ''; // Limpiamos el campo de escritura
 
-            // Mostrar indicador de carga "Escribiendo..."
+            // Creamos una burbuja temporal de "pensando..."
             const botMsg = appendMsg('bot', 'Zenny está pensando...');
 
             try {
-                // Conexión con el backend PHP
+                // Llamada al backend de PHP donde reside la lógica de la IA
                 const res = await fetch('api/routes/atencion/asistente.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: text })
                 });
 
-                if (!res.ok) throw new Error('Error en la respuesta del servidor');
+                if (!res.ok) throw new Error('Error de conexión');
 
                 const data = await res.json();
                 
-                // Actualizamos el mensaje burbuja con la respuesta real
-                botMsg.textContent = data.reply || "He recibido tu mensaje, ¿en qué más puedo ayudarte?";
+                // Reemplazamos el "pensando..." por la respuesta real de Zenny
+                botMsg.textContent = data.reply || "He recibido tu mensaje, ¿en qué puedo ayudarte?";
 
             } catch (err) {
-                console.error("Error Asistente:", err);
-                botMsg.textContent = "Lo siento, mi conexión ha fallado. Por favor, inténtalo de nuevo en unos momentos.";
+                console.error("Fallo en Asistente:", err);
+                botMsg.textContent = "Ups, parece que mi conexión se ha cortado. ¿Podrías repetirlo?";
             }
         });
     }
 
     /**
-     * Función auxiliar para crear burbujas de chat
-     * @param {string} role - 'user' o 'bot'
-     * @param {string} text - Contenido del mensaje
+     * FUNCIÓN AUXILIAR: appendMsg
+     * ---------------------------
+     * Esta función elabora las burbujas de texto en el HTML sobre la marcha.
+     * @param {string} role - Quién habla: 'user' o 'bot'
+     * @param {string} text - El mensaje
      */
     function appendMsg(role, text) {
         const wrapper = document.createElement('div');
+        // Usamos animaciones de entrada suaves (animate-in)
         wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`;
         
         const bubble = document.createElement('div');
         
-        // Estilos diferenciados por rol (Siguiendo el diseño Zen)
+        // Estilo visual según quién hable (Azul para usuario, Blanco para Zenny)
         if (role === 'user') {
             bubble.className = 'bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[85%] font-bold shadow-md text-xs';
         } else {
@@ -98,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (chatMessages) {
             chatMessages.appendChild(wrapper);
-            // Auto-scroll hacia el último mensaje
+            // Auto-scroll: siempre bajamos al último mensaje para que el usuario no tenga que mover la rueda
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
         

@@ -218,7 +218,7 @@
             <div id="vehicle-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"></div>
 
             <div id="container-ver-todos" class="flex justify-center mt-16 hidden">
-                <button id="show-all-vehicles">Ver todos los vehículos</button>
+                <button id="show-all-vehicles" class="btn-auth-custom">Ver todos los vehículos</button>
             </div>
         </section>
 
@@ -272,16 +272,16 @@
         </section>
     </main>
 
-    <footer class="footer-main pt-24 pb-12">
+    <footer class="footer-main pt-24 pb-12 bg-[#0f172a]">
         <div class="max-w-7xl mx-auto px-8 text-center md:text-left">
             <div class="grid md:grid-cols-4 gap-12 mb-16">
                 <div class="space-y-6">
                     <span class="text-white text-3xl font-['Pacifico']">AutoZen</span>
-                    <p class="footer-text-muted leading-relaxed">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
+                    <p class="text-slate-400 leading-relaxed">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
                 </div>
                 <div>
                     <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ubicaciones</h4>
-                    <ul class="space-y-4 footer-text-muted">
+                    <ul class="space-y-4 text-slate-400">
                         <li>Madrid Gran Vía</li>
                         <li>Barcelona Diagonal</li>
                         <li>Sevilla Santa Justa</li>
@@ -289,7 +289,7 @@
                 </div>
                 <div>
                     <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ayuda</h4>
-                    <ul class="space-y-4 footer-text-muted">
+                    <ul class="space-y-4 text-slate-400">
                         <li>Preguntas Frecuentes</li>
                         <li>Política de Seguros</li>
                         <li>Contacto</li>
@@ -303,7 +303,7 @@
                 </div>
             </div>
             <div class="pt-10 border-t border-white/10 text-center">
-                <p class="footer-text-muted text-[10px] uppercase tracking-[0.2em]">© 2026 AutoZen S.L.</p>
+                <p class="text-slate-500 text-[10px] uppercase tracking-[0.2em]">© 2026 AutoZen S.L.</p>
             </div>
         </div>
     </footer>
@@ -330,47 +330,47 @@
                         <span class="card-price text-3xl font-black text-marine"></span>
                         <span class="text-gray-400 text-[10px] font-bold uppercase ml-1">/ día</span>
                     </div>
-                    <button class="reserve-btn">Reservar</button>
+                    <button class="reserve-btn bg-[#0f172a] text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-600 transition-all">Reservar</button>
                 </div>
             </div>
         </div>
     </template>
 
-<div id="chat-widget-container" class="fixed bottom-6 right-6 z-[10000]">
-    <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center relative z-[10001]">
-        <svg id="icon-open" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
-        </svg>
-        <svg id="icon-close" class="w-8 h-8 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
-    </button>
+    <div id="chat-widget-container" class="fixed bottom-6 right-6 z-[10000]">
+        <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center relative z-[10001]">
+            <svg id="icon-open" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            </svg>
+            <svg id="icon-close" class="w-8 h-8 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
 
-    <div id="chat-window" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
-        <div class="bg-[#0f172a] p-5 flex items-center gap-3">
-            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-xl">🤖</div>
-            <div>
-                <h3 class="text-white font-black text-[10px] uppercase tracking-widest leading-none">Asistente Zenny</h3>
-                <p class="text-blue-400 text-[9px] font-bold uppercase mt-1">IA de AutoZen Activa</p>
-            </div>
-        </div>
-
-        <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50 text-sm">
-            <div class="flex justify-start">
-                <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 font-medium text-slate-600 leading-relaxed">
-                    ¡Hola! 👋 Soy Zenny. ¿Tienes alguna duda sobre la flota o cómo reservar?
+        <div id="chat-window" style="display: none;" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
+            <div class="bg-[#0f172a] p-5 flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-xl">🤖</div>
+                <div>
+                    <h3 class="text-white font-black text-[10px] uppercase tracking-widest leading-none">Asistente Zenny</h3>
+                    <p class="text-blue-400 text-[9px] font-bold uppercase mt-1">IA de AutoZen Activa</p>
                 </div>
             </div>
-        </div>
 
-        <form id="chat-form" class="p-4 bg-white border-t border-slate-100 flex gap-2">
-            <input type="text" id="chat-input" placeholder="Escribe tu duda..." class="flex-1 p-3 bg-slate-50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-blue-500">
-            <button type="submit" class="bg-[#0f172a] text-white p-3 rounded-xl hover:bg-blue-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3"></path></svg>
-            </button>
-        </form>
+            <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50 text-sm">
+                <div class="flex justify-start">
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 font-medium text-slate-600 leading-relaxed">
+                        ¡Hola! 👋 Soy Zenny. ¿Tienes alguna duda sobre la flota o cómo reservar?
+                    </div>
+                </div>
+            </div>
+
+            <form id="chat-form" class="p-4 bg-white border-t border-slate-100 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Escribe tu duda..." class="flex-1 p-3 bg-slate-50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="bg-[#0f172a] text-white p-3 rounded-xl hover:bg-blue-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </button>
+            </form>
+        </div>
     </div>
-</div>
 
     <script type="module" src="src/app.js"></script>
     <script src="assets/js/asistente.js"></script>
