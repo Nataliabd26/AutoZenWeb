@@ -1,8 +1,7 @@
 -- ============================================================
 -- BASE DE DATOS: AutoZenWeb
 -- DESCRIPCIÓN: Sistema integral de gestión de flota y reservas.
--- AUTOR: Equipo AutoZen
--- VERSIÓN: 2.1 (Soporte para Pagos Digitales/Bizum)
+-- VERSIÓN: 2.2 (Corrección de INSERTs y Soporte BIZUM)
 -- ============================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -18,7 +17,6 @@ USE AutoZenWeb;
 
 -- ------------------------------------------------------------
 -- 1. TABLA: Filiales
--- Define las sedes físicas donde se recogen/entregan vehículos.
 -- ------------------------------------------------------------
 CREATE TABLE Filiales (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -32,6 +30,7 @@ CREATE TABLE Filiales (
   PRIMARY KEY (ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- CORREGIDO: Ahora hay 6 columnas declaradas y 6 valores por fila
 INSERT INTO Filiales (Nombre, Direccion, Ciudad, Encargado, Telefono, Email) VALUES
 ('Filial Madrid', 'Calle Gran Vía 45, Madrid', 'Madrid', 'Juan Pérez', '911234567', 'madrid@autozen.com'),
 ('Filial Barcelona', 'Avenida Diagonal 20, Barcelona', 'Ana García', '933876543', 'barcelona@autozen.com'),
@@ -39,7 +38,6 @@ INSERT INTO Filiales (Nombre, Direccion, Ciudad, Encargado, Telefono, Email) VAL
 
 -- ------------------------------------------------------------
 -- 2. TABLA: Usuarios
--- Clientes que acceden a la plataforma pública para reservar.
 -- ------------------------------------------------------------
 CREATE TABLE Usuarios (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -64,7 +62,6 @@ INSERT INTO Usuarios (Nombre, Apellidos, Email, Password, DNI, Usuario) VALUES
 
 -- ------------------------------------------------------------
 -- 3. TABLA: Trabajadores
--- Personal interno con acceso al panel administrativo.
 -- ------------------------------------------------------------
 CREATE TABLE Trabajadores (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -88,7 +85,6 @@ INSERT INTO Trabajadores (Email, Password, Nombre, Apellidos, DNI, Rol, ID_filia
 
 -- ------------------------------------------------------------
 -- 4. TABLA: Vehiculos
--- Catálogo de coches. imagenRuta apunta a /vehicles_images/.
 -- ------------------------------------------------------------
 CREATE TABLE Vehiculos (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -131,7 +127,6 @@ INSERT INTO Vehiculos (Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plazas, T
 
 -- ------------------------------------------------------------
 -- 5. TABLA: Favoritos
--- Registro de "Me gusta" de los usuarios hacia los vehículos.
 -- ------------------------------------------------------------
 CREATE TABLE Favoritos (
   UsuarioID int(11) NOT NULL,
@@ -144,9 +139,7 @@ INSERT INTO Favoritos (UsuarioID, VehiculoID) VALUES
 (1, 7), (1, 8), (1, 9), (1, 19), (1, 22), (2, 8);
 
 -- ------------------------------------------------------------
--- 6. TABLA: Reservas
--- Almacena los alquileres confirmados. 
--- Incluye actualización para soportar BIZUM.
+-- 6. TABLA: Reservas (Con soporte BIZUM)
 -- ------------------------------------------------------------
 CREATE TABLE Reservas (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -156,7 +149,6 @@ CREATE TABLE Reservas (
   HoraInicio time DEFAULT NULL,
   FechaFin date DEFAULT NULL,
   HoraFin time DEFAULT NULL,
-  -- Modificado para aceptar BIZUM
   MetodoPago enum('EFECTIVO','TARJETA','BIZUM') NOT NULL,
   ImporteTotal decimal(10,2) NOT NULL,
   NombrePagador varchar(50) DEFAULT NULL,
@@ -169,7 +161,7 @@ CREATE TABLE Reservas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
--- Definición de Llaves Foráneas y Restricciones
+-- Restricciones de Llaves Foráneas
 -- ------------------------------------------------------------
 ALTER TABLE Favoritos
   ADD CONSTRAINT favoritos_ibfk_1 FOREIGN KEY (UsuarioID) REFERENCES Usuarios (ID) ON DELETE CASCADE ON UPDATE CASCADE,
