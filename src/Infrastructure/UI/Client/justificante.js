@@ -3,8 +3,8 @@
  * Gestiona la visualización, edición y persistencia final de las reservas.
  */
 
-import { VehiclesController } from '../../../Controllers/VehiclesController.js';
-import { ReservationRepository } from '../../../Repositories/ReservationRepository.js';
+import { VehiclesController } from '../../Controllers/VehiclesController.js';
+import { ReservationRepository } from '../../Repositories/ReservationRepository.js';
 
 const controller = new VehiclesController();
 const reservationRepo = new ReservationRepository();

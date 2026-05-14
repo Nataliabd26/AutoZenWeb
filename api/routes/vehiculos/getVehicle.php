@@ -16,8 +16,6 @@ try {
 
     /**
      * 2. Configuración de la ruta base de imágenes.
-     * Basado en tus pruebas, la ruta correcta es: 
-     * http://localhost/AutoZenWeb/AutoZenWeb/vehicles_images/
      */
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'];

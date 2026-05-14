@@ -14,8 +14,7 @@ export class VehicleRepository extends VehicleRepositoryInterface {
          * Ruta base para las peticiones de vehículos.
          * Se asume que el archivo JS se ejecuta desde la raíz del proyecto.
          */
-        this.baseUrl = 'api/routes/vehiculos/';
-    }
+        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/vehiculos/';    }
 
     /**
      * Obtiene la lista de vehículos desde el servidor.

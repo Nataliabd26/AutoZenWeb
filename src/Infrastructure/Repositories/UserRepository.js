@@ -10,7 +10,7 @@ export class UserRepository extends UserRepositoryInterface {
     constructor() {
         super();
         // Usamos la ruta completa para mayor seguridad en tu entorno local
-        this.baseUrl = 'http://localhost/AutoZenWeb/AutoZenWeb/api/routes/usuarios/';
+        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/usuarios/';    
     }
 
     async login(email, password) {

@@ -8,9 +8,9 @@
  * - Gestión de estados de reserva y alertas.
  */
 
-import { UserController } from '../../../Controllers/UserController.js';
-import { VehiclesController } from '../../../Controllers/VehiclesController.js';
-import { FavoriteController } from '../../../Controllers/FavoriteController.js';
+import { UserController } from '../../Controllers/UserController.js';
+import { VehiclesController } from '../../Controllers/VehiclesController.js';
+import { FavoriteController } from '../../Controllers/FavoriteController.js';
 
 const vehiclesController = new VehiclesController();
 const userController = new UserController();

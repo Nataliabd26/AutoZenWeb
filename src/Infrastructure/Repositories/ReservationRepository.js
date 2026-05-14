@@ -7,7 +7,7 @@
 export class ReservationRepository {
     constructor() {
         // Ruta base relativa al index.html para las rutas de reservas
-        this.baseUrl = 'api/routes/reservas/';
+        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/reservas/';
     }
 
     /**

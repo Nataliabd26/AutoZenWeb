@@ -9,9 +9,9 @@
  * - Flujo de edición vs reserva nueva.
  */
 
-import { VehiclesController } from '../../../Controllers/VehiclesController.js';
-import { UserController } from '../../../Controllers/UserController.js';
-import { ReservasController } from '../../../Controllers/ReservasController.js';
+import { VehiclesController } from '../../Controllers/VehiclesController.js';
+import { UserController } from '../../Controllers/UserController.js';
+import { ReservasController } from '../../Controllers/ReservasController.js';
 
 const vehiclesController = new VehiclesController();
 const userController = new UserController();

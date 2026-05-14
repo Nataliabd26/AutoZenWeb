@@ -1,6 +1,6 @@
 export class FavoriteRepository {
     constructor() {
-        this.baseUrl = 'http://localhost/AutoZenWeb/AutoZenWeb/api/routes/favoritos/';    
+        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/favoritos/';    
     }
 
     async getByUserId(userId) {
