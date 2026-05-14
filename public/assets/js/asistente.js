@@ -1,135 +1,96 @@
 /**
- * assets/js/asistente.js
- * Gestión del Asistente Virtual Zenny para AutoZen
- * ------------------------------------------------
- * Este script controla la apertura, cierre y comunicación con la IA.
- * Se ha optimizado para evitar conflictos con la carga dinámica de vehículos.
+ * src/Infrastructure/UI/Client/mis_reservas.js
+ * Versión con diagnóstico de rutas para imágenes.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Seleccionamos todos los elementos necesarios del DOM
-    const chatToggle = document.getElementById('chat-toggle');
-    const chatWindow = document.getElementById('chat-window');
-    const chatMessages = document.getElementById('chat-messages');
-    const chatForm = document.getElementById('chat-form');
-    const chatInput = document.getElementById('chat-input');
-    const iconOpen = document.getElementById('icon-open');
-    const iconClose = document.getElementById('icon-close');
+import { UserController } from '../../Controllers/UserController.js';
+import { ReservationRepository } from '../../Repositories/ReservationRepository.js';
 
-    /**
-     * 1. CONFIGURACIÓN DE SEGURIDAD INICIAL
-     * -------------------------------------
-     * En la pantalla principal (index.html), a veces el CSS de Tailwind tarda en 
-     * procesarse debido a la carga de coches. Para evitar que el chat "parpadee" 
-     * o se quede abierto por error, forzamos el cierre por JavaScript nada más cargar.
-     */
-    if (chatWindow) {
-        chatWindow.classList.add('hidden'); // Ocultamos por clase (Tailwind)
-        chatWindow.style.display = 'none';   // Ocultamos por estilo (Fuerza bruta)
+const userController = new UserController();
+const reservationRepository = new ReservationRepository();
+
+async function initMisReservas() {
+    const user = userController.getCurrentUser();
+    const container = document.getElementById('reservas-container');
+    const userNameDisplay = document.getElementById('user-name-display');
+    const btnLogout = document.getElementById('logout-btn');
+    
+    if (!user) {
+        window.location.href = 'login.html';
+        return;
     }
 
-    /**
-     * 2. LÓGICA DE APERTURA Y CIERRE (El interruptor)
-     * ----------------------------------------------
-     * Aquí manejamos el clic en el botón circular.
-     */
-    if (chatToggle) {
-        chatToggle.addEventListener('click', (e) => {
-            // Evitamos que el clic afecte a elementos que estén debajo del botón
-            e.stopPropagation(); 
-            
-            // Alternamos la clase 'hidden'
-            const isNowHidden = chatWindow.classList.toggle('hidden');
-            
-            if (isNowHidden) {
-                // SI SE CIERRA:
-                chatWindow.style.display = 'none';   // Aseguramos que desaparezca
-                iconOpen.classList.remove('hidden'); // Mostramos icono de mensaje
-                iconClose.classList.add('hidden');    // Ocultamos el aspa (X)
-            } else {
-                // SI SE ABRE:
-                chatWindow.style.display = 'flex';   // Forzamos modo flex para que luzca bien
-                iconOpen.classList.add('hidden');    // Ocultamos icono de mensaje
-                iconClose.classList.remove('hidden'); // Mostramos el aspa (X)
+    if (userNameDisplay) userNameDisplay.textContent = user.nombre;
+    if (btnLogout) btnLogout.onclick = () => userController.logout();
+    if (!container) return;
+
+    try {
+        const reservas = await reservationRepository.getByUserId(user.id);
+        container.innerHTML = ''; 
+        container.className = "grid grid-cols-1 gap-6 max-w-3xl mx-auto px-4";
+
+        if (Array.isArray(reservas) && reservas.length > 0) {
+            reservas.forEach(res => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center gap-6 group animate-up";
+
+                // --- BLOQUE IMAGEN ---
+                const imgContainer = document.createElement('div');
+                imgContainer.className = "w-32 h-24 sm:w-40 sm:h-28 flex-shrink-0 overflow-hidden rounded-[1.5rem] bg-slate-50";
                 
-                // Pequeño truco de UX: ponemos el cursor en el input automáticamente
-                setTimeout(() => chatInput.focus(), 100);
-            }
-        });
-    }
-
-    /**
-     * 3. GESTIÓN DE ENVÍO DE MENSAJES
-     * -------------------------------
-     * Capturamos el formulario para que la página no se recargue al dar a Enter.
-     */
-    if (chatForm) {
-        chatForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const text = chatInput.value.trim();
-            
-            // Si el usuario no ha escrito nada, no hacemos nada
-            if (!text) return;
-
-            // Pintamos el mensaje del usuario en la pantalla
-            appendMsg('user', text);
-            chatInput.value = ''; // Limpiamos el campo de escritura
-
-            // Creamos una burbuja temporal de "pensando..."
-            const botMsg = appendMsg('bot', 'Zenny está pensando...');
-
-            try {
-                // Llamada al backend de PHP donde reside la lógica de la IA
-                const res = await fetch('api/routes/atencion/asistente.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: text })
-                });
-
-                if (!res.ok) throw new Error('Error de conexión');
-
-                const data = await res.json();
+                const img = document.createElement('img');
+                img.className = "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700";
                 
-                // Reemplazamos el "pensando..." por la respuesta real de Zenny
-                botMsg.textContent = data.reply || "He recibido tu mensaje, ¿en qué puedo ayudarte?";
+                /**
+                 * REVISIÓN DE RUTA: 
+                 * Si tu XAMPP carga desde http://localhost/AutoZenWeb/AutoZenWeb/...
+                 * la ruta debe empezar por /AutoZenWeb/AutoZenWeb/
+                 */
+                const baseImgPath = '/AutoZenWeb/AutoZenWeb/public/vehicles_images/';
+                const nombreArchivo = res.imagenRuta || res.Imagen || 'car.png';
+                
+                // Forzamos la ruta absoluta
+                img.src = baseImgPath + nombreArchivo;
+                
+                // DIAGNÓSTICO: Esto aparecerá en tu consola (F12)
+                console.log(`Intentando cargar imagen: ${img.src}`);
 
-            } catch (err) {
-                console.error("Fallo en Asistente:", err);
-                botMsg.textContent = "Ups, parece que mi conexión se ha cortado. ¿Podrías repetirlo?";
-            }
-        });
-    }
+                img.onerror = () => { 
+                    console.error(`ERROR 404: No existe el archivo en ${img.src}`);
+                    img.src = baseImgPath + 'car.png'; 
+                };
+                
+                imgContainer.appendChild(img);
 
-    /**
-     * FUNCIÓN AUXILIAR: appendMsg
-     * ---------------------------
-     * Esta función elabora las burbujas de texto en el HTML sobre la marcha.
-     * @param {string} role - Quién habla: 'user' o 'bot'
-     * @param {string} text - El mensaje
-     */
-    function appendMsg(role, text) {
-        const wrapper = document.createElement('div');
-        // Usamos animaciones de entrada suaves (animate-in)
-        wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`;
-        
-        const bubble = document.createElement('div');
-        
-        // Estilo visual según quién hable (Azul para usuario, Blanco para Zenny)
-        if (role === 'user') {
-            bubble.className = 'bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[85%] font-bold shadow-md text-xs';
-        } else {
-            bubble.className = 'bg-white p-3 rounded-2xl rounded-tl-none max-w-[85%] font-medium border border-slate-100 shadow-sm text-slate-600 text-xs';
+                // --- BLOQUE INFO ---
+                const infoContainer = document.createElement('div');
+                infoContainer.className = "flex-grow";
+                const title = document.createElement('h3');
+                title.className = "font-black text-xl text-slate-900";
+                title.textContent = res.MarcaModelo;
+                const dates = document.createElement('p');
+                dates.className = "text-sm text-slate-400 font-bold mt-1";
+                dates.innerHTML = `<i class="ri-calendar-line"></i> Del ${res.FechaInicio} al ${res.FechaFin}`;
+                infoContainer.append(title, dates);
+
+                // --- BLOQUE BOTÓN ---
+                const btnContainer = document.createElement('div');
+                const btn = document.createElement('button');
+                btn.className = "btn-ver-detalle";
+                btn.textContent = "Ver Detalle";
+                btn.onclick = () => {
+                    sessionStorage.setItem('reservaProvisional', JSON.stringify({...res, VehiculoNombre: res.MarcaModelo}));
+                    sessionStorage.setItem('modoConsulta', 'true');
+                    window.location.href = 'justificante.html';
+                };
+                btnContainer.appendChild(btn);
+
+                card.append(imgContainer, infoContainer, btnContainer);
+                container.appendChild(card);
+            });
         }
-        
-        bubble.textContent = text;
-        wrapper.appendChild(bubble);
-        
-        if (chatMessages) {
-            chatMessages.appendChild(wrapper);
-            // Auto-scroll: siempre bajamos al último mensaje para que el usuario no tenga que mover la rueda
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-        
-        return bubble;
+    } catch (error) {
+        console.error("Error:", error);
     }
-});
+}
+document.addEventListener('DOMContentLoaded', initMisReservas);

@@ -46,7 +46,7 @@
     </div>
 
     <script type="module">
-        import { UserController } from './src/Infrastructure/Controllers/UserController.js';
+        import { UserController } from '../src/Infrastructure/Controllers/UserController.js';
         const userController = new UserController();
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -58,9 +58,9 @@
             
             if (result.success) {
                 // Redirección exitosa al catálogo
-                window.location.href = 'index.html'; 
+                window.location.href = 'client/index.html'; 
             } else {
-                alert(result.message);
+                alert(result.message || "Error al iniciar sesión");
             }
         });
     </script>

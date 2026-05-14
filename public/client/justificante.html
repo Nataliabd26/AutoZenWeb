@@ -9,9 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="../../assets/css/justificante.css">
-    <link rel="stylesheet" href="../../assets/css/styles.css">
-
+    <link rel="stylesheet" href="../assets/css/justificante.css">
+    <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
 
 <body class="bg-white font-['Poppins']">
@@ -19,7 +18,7 @@
     <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='index.html'">
-                <img src="../../assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
+                <img src="../assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
                 <span class="text-2xl font-['Pacifico'] text-[#1e293b]">AutoZen</span>
             </div>
 
@@ -43,7 +42,6 @@
                     <i class="ri-user-smile-line text-blue-500"></i>
                     <span>Hola, <span id="user-name-display">...</span></span>
                 </div>
-    
                 <button id="logout-btn" class="btn-auth-custom">Cerrar Sesión</button>
             </div>
         </div>
@@ -54,7 +52,7 @@
             
             <div class="mb-10 animate-up text-center md:text-left">
                 <h1 class="justificante-title">Resumen del Viaje</h1>
-                <p class="text-slate-500 font-medium">Verifica que todo esté correcto antes de empezar.</p>
+                <p class="text-slate-500 font-medium">Verifica los detalles técnicos de tu reserva.</p>
             </div>
 
             <div class="justificante-card p-8 md:p-10 space-y-8 animate-up">
@@ -73,18 +71,22 @@
                 </div>
                 
                 <div class="space-y-4">
-                    <button id="btn-finalizar" class="w-full bg-[#0f172a] text-white py-5 rounded-2xl font-black transition-all active:scale-95 shadow-xl shadow-slate-200">
+                    <button id="btn-finalizar" class="w-full bg-[#0f172a] text-white py-5 rounded-2xl font-black transition-all active:scale-95 shadow-xl shadow-slate-200 flex items-center justify-center gap-2">
                         Confirmar Reserva
                     </button>
 
-                    <div class="flex gap-4">
-                        <button id="btn-editar" class="flex-1 btn-secondary-zen py-4 rounded-2xl text-sm">
-                            <i class="ri-edit-line mr-1"></i> Modificar
+                    <div id="contenedor-acciones-secundarias" class="flex gap-4">
+                        <button id="btn-editar" class="flex-1 btn-secondary-zen py-4 rounded-2xl text-sm flex items-center justify-center gap-2">
+                            <i class="ri-edit-line"></i> Modificar
                         </button>
-                        <button id="btn-cancelar-reserva" class="flex-1 bg-red-50 text-red-500 py-4 rounded-2xl font-bold hover:bg-red-100 transition-all text-sm">
-                            <i class="ri-delete-bin-line mr-1"></i> Cancelar
+                        <button id="btn-cancelar-reserva" class="flex-1 bg-red-50 text-red-500 py-4 rounded-2xl font-bold hover:bg-red-100 transition-all text-sm flex items-center justify-center gap-2">
+                            <i class="ri-delete-bin-line"></i> Cancelar
                         </button>
                     </div>
+                    
+                    <p id="mensaje-restriccion-pago" class="hidden text-[10px] text-center text-slate-400 font-bold italic">
+                        * Solo las reservas con pago 'En Local' permiten edición online.
+                    </p>
                 </div>
             </div>
 
@@ -93,40 +95,6 @@
             </p>
         </div>
     </main>
-
-    <footer class="bg-[#0f172a] text-white pt-20 pb-10">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16 text-left">
-                <div class="space-y-6">
-                    <span class="text-3xl font-['Pacifico']">AutoZen</span>
-                    <p class="text-slate-400 text-sm leading-relaxed">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
-                </div>
-                <div>
-                    <h4 class="font-bold mb-6 uppercase tracking-widest text-xs text-blue-400">Ubicaciones</h4>
-                    <ul class="space-y-4 text-sm text-slate-300">
-                        <li>Madrid Gran Vía</li>
-                        <li>Barcelona Diagonal</li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-bold mb-6 uppercase tracking-widest text-xs text-blue-400">Ayuda</h4>
-                    <ul class="space-y-4 text-sm text-slate-300">
-                        <li class="hover:text-white cursor-pointer transition-colors">Preguntas Frecuentes</li>
-                        <li class="hover:text-white cursor-pointer transition-colors">Contacto</li>
-                    </ul>
-                </div>
-                <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700">
-                    <h4 class="text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <i class="ri-customer-service-2-line text-blue-400"></i> Soporte 24/7
-                    </h4>
-                    <p class="text-xl font-black">+34 900 123 456</p>
-                </div>
-            </div>
-            <div class="pt-8 border-t border-slate-800 text-center text-slate-500 text-[10px] uppercase tracking-[0.2em]">
-                © 2026 AUTOZEN S.L. — JUSTIFICANTE DE RESERVA
-            </div>
-        </div>
-    </footer>
 
     <div id="modal-cancelar" class="hidden fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-6">
         <div class="bg-white w-full max-w-sm p-10 modal-zen-content shadow-2xl text-center animate-up">
@@ -147,11 +115,16 @@
     </div>
 
     <div id="chat-widget-container" class="fixed bottom-6 right-6 z-[10000]">
-        <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center">
-            <i class="ri-chat-smile-2-line text-2xl"></i>
+        <button id="chat-toggle" class="bg-[#0f172a] hover:bg-blue-600 text-white p-4 rounded-full shadow-2xl transition-all active:scale-95 flex items-center justify-center relative z-[10001]">
+            <svg id="icon-open" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            </svg>
+            <svg id="icon-close" class="w-8 h-8 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
         </button>
 
-        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
+        <div id="chat-window" style="display: none;" class="hidden absolute bottom-20 right-0 w-[330px] sm:w-[380px] h-[450px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
             <div class="bg-[#0f172a] p-5 flex items-center gap-3">
                 <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-xl">🤖</div>
                 <div>
@@ -159,23 +132,61 @@
                     <p class="text-blue-400 text-[9px] font-bold uppercase mt-1">IA de AutoZen Activa</p>
                 </div>
             </div>
+
             <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50 text-sm">
                 <div class="flex justify-start">
                     <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 font-medium text-slate-600 leading-relaxed">
-                        ¡Hola! 👋 Soy Zenny. ¿Tienes alguna duda sobre tu justificante?
+                        ¡Hola! 👋 Soy Zenny. ¿Tienes alguna duda sobre la flota o cómo reservar?
                     </div>
                 </div>
             </div>
+
             <form id="chat-form" class="p-4 bg-white border-t border-slate-100 flex gap-2">
                 <input type="text" id="chat-input" placeholder="Escribe tu duda..." class="flex-1 p-3 bg-slate-50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-blue-500">
                 <button type="submit" class="bg-[#0f172a] text-white p-3 rounded-xl hover:bg-blue-600">
-                    <i class="ri-send-plane-2-line"></i>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </button>
             </form>
         </div>
     </div>
+    
+    <footer class="footer-main pt-24 pb-12 bg-[#0f172a]">
+        <div class="max-w-7xl mx-auto px-8 text-center md:text-left">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="space-y-6">
+                    <span class="text-white text-3xl font-['Pacifico']">AutoZen</span>
+                    <p class="text-slate-400 leading-relaxed">Redefiniendo el alquiler de vehículos con simplicidad y elegancia.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ubicaciones</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li>Madrid Gran Vía</li>
+                        <li>Barcelona Diagonal</li>
+                        <li>Sevilla Santa Justa</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-8 uppercase tracking-widest text-xs">Ayuda</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li>Preguntas Frecuentes</li>
+                        <li>Política de Seguros</li>
+                        <li>Contacto</li>
+                    </ul>
+                </div>
+                <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
+                    <h4 class="text-white font-bold mb-4 flex items-center justify-center md:justify-start gap-2">
+                        <i class="ri-customer-service-2-line text-blue-400"></i> Soporte 24/7
+                    </h4>
+                    <span class="text-2xl font-black text-white">+34 900 123 456</span>
+                </div>
+            </div>
+            <div class="pt-10 border-t border-white/10 text-center">
+                <p class="text-slate-500 text-[10px] uppercase tracking-[0.2em]">© 2026 AutoZen S.L.</p>
+            </div>
+        </div>
+    </footer>
 
-    <script type="module" src="../../../src/Infrastructure/UI/Client/justificante.js"></script>
-    <script src="../../assets/js/asistente.js"></script>
+    <script type="module" src="../../src/Infrastructure/UI/Client/justificante.js"></script> 
+    <script type="module" src="../assets/js/asistente.js"></script>
 </body>
 </html>

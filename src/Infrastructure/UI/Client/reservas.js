@@ -70,6 +70,14 @@ async function initReserva() {
         vehiculoNombreDisplay.textContent = `${vehicle.Marca || vehicle.marca} ${vehicle.Modelo || vehicle.modelo}`;
     }
 
+    // UX EDICIÓN: Si estamos editando, avisamos que el vehículo es fijo
+    if (esEdicion && vehiculoNombreDisplay) {
+        const spanEdit = document.createElement('span');
+        spanEdit.className = "block text-[10px] text-amber-500 font-bold uppercase mt-1";
+        spanEdit.textContent = "(Vehículo fijo en modo edición)";
+        vehiculoNombreDisplay.appendChild(spanEdit);
+    }
+
     // ---------------------------------------------------------
     // 3. CONFIGURACIÓN DE CALENDARIOS (Flatpickr)
     // ---------------------------------------------------------
@@ -78,6 +86,25 @@ async function initReserva() {
     
     // Obtener fechas no disponibles desde el repositorio
     const fechasOcupadas = await reservasController.getOccupiedDates(vehicleId);
+
+    // Definimos actualizarPrecio ANTES para poder usarla en los callbacks
+    const actualizarPrecio = () => {
+        const d1 = fpInicio?.selectedDates[0];
+        const d2 = fpFin?.selectedDates[0];
+        const precioDiario = parseFloat(vehicle.Precio || vehicle.precio || 0);
+
+        if (d1 && d2 && d2 >= d1) {
+            const diffTime = Math.abs(d2 - d1);
+            const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // Incluimos el día inicial
+            const total = dias * precioDiario;
+            precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
+        } else if (esEdicion && reservaPrevia.ImporteTotal) {
+            // Si carga inicial en edición, mostramos el importe que ya tenía
+            precioTotalDisplay.textContent = `${parseFloat(reservaPrevia.ImporteTotal).toFixed(2)}€`;
+        } else {
+            precioTotalDisplay.textContent = "0.00€";
+        }
+    };
 
     const fpConfigBase = {
         locale: "es",
@@ -100,9 +127,19 @@ async function initReserva() {
         onChange: () => actualizarPrecio()
     });
 
+    // Precarga de fechas si es edición
     if (esEdicion && (reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio)) {
         fpInicio.setDate(reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio);
         fpFin.setDate(reservaPrevia.FechaFin || reservaPrevia.fecha_fin);
+        
+        // Precarga de método de pago
+        if (reservaPrevia.MetodoPago === "EFECTIVO") {
+            if (radioEfectivo) radioEfectivo.checked = true;
+            pasarelaDigital?.classList.add('hidden');
+        } else if (reservaPrevia.MetodoPago === "DIGITAL") {
+            if (radioDigital) radioDigital.checked = true;
+            pasarelaDigital?.classList.remove('hidden');
+        }
     }
 
     // ---------------------------------------------------------
@@ -125,23 +162,8 @@ async function initReserva() {
     });
 
     // ---------------------------------------------------------
-    // 5. LÓGICA DE NEGOCIO: PRECIO Y VALIDACIONES
+    // 5. LÓGICA DE NEGOCIO: VALIDACIONES
     // ---------------------------------------------------------
-    const actualizarPrecio = () => {
-        const d1 = fpInicio.selectedDates[0];
-        const d2 = fpFin.selectedDates[0];
-        const precioDiario = parseFloat(vehicle.Precio || vehicle.precio || 0);
-
-        if (d1 && d2 && d2 >= d1) {
-            const diffTime = Math.abs(d2 - d1);
-            const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1; 
-            const total = dias * precioDiario;
-            precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
-        } else {
-            precioTotalDisplay.textContent = "0.00€";
-        }
-    };
-
     const validarDatosPago = (metodo, total) => {
         if (metodo === 'EFECTIVO') return true;
         
@@ -158,12 +180,16 @@ async function initReserva() {
     // ---------------------------------------------------------
     radioEfectivo?.addEventListener('change', () => {
         pasarelaDigital?.classList.add('hidden');
-        submitBtn.querySelector('span').textContent = "Confirmar Reserva";
+        if (submitBtn.querySelector('span')) {
+            submitBtn.querySelector('span').textContent = esEdicion ? "Guardar Cambios" : "Confirmar Reserva";
+        }
     });
 
     radioDigital?.addEventListener('change', () => {
         pasarelaDigital?.classList.remove('hidden');
-        submitBtn.querySelector('span').textContent = "Confirmar y Pagar";
+        if (submitBtn.querySelector('span')) {
+            submitBtn.querySelector('span').textContent = esEdicion ? "Guardar y Pagar" : "Confirmar y Pagar";
+        }
     });
 
     // ---------------------------------------------------------
@@ -208,7 +234,7 @@ async function initReserva() {
                     ...reservaData,
                     VehiculoNombre: `${vehicle.Marca || vehicle.marca} ${vehicle.Modelo || vehicle.modelo}`
                 }));
-                sessionStorage.removeItem('editandoReserva');
+                // No eliminamos editandoReserva aquí, dejamos que el flujo fluya al justificante
                 window.location.href = 'justificante.html';
             } else {
                 alert("Error: " + resultado.message);
@@ -223,14 +249,17 @@ async function initReserva() {
     });
 
     // ---------------------------------------------------------
-    // 8. CARGA INICIAL
+    // 8. CARGA INICIAL DEL PRECIO
     // ---------------------------------------------------------
     actualizarPrecio();
 
-    document.getElementById('cancelar-btn').onclick = () => {
-        sessionStorage.removeItem('editandoReserva');
-        window.location.href = 'index.html';
-    };
+    const cancelarBtn = document.getElementById('cancelar-btn');
+    if(cancelarBtn) {
+        cancelarBtn.onclick = () => {
+            sessionStorage.removeItem('editandoReserva');
+            window.location.href = 'index.html';
+        };
+    }
 }
 
 document.addEventListener('DOMContentLoaded', initReserva);
