@@ -43,7 +43,7 @@ $idFilial   = isset($_POST['id_filial']) && $_POST['id_filial'] !== '' ? intval(
 /*
 3. Validaciones básicas
 */
-$rolesPermitidos = ['administrador', 'administrador_filial', 'asesor'];
+$rolesPermitidos = ['administrador', 'administrador_filial'];
 
 if (!$nombre || !$apellidos || !$email || !$password || !in_array($rolNuevo, $rolesPermitidos, true)) {
     echo json_encode(["success" => false, "message" => "Datos inválidos o incompletos."]);

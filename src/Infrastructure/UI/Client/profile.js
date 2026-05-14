@@ -2,7 +2,7 @@
  * src/profile.js
  * Lógica exclusiva para la gestión del perfil de usuario.
  */
-import { UserController } from './Infrastructure/Controllers/UserController.js';
+import { UserController } from '../../../Controllers/UserController.js';
 
 const userController = new UserController();
 

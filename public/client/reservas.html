@@ -11,8 +11,8 @@
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     
-    <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="assets/css/reservas_premium.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="../../assets/css/reservas_premium.css">
     
     <style>
         :root {
@@ -89,7 +89,7 @@
     <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='index.html'">
-                <img src="assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
+                <img src="../../assets/img/logo.png" alt="Logo AutoZen" class="h-10 w-auto transition-transform group-hover:scale-110">
                 <span class="text-2xl font-['Pacifico'] text-[#1e293b]">AutoZen</span>
             </div>
 
@@ -109,11 +109,12 @@
             </nav>
 
             <div id="auth-nav" class="flex items-center gap-3">
-                <div class="flex items-center gap-2 font-semibold text-[#1e293b] px-4 py-2 bg-white/40 rounded-xl">
+                <div class="user-greeting flex items-center gap-2 font-semibold text-marine px-4 py-2 bg-white/40 rounded-xl border border-white/10">
                     <i class="ri-user-smile-line text-blue-500"></i>
-                    <span>Hola, Natalia</span>
+                    <span>Hola, <span id="user-name-display">...</span></span>
                 </div>
-                <button class="btn-auth-custom">Cerrar Sesión</button>
+    
+                <button id="logout-btn" class="btn-auth-custom">Cerrar Sesión</button>
             </div>
         </div>
     </header>
@@ -264,7 +265,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
-    <script type="module" src="src/reservas.js"></script>
-    <script src="assets/js/asistente.js"></script>
+    <script type="module" src="../../../src/Infrastructure/UI/Client/reservas.js"></script>
+    <script src="../../assets/js/asistente.js"></script>
 </body>
 </html>

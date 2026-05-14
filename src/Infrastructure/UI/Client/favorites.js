@@ -1,5 +1,5 @@
-import { FavoriteController } from './Infrastructure/Controllers/FavoriteController.js';
-import { UserController } from './Infrastructure/Controllers/UserController.js';
+import { FavoriteController } from '../../../Controllers/FavoriteController.js';
+import { UserController } from '../../../Controllers/UserController.js';
 
 const favoriteController = new FavoriteController();
 const userController = new UserController();

@@ -4,8 +4,8 @@
  * Ajustado para consumir 'ImagenUrl' generado por el backend PHP.
  */
 
-import { UserController } from './Infrastructure/Controllers/UserController.js';
-import { ReservationRepository } from './Infrastructure/Repositories/ReservationRepository.js';
+import { UserController } from '../../../Controllers/UserController.js';
+import { ReservationRepository } from '../../../Repositories/ReservationRepository.js';
 
 const userController = new UserController();
 const reservationRepository = new ReservationRepository();
