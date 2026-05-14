@@ -18,7 +18,7 @@ try {
             FROM Trabajadores t
             LEFT JOIN Filiales f ON f.ID = t.ID_filial
             ORDER BY 
-                FIELD(t.Rol, 'administrador','administrador_filial','asesor'),
+                FIELD(t.Rol, 'administrador','administrador_filial'),
                 t.Nombre, t.Apellidos";
     $stmt = $db->prepare($sql);
     $stmt->execute();

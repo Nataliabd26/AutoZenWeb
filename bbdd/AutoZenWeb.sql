@@ -1,12 +1,15 @@
 -- ============================================================
 -- BASE DE DATOS: AutoZenWeb
+-- DESCRIPCIÓN: Sistema de gestión de flota y reservas.
 -- ============================================================
+
 DROP DATABASE IF EXISTS AutoZenWeb;
 CREATE DATABASE AutoZenWeb CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE AutoZenWeb;
 
 -- --------------------------------------------------------
 -- 1. TABLA: Filiales
+-- Define las sedes físicas de la empresa.
 -- --------------------------------------------------------
 CREATE TABLE Filiales (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -25,9 +28,10 @@ INSERT INTO Filiales (ID, Nombre, Direccion, Ciudad, Encargado, Telefono, Email)
 (2, 'Filial Barcelona', 'Avenida Diagonal 20, Barcelona', 'Barcelona', 'Ana García', '933876543', 'barcelona@autozen.com'),
 (3, 'Filial Sevilla', 'Calle San Fernando 30, Sevilla', 'Sevilla', 'Pedro López', '954321987', 'sevilla@autozen.com');
 
--- --------------------------------------------------------
+-- --------------------------------------------------
 -- 2. TABLA: Usuarios (Clientes)
--- --------------------------------------------------------
+-- Registro de clientes que utilizan la aplicación 
+-- --------------------------------------------------
 CREATE TABLE Usuarios (
   ID int(11) NOT NULL AUTO_INCREMENT,
   Nombre varchar(50) NOT NULL,
@@ -51,6 +55,8 @@ INSERT INTO Usuarios (ID, Nombre, Apellidos, Email, Password, DNI, Usuario, Tele
 
 -- --------------------------------------------------------
 -- 3. TABLA: Trabajadores
+-- Personal con acceso al Panel de Gestión.
+-- ROL: 'administrador' (Global) o 'administrador_filial' (Local).
 -- --------------------------------------------------------
 CREATE TABLE Trabajadores (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -59,7 +65,7 @@ CREATE TABLE Trabajadores (
   Nombre varchar(255) DEFAULT NULL,
   Apellidos varchar(255) DEFAULT NULL,
   DNI varchar(9) DEFAULT NULL,
-  Rol enum('administrador','administrador_filial','asesor') NOT NULL,
+  Rol enum('administrador','administrador_filial') NOT NULL,
   ID_filial int(11) DEFAULT NULL,
   PRIMARY KEY (ID),
   UNIQUE KEY Email (Email),
@@ -70,11 +76,11 @@ INSERT INTO Trabajadores (ID, Email, Password, Nombre, Apellidos, DNI, Rol, ID_f
 (1, 'admin@empresa.com', '$2y$10$MvLAtgACnlGazCMkThTGUOucYuWn75t4Ygjda35SUn8cDtKMn0TeG', 'Natalia', 'Blanco', '00000001A', 'administrador', NULL),
 (2, 'madrid.admin@empresa.com', '$2y$10$fwW6143ADGROGxkMp3udAOImG2hV9wNBdUsBOFSf58tka2eBg1lra', 'María', 'Sánchez', '00000002B', 'administrador_filial', 1),
 (3, 'barcelona.admin@empresa.com', '$2y$10$P0fVlzzNkmghtya9OhkwOuxYyT3c6LTpbV/ErRvte6P31TrQc1lMu', 'Luis', 'Martínez', '00000003C', 'administrador_filial', 2),
-(4, 'sevilla.admin@empresa.com', '$2y$10$E.VJT8n2Ejn71IPMSmgmMONy3bXS7N4H2nJC8MqzyQAVHmAZUDC46', 'Carmen', 'Hernández', '00000004D', 'administrador_filial', 3),
-(5, 'asesor@empresa.com', '$2y$10$6H3VyzM1Ot2lrGlSlwHDTuQm6HLiuE1d1RdUcY7QS5rfmw8vtpNza', 'Pedro', 'López', '00000005E', 'asesor', 1);
+(4, 'sevilla.admin@empresa.com', '$2y$10$E.VJT8n2Ejn71IPMSmgmMONy3bXS7N4H2nJC8MqzyQAVHmAZUDC46', 'Carmen', 'Hernández', '00000004D', 'administrador_filial', 3);
 
 -- --------------------------------------------------------
 -- 4. TABLA: Vehiculos
+-- Catálogo de coches disponibles para reserva.
 -- --------------------------------------------------------
 CREATE TABLE Vehiculos (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -117,6 +123,7 @@ INSERT INTO Vehiculos (ID, Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plaza
 
 -- --------------------------------------------------------
 -- 5. TABLA: Favoritos
+-- Relación N a M entre Usuarios y Vehículos.
 -- --------------------------------------------------------
 CREATE TABLE Favoritos (
   UsuarioID int(11) NOT NULL,
@@ -130,6 +137,7 @@ INSERT INTO Favoritos (UsuarioID, VehiculoID) VALUES
 
 -- --------------------------------------------------------
 -- 6. TABLA: Reservas
+-- Registro de alquileres confirmados.
 -- --------------------------------------------------------
 CREATE TABLE Reservas (
   ID int(11) NOT NULL AUTO_INCREMENT,
@@ -150,33 +158,6 @@ CREATE TABLE Reservas (
   KEY VehiculoID (VehiculoID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
--- 7. TABLA: mensajes_cliente
--- --------------------------------------------------------
-CREATE TABLE mensajes_cliente (
-  ID int(11) NOT NULL AUTO_INCREMENT,
-  ID_usuario int(11) NOT NULL,
-  Email varchar(255) NOT NULL,
-  Asunto varchar(255) NOT NULL,
-  Mensaje text NOT NULL,
-  Fecha timestamp NOT NULL DEFAULT current_timestamp(),
-  Leido tinyint(1) DEFAULT 0,
-  PRIMARY KEY (ID),
-  KEY ID_usuario (ID_usuario)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- --------------------------------------------------------
--- 8. TABLA: respuestas_asesor
--- --------------------------------------------------------
-CREATE TABLE respuestas_asesor (
-  ID int(11) NOT NULL AUTO_INCREMENT,
-  ID_mensaje int(11) NOT NULL,
-  Email_destino varchar(255) NOT NULL,
-  Contenido text NOT NULL,
-  Fecha datetime DEFAULT current_timestamp(),
-  PRIMARY KEY (ID),
-  KEY ID_mensaje (ID_mensaje)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
 -- RELACIONES (LLAVES FORÁNEAS)
@@ -185,15 +166,9 @@ ALTER TABLE Favoritos
   ADD CONSTRAINT favoritos_ibfk_1 FOREIGN KEY (UsuarioID) REFERENCES Usuarios (ID) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT favoritos_ibfk_2 FOREIGN KEY (VehiculoID) REFERENCES Vehiculos (ID) ON DELETE CASCADE ON UPDATE CASCADE;
 
-ALTER TABLE mensajes_cliente
-  ADD CONSTRAINT mensajes_cliente_ibfk_1 FOREIGN KEY (ID_usuario) REFERENCES Usuarios (ID);
-
 ALTER TABLE Reservas
   ADD CONSTRAINT reservas_ibfk_1 FOREIGN KEY (UsuarioID) REFERENCES Usuarios (ID),
   ADD CONSTRAINT reservas_ibfk_2 FOREIGN KEY (VehiculoID) REFERENCES Vehiculos (ID);
-
-ALTER TABLE respuestas_asesor
-  ADD CONSTRAINT respuestas_asesor_ibfk_1 FOREIGN KEY (ID_mensaje) REFERENCES mensajes_cliente (ID);
 
 ALTER TABLE Trabajadores
   ADD CONSTRAINT trabajadores_ibfk_1 FOREIGN KEY (ID_filial) REFERENCES Filiales (ID);
