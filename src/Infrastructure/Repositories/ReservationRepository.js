@@ -132,7 +132,7 @@ export class ReservationRepository {
      * @returns {Promise<Array>} Lista de fechas ocupadas.
      */
     async getOccupiedDates(vehiculoID) {
-    const response = await fetch(`api/routes/reservas/getOccupiedDates.php?vehiculoID=${vehiculoID}`);
+    const response = await fetch(`${this.baseUrl}getOccupiedDates.php?vehiculoID=${vehiculoID}`);
     return await response.json();
     }
 }

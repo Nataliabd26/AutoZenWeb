@@ -22,7 +22,7 @@ const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/veh
  * FUNCIÓN DE INICIO
  */
 async function init() {
-    console.log("🚀 AutoZen: Iniciando experiencia premium...");
+    console.log(" AutoZen: Iniciando experiencia premium...");
     
     const user = userController.getCurrentUser();
     renderNavbar(user);
@@ -35,7 +35,7 @@ async function init() {
     checkUrlNotifications();
     
     if (sessionStorage.getItem('reservaExito') === 'true') {
-        showStatusAlert("✨ ¡Reserva confirmada! Buen viaje.");
+        showStatusAlert(" ¡Reserva confirmada! Buen viaje.");
         sessionStorage.removeItem('reservaExito'); 
     }
 }
@@ -96,7 +96,7 @@ async function loadVehicleCatalog(container) {
             try {
                 userFavorites = await favoriteController.getUserFavorites(user.id);
             } catch (e) {
-                console.warn("⚠️ Error al recuperar favoritos.");
+                console.warn(" Error al recuperar favoritos.");
             }
         }
 
@@ -145,7 +145,7 @@ async function loadVehicleCatalog(container) {
             favBtn.onclick = async (e) => {
                 e.preventDefault();
                 if (!user) {
-                    showStatusAlert("🔒 Identifícate para favoritos");
+                    showStatusAlert(" Identifícate para favoritos");
                     return;
                 }
                 const isFav = heartIcon.classList.contains('ri-heart-fill');
@@ -201,15 +201,18 @@ async function loadVehicleCatalog(container) {
 
 /**
  * GESTIÓN DE RESERVAS
+ * Corregido: Uso de backticks y variable correcta (vehicleId)
  */
 async function handleReserve(vehicleId) {
     const user = userController.getCurrentUser();
     if (!user) {
-        showStatusAlert("🔑 Inicia sesión para continuar");
+        showStatusAlert(" Inicia sesión para continuar");
         return;
     }
+    
+    // Guardamos en sesión por seguridad y redirigimos con el ID real
     sessionStorage.setItem('selectedVehicleId', vehicleId);
-    window.location.href = 'reservas.html';
+    window.location.href = `reservas.html?id=${vehicleId}`;
 }
 
 /**
@@ -232,7 +235,7 @@ function showStatusAlert(mensaje) {
 function checkUrlNotifications() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('update') === 'success') {
-        showStatusAlert("✅ Perfil actualizado correctamente");
+        showStatusAlert(" Perfil actualizado correctamente");
     }
 }
 
