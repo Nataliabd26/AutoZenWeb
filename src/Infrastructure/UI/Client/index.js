@@ -16,7 +16,7 @@ const vehiclesController = new VehiclesController();
 const userController = new UserController();
 const favoriteController = new FavoriteController();
 
-const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/vehicles_images/";
+const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
 /**
  * FUNCIÓN DE INICIO

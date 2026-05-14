@@ -2,11 +2,12 @@
 /**
  * Script para obtener la lista de vehículos desde la base de datos.
  * Ajustado para resolver rutas de imágenes en servidores con carpetas anidadas.
+ * Ubicación real de imágenes: /public/vehicles_images/
  */
 
 header('Content-Type: application/json; charset=utf-8'); 
 
-// Importación de configuraciones necesarias
+// Importación de configuraciones necesarias (Subiendo niveles hasta llegar a config)
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
@@ -20,12 +21,12 @@ try {
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'];
     
-    // Forzamos la ruta absoluta confirmada para evitar errores 404
-    $baseImgUrl = $protocol . $host . "/AutoZenWeb/AutoZenWeb/vehicles_images/"; 
+    // URL absoluta para evitar errores 404 en el Frontend
+    $baseImgUrl = $protocol . $host . "/AutoZenWeb/AutoZenWeb/public/vehicles_images/"; 
 
     // 3. Lógica de consulta SQL
     if ($idFilial) { 
-        // Primero obtenemos la ciudad de la filial solicitada
+        // Primero obtenemos la ciudad de la filial solicitada para filtrar
         $stmtC = $db->prepare("SELECT Ciudad FROM Filiales WHERE ID = :id"); 
         $stmtC->execute([':id' => $idFilial]); 
         $filial = $stmtC->fetch(PDO::FETCH_ASSOC); 
@@ -39,7 +40,7 @@ try {
         $stmt = $db->prepare($sql); 
         $stmt->execute([':ciudad' => $filial['Ciudad']]); 
     } else { 
-        // Si no hay filial, obtenemos toda la flota
+        // Si no hay filial especificada, obtenemos toda la flota disponible
         $stmt = $db->query("SELECT * FROM Vehiculos ORDER BY Marca, Modelo, ID DESC"); 
     } 
 
@@ -48,18 +49,23 @@ try {
     /**
      * 4. Procesamiento de resultados
      * Iteramos sobre cada vehículo para "cocinar" la URL completa de su imagen.
+     * Esto evita que el Frontend tenga que adivinar la ruta.
      */
     foreach ($vehiculos as &$v) { 
-        // Intentamos obtener el nombre del archivo de varias posibles columnas
+        // Intentamos obtener el nombre del archivo de la columna correspondiente
         $nombreArchivo = null;
-        if (!empty($v['imagenRuta'])) $nombreArchivo = $v['imagenRuta'];
-        else if (!empty($v['Imagen'])) $nombreArchivo = $v['Imagen'];
-        else if (!empty($v['imagen'])) $nombreArchivo = $v['imagen'];
+        if (!empty($v['imagenRuta'])) {
+            $nombreArchivo = $v['imagenRuta'];
+        } else if (!empty($v['Imagen'])) {
+            $nombreArchivo = $v['Imagen'];
+        }
 
-        // Si existe el nombre del archivo, construimos la URL; si no, ponemos una por defecto
+        // Si existe el nombre en la DB, limpiamos posibles rutas antiguas y concatenamos
         if ($nombreArchivo) {
-            $v['imagenRuta'] = $baseImgUrl . trim($nombreArchivo);
+            // Usamos basename por si la base de datos guarda rutas completas antiguas
+            $v['imagenRuta'] = $baseImgUrl . basename(trim($nombreArchivo));
         } else {
+            // Imagen de respaldo si no hay ninguna definida
             $v['imagenRuta'] = $baseImgUrl . "car.png"; 
         }
     } 
@@ -71,7 +77,7 @@ try {
     ], JSON_UNESCAPED_UNICODE); 
 
 } catch (Throwable $e) { 
-    // Gestión de errores
+    // Gestión de errores: enviamos código 500 y el mensaje detallado
     http_response_code(500);
     echo json_encode([ 
         "success" => false, 
