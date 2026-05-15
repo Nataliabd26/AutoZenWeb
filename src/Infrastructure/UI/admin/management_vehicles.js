@@ -1,11 +1,10 @@
 /**
  * Ubicación: src/Infrastructure/UI/Admin/management_vehicles.js
- * Lógica para la gestión de flota con modales globales.
+ * Lógica para la gestión de flota con buscador y filtros en tiempo real.
  */
 
 export async function initManagementVehicles() {
     // --- Elementos del DOM ---
-    // Nota: Estos ahora se encuentran en index_admin.html, por lo que siempre deberían existir.
     const grid = document.getElementById('vehicles-grid');
     const form = document.getElementById('vehicle-form');
     const modal = document.getElementById('vehicle-modal');
@@ -16,9 +15,11 @@ export async function initManagementVehicles() {
     const placeholder = document.getElementById('v-placeholder');
     
     const btnOpen = document.getElementById('btn-open-vehicle-modal');
-    const filterFilial = document.getElementById('filter-filial');
+    const searchInput = document.getElementById('vehicle-search'); // Nuevo Buscador
+    const filterFilial = document.getElementById('filter-vehicle-filial'); // ID corregido según index_admin.html
 
-    // Variable de estado para el borrado
+    // --- Estado de la aplicación ---
+    let allVehicles = []; // Almacén global para permitir filtrado sin re-consultar la API
     let vehicleIdToDelete = null;
 
     /**
@@ -26,10 +27,9 @@ export async function initManagementVehicles() {
      */
     const openM = (targetModal) => {
         if (!targetModal) return;
-        targetModal.classList.add('active');
+        targetModal.classList.add('active'); // Usamos .active según tu CSS de index_admin
         document.body.classList.add('modal-open');
         
-        // Reset de scroll interno
         const content = targetModal.querySelector('.modal-content');
         if (content) content.scrollTop = 0;
     };
@@ -45,6 +45,7 @@ export async function initManagementVehicles() {
      */
     const loadData = async () => {
         try {
+            // Cargar Filiales para los Selects
             const resFiliales = await fetch('../../api/routes/filiales/getFiliales.php');
             const data = await resFiliales.json();
             const listaFiliales = data.filiales || [];
@@ -54,31 +55,27 @@ export async function initManagementVehicles() {
             if (listaFiliales.length > 0) {
                 const cityOptions = listaFiliales.map(f => `<option value="${f.Ciudad}">${f.Ciudad}</option>`).join('');
                 
-                // Rellenamos el select del modal
                 if (citySelect) {
                     citySelect.innerHTML = '<option value="">Seleccionar Sede/Ciudad</option>' + cityOptions;
                 }
-                // Rellenamos el filtro de la vista
                 if (filterFilial) {
                     filterFilial.innerHTML = '<option value="all">Todas las sedes</option>' + cityOptions;
                 }
             }
+            // Cargar Vehículos por primera vez
             await loadVehicles();
         } catch (error) {
             console.error("Error al cargar sedes:", error);
         }
     };
 
-    const loadVehicles = async (ciudadFiltro = 'all') => {
+    const loadVehicles = async () => {
         try {
             const res = await fetch('../../api/routes/vehiculos/getVehicle.php');
             const data = await res.json();
             if (data.success) {
-                let flota = data.vehiculos;
-                if (ciudadFiltro !== 'all') {
-                    flota = flota.filter(v => v.Ciudad === ciudadFiltro);
-                }
-                renderVehicles(flota);
+                allVehicles = data.vehiculos; // Guardamos en el estado global
+                applyFilters(); // Aplicamos filtros iniciales (all)
             }
         } catch (error) {
             console.error("Error al cargar vehículos:", error);
@@ -86,7 +83,28 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 2. Renderizado de Tarjetas
+     * 2. Lógica de Filtrado Combinado (Buscador + Sede)
+     */
+    const applyFilters = () => {
+        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const selectedCity = filterFilial ? filterFilial.value : 'all';
+
+        const filtered = allVehicles.filter(v => {
+            const matchesSearch = 
+                v.Marca.toLowerCase().includes(searchTerm) || 
+                v.Modelo.toLowerCase().includes(searchTerm) ||
+                (v.Matricula && v.Matricula.toLowerCase().includes(searchTerm)); // Por si añades matrícula
+            
+            const matchesCity = (selectedCity === 'all' || v.Ciudad === selectedCity);
+
+            return matchesSearch && matchesCity;
+        });
+
+        renderVehicles(filtered);
+    };
+
+    /**
+     * 3. Renderizado de Tarjetas
      */
     const renderVehicles = (vehiculos) => {
         if (!grid) return;
@@ -94,8 +112,8 @@ export async function initManagementVehicles() {
         if (vehiculos.length === 0) {
             grid.innerHTML = `
                 <div class="col-span-full py-20 text-center animate-fade-in">
-                    <i class="ri-car-washing-line text-6xl text-slate-200"></i>
-                    <p class="text-slate-400 font-bold mt-4 uppercase tracking-widest">No hay vehículos en esta sede</p>
+                    <i class="ri-search-2-line text-6xl text-slate-200"></i>
+                    <p class="text-slate-400 font-bold mt-4 uppercase tracking-widest">No se encontraron vehículos</p>
                 </div>`;
             return;
         }
@@ -132,7 +150,7 @@ export async function initManagementVehicles() {
                             <p class="text-2xl font-black text-slate-800">${v.Precio}€</p>
                         </div>
                         <div class="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400">
-                            <i class="ri-arrow-right-up-line"></i>
+                            <i class="ri-car-line"></i>
                         </div>
                     </div>
                 </div>
@@ -140,58 +158,20 @@ export async function initManagementVehicles() {
         `).join('');
         
         const countLabel = document.getElementById('vehicle-count');
-        if (countLabel) countLabel.textContent = `${vehiculos.length} vehículos disponibles`;
+        if (countLabel) countLabel.textContent = `${vehiculos.length} vehículos mostrados`;
     };
 
     /**
-     * 3. Lógica de Envío del Formulario
+     * 4. Listeners de Eventos
      */
-    if (form) {
-        form.onsubmit = async (e) => {
-            e.preventDefault();
-            const rawFormData = new FormData(form);
-            const processedData = new FormData();
-            const id = document.getElementById('v-id').value;
+    
+    // Evento del Buscador
+    searchInput?.addEventListener('input', applyFilters);
 
-            // Mapeo manual para asegurar compatibilidad con el backend
-            processedData.append('id', id);
-            processedData.append('v-marca', rawFormData.get('marca'));
-            processedData.append('v-modelo', rawFormData.get('modelo'));
-            processedData.append('v-ano', rawFormData.get('ano'));
-            processedData.append('v-kilometros', rawFormData.get('kilometros'));
-            processedData.append('v-precio', rawFormData.get('precio'));
-            processedData.append('v-ciudad', rawFormData.get('ciudad'));
-            processedData.append('v-plazas', rawFormData.get('plazas'));
-            processedData.append('v-transmision', rawFormData.get('transmision'));
-            
-            if (imgInput && imgInput.files[0]) {
-                processedData.append('v-imagen', imgInput.files[0]);
-            }
+    // Evento del Filtro de Filial
+    filterFilial?.addEventListener('change', applyFilters);
 
-            const url = (id && id.trim() !== "") 
-                ? '../../api/routes/vehiculos/editVehicleWithImage.php' 
-                : '../../api/routes/vehiculos/addVehicleWithImage.php';
-
-            try {
-                const res = await fetch(url, { method: 'POST', body: processedData });
-                const result = await res.json();
-                
-                if (result.success) {
-                    closeM();
-                    form.reset();
-                    await loadVehicles();
-                } else {
-                    alert("Error: " + result.message);
-                }
-            } catch (error) {
-                console.error("Error al guardar:", error);
-            }
-        };
-    }
-
-    /**
-     * 4. Listeners y Eventos
-     */
+    // Botón añadir nuevo
     if (btnOpen) {
         btnOpen.onclick = () => {
             if (form) form.reset();
@@ -203,57 +183,87 @@ export async function initManagementVehicles() {
         };
     }
 
-    // Botones de cierre masivo
-    ['btn-close-v-modal', 'btn-cancel-v-modal', 'btn-cancel-delete'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.onclick = closeM;
+    // Botones de cierre
+    document.getElementById('btn-close-v-modal')?.addEventListener('click', closeM);
+    document.getElementById('btn-cancel-v-modal')?.addEventListener('click', closeM);
+    document.getElementById('btn-cancel-v-delete')?.addEventListener('click', closeM);
+
+    // Preview de imagen
+    imgInput?.addEventListener('change', (e) => {
+        const [file] = e.target.files;
+        if (file) {
+            if (preview) {
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove('hidden');
+            }
+            placeholder?.classList.add('hidden');
+        }
     });
 
-    // Preview de imagen en tiempo real
-    if (imgInput) {
-        imgInput.onchange = (e) => {
-            const [file] = e.target.files;
-            if (file) {
-                if (preview) {
-                    preview.src = URL.createObjectURL(file);
-                    preview.classList.remove('hidden');
+    /**
+     * 5. Lógica de Envío (Añadir / Editar)
+     */
+    if (form) {
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const processedData = new FormData(form);
+            const id = document.getElementById('v-id').value;
+
+            // Ajuste de nombres de campos para el backend (mapeo con tus variables v-...)
+            const finalData = new FormData();
+            finalData.append('id', id);
+            finalData.append('v-marca', processedData.get('marca'));
+            finalData.append('v-modelo', processedData.get('modelo'));
+            finalData.append('v-ano', processedData.get('ano'));
+            finalData.append('v-kilometros', processedData.get('kilometros'));
+            finalData.append('v-precio', processedData.get('precio'));
+            finalData.append('v-ciudad', processedData.get('ciudad'));
+            finalData.append('v-plazas', processedData.get('plazas'));
+            finalData.append('v-transmision', processedData.get('transmision'));
+            
+            if (imgInput.files[0]) finalData.append('v-imagen', imgInput.files[0]);
+
+            const url = (id && id.trim() !== "") 
+                ? '../../api/routes/vehiculos/editVehicleWithImage.php' 
+                : '../../api/routes/vehiculos/addVehicleWithImage.php';
+
+            try {
+                const res = await fetch(url, { method: 'POST', body: finalData });
+                const result = await res.json();
+                if (result.success) {
+                    closeM();
+                    await loadVehicles();
+                } else {
+                    alert("Error: " + result.message);
                 }
-                if (placeholder) placeholder.classList.add('hidden');
-            }
+            } catch (error) { console.error("Error al guardar:", error); }
         };
     }
 
     /**
-     * 5. Funciones Globales de Ventana (Edit / Delete)
+     * 6. Funciones Globales (Edit / Delete)
      */
     window.editVehicle = async (id) => {
-        const title = document.getElementById('v-modal-title');
-        if (title) title.textContent = 'Editar Vehículo';
-        
-        try {
-            const res = await fetch(`../../api/routes/vehiculos/getVehicle.php`);
-            const data = await res.json();
-            const v = data.vehiculos.find(item => item.ID == id);
-
-            if (v && form) {
-                document.getElementById('v-id').value = v.ID;
-                form.querySelector('[name="marca"]').value = v.Marca;
-                form.querySelector('[name="modelo"]').value = v.Modelo;
-                form.querySelector('[name="ano"]').value = v.Ano;
-                form.querySelector('[name="precio"]').value = v.Precio;
-                form.querySelector('[name="ciudad"]').value = v.Ciudad;
-                form.querySelector('[name="plazas"]').value = v.Plazas;
-                form.querySelector('[name="transmision"]').value = v.Transmision;
-                form.querySelector('[name="kilometros"]').value = v.Kilometros;
-                
-                if (preview) {
-                    preview.src = v.imagenRuta;
-                    preview.classList.remove('hidden');
-                }
-                if (placeholder) placeholder.classList.add('hidden');
-                openM(modal);
+        const v = allVehicles.find(item => item.ID == id);
+        if (v && form) {
+            document.getElementById('v-modal-title').textContent = 'Editar Vehículo';
+            document.getElementById('v-id').value = v.ID;
+            form.querySelector('[name="marca"]').value = v.Marca;
+            form.querySelector('[name="modelo"]').value = v.Modelo;
+            form.querySelector('[name="ano"]').value = v.Ano;
+            form.querySelector('[name="precio"]').value = v.Precio;
+            form.querySelector('[name="ciudad"]').value = v.Ciudad;
+            form.querySelector('[name="plazas"]').value = v.Plazas;
+            form.querySelector('[name="transmision"]').value = v.Transmision;
+            form.querySelector('[name="kilometros"]').value = v.Kilometros;
+            
+            if (preview) {
+                preview.src = v.imagenRuta;
+                preview.classList.remove('hidden');
             }
-        } catch (error) { console.error("Error al editar:", error); }
+            placeholder?.classList.add('hidden');
+            openM(modal);
+        }
     };
 
     window.deleteVehicle = (id) => {
@@ -261,44 +271,26 @@ export async function initManagementVehicles() {
         openM(deleteModal);
     };
 
-    const confirmBtn = document.getElementById('btn-confirm-delete');
-    if (confirmBtn) {
-        confirmBtn.onclick = async () => {
-            if (!vehicleIdToDelete) return;
+    document.getElementById('btn-confirm-v-delete')?.addEventListener('click', async () => {
+        if (!vehicleIdToDelete) return;
+        try {
+            const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+            const fd = new FormData();
+            fd.append('id', vehicleIdToDelete);
+            fd.append('rol_solicitante', user.rol || 'admin');
 
-            try {
-                const sessionData = sessionStorage.getItem('user'); 
-                const user = sessionData ? JSON.parse(sessionData) : {};
+            const res = await fetch('../../api/routes/vehiculos/deleteVehicle.php', { method: 'POST', body: fd });
+            const result = await res.json();
 
-                const fd = new FormData();
-                fd.append('id', vehicleIdToDelete);
-                fd.append('rol_solicitante', user.rol || 'admin'); 
-                if (user.id_filial) fd.append('id_filial_solicitante', user.id_filial);
-
-                const res = await fetch('../../api/routes/vehiculos/deleteVehicle.php', { 
-                    method: 'POST', 
-                    body: fd 
-                });
-                const result = await res.json();
-
-                if (result.success) {
-                    closeM();
-                    await loadVehicles();
-                } else {
-                    alert("No se pudo eliminar: " + result.message);
-                }
-            } catch (error) {
-                console.error("Error al borrar:", error);
-            } finally {
-                vehicleIdToDelete = null;
+            if (result.success) {
+                closeM();
+                await loadVehicles();
+            } else {
+                alert("Error: " + result.message);
             }
-        };
-    }
+        } catch (error) { console.error("Error al borrar:", error); }
+    });
 
-    if (filterFilial) {
-        filterFilial.onchange = (e) => loadVehicles(e.target.value);
-    }
-
-    // Inicialización
+    // Inicio
     loadData();
 }

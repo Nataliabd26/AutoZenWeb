@@ -71,6 +71,14 @@
             from { opacity: 0; transform: translateY(10px); } 
             to { opacity: 1; transform: translateY(0); } 
         }
+
+        /* Estilo para los buscadores dinámicos */
+        .search-container {
+            transition: all 0.3s ease;
+        }
+        .search-container:focus-within {
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 
@@ -163,7 +171,8 @@
             </div>
         </section>
 
-        <section id="dynamic-content-area" class="admin-section"></section>
+        <section id="dynamic-content-area" class="admin-section">
+            </section>
     </main>
 
     <footer class="footer-main pt-20 pb-10 bg-[#0f172a]">
@@ -176,8 +185,9 @@
                 <div>
                     <h4 class="text-white font-bold mb-6 uppercase tracking-widest text-[10px]">Ubicaciones</h4>
                     <ul class="space-y-2 text-slate-400 text-sm">
-                        <li>Madrid Gran Vía</li>
-                        <li>Barcelona Diagonal</li>
+                        <li>Madrid</li>
+                        <li>Barcelona</li>
+                        <li>Sevilla</li>
                     </ul>
                 </div>
                 <div>
