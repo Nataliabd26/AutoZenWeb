@@ -4,13 +4,12 @@
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
 import { initWorkersManagement } from './management_workers.js';
-import { initManagementVehicles } from './management_vehicles.js'; // Importamos la nueva sección
+import { initManagementVehicles } from './management_vehicles.js';
 
-// Instanciamos el controlador específico para trabajadores/administradores
 const workerController = new WorkerController();
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Validar sesión y datos del usuario
+    // 1. Validar sesión
     const userData = JSON.parse(sessionStorage.getItem('user'));
     
     if (!userData || (userData.rol !== 'administrador' && userData.rol !== 'administrador_filial')) {
@@ -18,16 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Saludo en el header
     const adminNameDisplay = document.getElementById('admin-name-display');
-    if (adminNameDisplay) {
-        adminNameDisplay.textContent = userData.nombre;
-    }
+    if (adminNameDisplay) adminNameDisplay.textContent = userData.nombre;
     
-    // Rellenar campos iniciales (Formulario + Profile Card)
     fillProfileFields(userData);
 
-    // 2. Navegación SPA (Carga Dinámica)
+    // 2. Navegación SPA
     const navButtons = document.querySelectorAll('.nav-link');
     const profileSection = document.getElementById('section-perfil');
     const dynamicArea = document.getElementById('dynamic-content-area');
@@ -36,13 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', async () => {
             const target = btn.dataset.section;
 
-            // Gestión de clases activas en botones (Estilo Lila + Negro)
-            navButtons.forEach(b => {
-                b.classList.remove('active', 'bg-white/60', 'shadow-sm', 'text-slate-900');
-            });
+            // Reset visual de botones
+            navButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
-            // Lógica de visualización de secciones
+            // Limpieza de modales abiertos al cambiar de sección (Seguridad extra)
+            document.body.classList.remove('modal-open');
+
             if (target === 'perfil') {
                 dynamicArea.classList.remove('active');
                 profileSection.classList.add('active');
@@ -50,14 +45,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 profileSection.classList.remove('active');
                 dynamicArea.classList.add('active');
 
-                // Carga de módulos según el target
                 switch (target) {
                     case 'trabajadores':
                         await loadDynamicSection('management_workers.html', initWorkersManagement);
                         break;
                     
                     case 'vehiculos':
-                        // Cargamos la nueva sección de vehículos
                         await loadDynamicSection('management_vehicles.html', initManagementVehicles);
                         break;
 
@@ -65,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         dynamicArea.innerHTML = `
                             <div class="flex flex-col items-center justify-center h-64 text-slate-400">
                                 <i class="ri-tools-line text-5xl mb-4"></i>
-                                <p class="font-bold">Sección "${target}" en desarrollo</p>
+                                <p class="font-bold uppercase tracking-widest text-xs">Sección "${target}" en desarrollo</p>
                             </div>`;
                         break;
                 }
@@ -73,9 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Funcionalidad de Edición de Perfil
+    // 3. Edición de Perfil
     const editBtn = document.getElementById('edit-profile-btn');
-    
     const inputsToEdit = [
         document.getElementById('p-nombre'),
         document.getElementById('p-apellidos'),
@@ -118,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Cerrar sesión
+    // 4. Logout
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
@@ -128,25 +120,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-/**
- * Función genérica para cargar HTML externo e inicializar su JS
- */
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
-    // Mostrar loader mientras carga
+    
     dynamicArea.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-64 gap-4">
-            <div class="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
-            <p class="text-slate-400 font-medium italic">Cargando sección...</p>
+        <div class="flex flex-col items-center justify-center h-64 gap-4 animate-fade-in">
+            <div class="w-12 h-12 border-4 border-slate-100 border-t-indigo-600 rounded-full animate-spin"></div>
+            <p class="text-slate-400 font-bold text-xs uppercase tracking-widest">Sincronizando...</p>
         </div>`;
 
     try {
         const response = await fetch(`./${htmlFileName}`);
-        if (!response.ok) throw new Error("No se pudo cargar la plantilla de la sección");
+        if (!response.ok) throw new Error("Error en la carga de la sección");
         const html = await response.text();
+        
+        // Inyectamos el HTML limpio (sin modales, pues ya están en el index)
         dynamicArea.innerHTML = html;
 
-        // Ejecutar la lógica JS de la sección si existe
         if (initFunction) {
             await initFunction();
         }
@@ -154,14 +144,11 @@ async function loadDynamicSection(htmlFileName, initFunction) {
         dynamicArea.innerHTML = `
             <div class="p-10 text-center">
                 <i class="ri-error-warning-line text-red-400 text-5xl mb-4"></i>
-                <p class="text-red-500 font-bold">Error: ${error.message}</p>
+                <p class="text-red-500 font-bold uppercase text-xs tracking-widest">Error al conectar con el servidor</p>
             </div>`;
     }
 }
 
-/**
- * Rellena los inputs de la sección perfil y la Profile Card superior
- */
 function fillProfileFields(user) {
     const fields = {
         'p-nombre': user.nombre,
@@ -179,7 +166,6 @@ function fillProfileFields(user) {
     const pRolInput = document.getElementById('p-rol');
     if (pRolInput) pRolInput.value = rolFormateado;
 
-    // Rellenar la Profile Card (Tarjeta Visual)
     const avatarInitial = document.getElementById('p-avatar-initial');
     const fullName = document.getElementById('p-full-name');
     const headerEmail = document.getElementById('p-header-email');
@@ -193,9 +179,6 @@ function fillProfileFields(user) {
     if (headerFilial) headerFilial.textContent = user.id_filial ? `Filial ${user.id_filial}` : 'Sede Central';
 }
 
-/**
- * Procesa el guardado de cambios del perfil
- */
 async function saveProfileChanges(inputs) {
     const updatedData = {
         nombre: inputs[0].value,
@@ -207,7 +190,7 @@ async function saveProfileChanges(inputs) {
         const response = await workerController.updateWorkerProfile(updatedData);
 
         if (response.success) {
-            showStatusMessage("Tu perfil se ha actualizado correctamente", "success");
+            showStatusMessage("Perfil actualizado", "success");
             const user = JSON.parse(sessionStorage.getItem('user'));
             const newUser = { ...user, ...updatedData };
             delete newUser.password; 
@@ -217,30 +200,25 @@ async function saveProfileChanges(inputs) {
             if (adminNameDisplay) adminNameDisplay.textContent = updatedData.nombre;
             
             fillProfileFields(newUser);
-            inputs[2].value = ""; // Limpiar campo password
+            inputs[2].value = ""; 
             return true;
         } else {
-            showStatusMessage("Error: " + response.message, "error");
+            showStatusMessage(response.message, "error");
             return false;
         }
     } catch (error) {
-        showStatusMessage("No se ha podido actualizar tu perfil", "error");
+        showStatusMessage("Error de conexión", "error");
         return false;
     }
 }
 
-/**
- * Mensajes de estado (Toast)
- */
 function showStatusMessage(text, type) {
     const msgContainer = document.getElementById('profile-message');
     if (!msgContainer) return;
 
     msgContainer.textContent = text;
-    msgContainer.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'border-green-200', 'bg-red-100', 'text-red-700', 'border-red-200');
-    
     const styleClass = type === 'success' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200';
-    msgContainer.className = `px-6 py-2 rounded-2xl text-sm font-bold shadow-sm border transition-all duration-300 ${styleClass}`;
+    msgContainer.className = `px-6 py-2 rounded-2xl text-sm font-bold shadow-sm border transition-all duration-300 animate-fade-in ${styleClass}`;
     
     msgContainer.classList.remove('hidden');
     setTimeout(() => msgContainer.classList.add('hidden'), 4000);

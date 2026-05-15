@@ -23,13 +23,11 @@
         /* Colores personalizados */
         .bg-pastel-blue { background-color: #e0f2fe; }
         
-        /* Clase lila para botones y badges del perfil */
         .bg-lila-custom { 
             background-color: #e6e6fa !important; 
             color: #1e293b !important;
         }
         
-        /* Header: Estado activo con fondo lila y LETRA NEGRA */
         .nav-link.active {
             background-color: #e6e6fa !important;
             color: #1e293b !important; 
@@ -37,27 +35,40 @@
             border-radius: 0.75rem;
         }
 
-        /* --- MODAL SYSTEM RESET (SOLUCIÓN DEFINITIVA AL RECUADRO) --- */
-        #worker-modal, #delete-confirm-modal {
-            background-color: rgba(15, 23, 42, 0.7) !important; /* Oscurece el fondo */
-            backdrop-filter: blur(4px) !important; /* Desenfoca el fondo */
+        /* --- SISTEMA GLOBAL DE MODALES (Trabajadores y Vehículos) --- */
+        .modal-overlay, #worker-modal, #delete-confirm-modal, #vehicle-modal, #delete-modal {
+            background-color: rgba(15, 23, 42, 0.7) !important;
+            backdrop-filter: blur(8px) !important;
             position: fixed !important;
             inset: 0 !important;
-            z-index: 9999 !important; /* Por encima de TODO */
-            display: none; /* Se controla por JS quitando 'hidden' */
+            z-index: 9999 !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
         }
 
-        /* Cuando NO tienen la clase hidden, forzamos flex */
-        #worker-modal:not(.hidden), #delete-confirm-modal:not(.hidden) {
+        /* Clases para activar modales desde JS */
+        .modal-overlay.active, 
+        #vehicle-modal.active, 
+        #delete-modal.active,
+        #worker-modal:not(.hidden), 
+        #delete-confirm-modal:not(.hidden) {
             display: flex !important;
         }
 
-        /* Aseguramos que la tarjeta blanca sea blanca y no herede nada */
-        #worker-modal > div, #delete-confirm-modal > div {
+        /* Contenedor interno del modal */
+        .modal-content {
             background-color: white !important;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
-            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 2.5rem;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
         }
+
+        /* Bloqueo de scroll del body */
+        body.modal-open { overflow: hidden; }
 
         /* --- ANIMACIONES --- */
         .animate-fade-in {
@@ -106,7 +117,6 @@
     </header>
 
     <main class="pt-32 pb-20 container mx-auto px-6">
-        
         <section id="section-perfil" class="admin-section active">
             <div class="max-w-4xl mx-auto animate-fade-in">
                 <div class="flex justify-between items-center mb-8 relative">
@@ -174,7 +184,6 @@
                 <p class="text-slate-400 font-medium italic">Cargando sección...</p>
             </div>
         </section>
-
     </main>
 
     <footer class="footer-main pt-20 pb-10 bg-[#0f172a]">
@@ -208,6 +217,83 @@
             </div>
         </div>
     </footer>
+
+    <div id="worker-modal" class="hidden">
+        </div>
+    <div id="delete-confirm-modal" class="hidden">
+        </div>
+
+    <div id="vehicle-modal">
+        <div class="modal-content max-w-2xl">
+            <div class="flex justify-between items-center p-8 border-b border-slate-50 sticky top-0 bg-white z-10">
+                <div>
+                    <h3 id="v-modal-title" class="text-2xl font-black text-slate-800">Registrar Vehículo</h3>
+                    <p class="text-slate-400 text-xs mt-1">Sube la imagen y completa las especificaciones</p>
+                </div>
+                <button id="btn-close-v-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-all">
+                    <i class="ri-close-line text-2xl"></i>
+                </button>
+            </div>
+
+            <form id="vehicle-form" class="p-8 space-y-6" enctype="multipart/form-data">
+                <input type="hidden" id="v-id" name="id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Imagen</label>
+                        <div id="image-preview-container" class="relative group aspect-video bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center overflow-hidden transition-all hover:border-indigo-300">
+                            <img id="v-preview" src="" class="hidden w-full h-full object-cover">
+                            <div id="v-placeholder" class="text-center p-4">
+                                <i class="ri-image-add-line text-4xl text-slate-300"></i>
+                                <p class="text-[10px] font-bold text-slate-400 mt-2 uppercase">Subir Imagen</p>
+                            </div>
+                            <input type="file" id="v-imagen" name="imagen" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" name="marca" placeholder="Marca" required class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-100 outline-none">
+                            <input type="text" name="modelo" placeholder="Modelo" required class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-100 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="number" name="ano" placeholder="Año" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none">
+                            <select name="transmision" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none">
+                                <option value="Manual">Manual</option>
+                                <option value="Automático">Automático</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <input type="number" name="kilometros" placeholder="Km" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none">
+                    <input type="number" name="precio" placeholder="Precio/Día" required class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none">
+                    <input type="number" name="plazas" value="5" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none">
+                    <select id="v-ciudad" name="ciudad" class="w-full bg-slate-50 border-none rounded-xl p-3 text-sm outline-none"></select>
+                </div>
+
+                <div class="pt-4 flex gap-4">
+                    <button type="button" id="btn-cancel-v-modal" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">Descartar</button>
+                    <button type="submit" class="flex-1 py-4 bg-lila-custom text-slate-800 font-bold rounded-2xl shadow-md transition-all">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-modal">
+        <div class="modal-content max-w-md p-8 text-center bg-white">
+            <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6 text-red-500">
+                <i class="ri-delete-bin-fill text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">¿Eliminar vehículo?</h3>
+            <p class="text-slate-500 text-sm mb-8">Esta acción no se puede deshacer.</p>
+            <div class="flex gap-4">
+                <button id="btn-cancel-delete" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl">Cancelar</button>
+                <button id="btn-confirm-delete" class="flex-1 py-4 bg-red-500 text-white font-bold rounded-2xl">Eliminar</button>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="../../src/Infrastructure/UI/Admin/admin_main.js"></script>
 </body>
