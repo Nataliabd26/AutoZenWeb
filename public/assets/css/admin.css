@@ -1,0 +1,30 @@
+.nav-link {
+    @apply px-5 py-2 text-sm font-semibold text-slate-600 rounded-lg transition-all;
+}
+.nav-link:hover {
+    @apply text-slate-900 bg-white/50;
+}
+.nav-link.active {
+    @apply bg-white text-indigo-600 shadow-sm;
+}
+
+.input-style {
+    @apply w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-zen-blue outline-none transition-all text-slate-700;
+}
+
+.label-style {
+    @apply block text-[10px] font-black uppercase tracking-tighter text-slate-400 mb-1 ml-1;
+}
+
+.btn-primary {
+    @apply bg-slate-800 text-white px-6 py-2 rounded-xl font-bold hover:bg-slate-700 transition-all shadow-md active:scale-95;
+}
+
+.admin-section {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

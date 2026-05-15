@@ -92,12 +92,32 @@ export class UserRepository extends UserRepositoryInterface {
      */
     async update(userData) {
         try {
-            const response = await fetch(`${this.baseUsuarios}modify.php`, {
+            // 1. Recuperamos el usuario actual de la sesión para saber su rol e ID
+            const currentUser = JSON.parse(sessionStorage.getItem('user'));
+        
+            // 2. Decidimos la URL basándonos en el rol
+            // Si el rol no es 'cliente', asumimos que es un trabajador/admin
+            const esTrabajador = currentUser.rol !== 'cliente';
+            const url = esTrabajador 
+                ? `${this.baseTrabajadores}updateWorker.php` 
+                : `${this.baseUsuarios}modify.php`;
+
+            // 3. Tu PHP usa $_POST (via la función param()), así que enviamos FormData
+            const formData = new FormData();
+        
+            // Metemos los datos del formulario (nombre, apellidos)
+            formData.append('id', currentUser.id); // ¡Vital para el WHERE en SQL!
+            formData.append('nombre', userData.nombre);
+            formData.append('apellidos', userData.apellidos);
+        
+            // Añadimos campos que el PHP de trabajadores exige como obligatorios
+            formData.append('email', currentUser.email); 
+            formData.append('rol_solicitante', currentUser.rol); // Para saltar la validación de sesión
+
+            const response = await fetch(url, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(userData)
+                body: formData
+                // No ponemos Headers de Content-Type, el navegador lo hace solo con FormData
             });
 
             if (!response.ok) {
