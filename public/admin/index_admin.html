@@ -14,20 +14,24 @@
         body { min-height: 100vh; display: flex; flex-direction: column; }
         main { flex: 1; }
         .admin-section { display: none; }
-        .admin-section.active { display: block; animation: fadeIn 0.5s ease; }
+        .admin-section.active { display: block; }
+        
+        /* Azul pastel y lila personalizados */
+        .bg-pastel-blue { background-color: #e0f2fe; }
+        .bg-lila-custom { background-color: #e6e6fa; }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
         
         @keyframes fadeIn { 
             from { opacity: 0; transform: translateY(10px); } 
             to { opacity: 1; transform: translateY(0); } 
         }
 
-        .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-        }
-        
         .edit-mode {
             background-color: white !important;
-            box-shadow: 0 0 0 2px #e0e7ff !important;
+            box-shadow: 0 0 0 2px #6366f1 !important;
             outline: none;
             color: #1e293b !important;
         }
@@ -48,7 +52,7 @@
                 <button data-section="trabajadores" class="nav-link px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-white/50">Trabajadores</button>
                 <button data-section="vehiculos" class="nav-link px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-white/50">Vehículos</button>
                 <button data-section="filiales" class="nav-link px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-white/50">Filiales</button>
-                <button data-section="reservar" class="nav-link px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-white/50">Reservas</button>
+                <button data-section="reservas" class="nav-link px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-white/50">Reservas</button>
             </nav>
 
             <div class="flex items-center gap-3">
@@ -64,8 +68,7 @@
     <main class="pt-32 pb-20 container mx-auto px-6">
         
         <section id="section-perfil" class="admin-section active">
-            <div class="max-w-4xl mx-auto">
-                
+            <div class="max-w-4xl mx-auto animate-fade-in">
                 <div class="flex justify-between items-center mb-8 relative">
                     <div>
                         <h2 class="text-3xl font-black text-slate-800">Mi Perfil</h2>
@@ -74,27 +77,25 @@
                     
                     <div id="profile-message" class="hidden px-6 py-2 rounded-2xl text-sm font-bold shadow-sm border transition-all duration-300"></div>
                     
-                    <button id="edit-profile-btn" style="background-color: #e6e6fa;" class="text-slate-800 px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all">
+                    <button id="edit-profile-btn" class="bg-lila-custom text-slate-800 px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all">
                         <i class="ri-edit-line mr-2"></i>Editar Perfil
                     </button>
                 </div>
 
-                <div class="bg-indigo-50/50 rounded-[2.5rem] p-8 mb-8 border border-indigo-100/50 flex flex-col md:flex-row items-center gap-8">
-                    <div class="w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-3xl flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-indigo-200">
+                <div class="bg-white rounded-[2.5rem] p-8 mb-8 border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-24 h-24 bg-pastel-blue rounded-3xl flex items-center justify-center text-indigo-600 text-4xl font-bold shadow-inner">
                         <span id="p-avatar-initial">?</span>
                     </div>
                     
                     <div class="flex-1 text-center md:text-left space-y-2">
-                        <h3 id="p-full-name" class="text-2xl font-black text-slate-800 tracking-tight">Nombre Completo</h3>
-                        <p id="p-header-email" class="text-slate-500 font-medium italic">email@autozen.es</p>
+                        <h3 id="p-full-name" class="text-2xl font-black text-slate-800 tracking-tight">Cargando...</h3>
+                        <p id="p-header-email" class="text-slate-500 font-medium italic">...</p>
                         
                         <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
-                            <span id="p-header-rol" class="px-4 py-1.5 bg-white rounded-xl text-[10px] font-black uppercase tracking-widest text-indigo-600 shadow-sm border border-indigo-50">
-                                Rol
-                            </span>
-                            <div class="flex items-center gap-2 px-4 py-1.5 bg-indigo-100/50 rounded-xl text-[10px] font-black uppercase tracking-widest text-indigo-700">
-                                <i class="ri-map-pin-2-fill"></i>
-                                <span id="p-header-filial">Sede</span>
+                            <span id="p-header-rol" class="px-4 py-1.5 bg-lila-custom rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-700 shadow-sm">ROL</span>
+                            <div class="flex items-center gap-2 px-4 py-1.5 bg-lila-custom rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-700 shadow-sm">
+                                <i class="ri-map-pin-2-fill text-indigo-500"></i>
+                                <span id="p-header-filial">SEDE</span>
                             </div>
                         </div>
                     </div>
@@ -123,7 +124,7 @@
                             <input type="text" id="p-rol" readonly class="w-full bg-slate-100 border-none rounded-2xl p-4 text-slate-400 cursor-not-allowed">
                         </div>
                         <div class="space-y-2">
-                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Contraseña</label>
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nueva Contraseña</label>
                             <input type="password" id="p-password" readonly placeholder="••••••••" class="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-700 font-medium transition-all">
                         </div>
                     </div>
@@ -131,23 +132,10 @@
             </div>
         </section>
 
-        <section id="section-trabajadores" class="admin-section">
-            <div class="max-w-6xl mx-auto">
-                <h2 class="text-3xl font-black text-slate-800 mb-8">Gestión de Trabajadores</h2>
-                <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-xl border border-slate-100">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-50 border-b border-slate-100">
-                            <tr>
-                                <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Nombre y Apellidos</th>
-                                <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Email</th>
-                                <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Rol</th>
-                                <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Filial</th>
-                                <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="workers-table-body"></tbody>
-                    </table>
-                </div>
+        <section id="dynamic-content-area" class="admin-section">
+            <div id="section-loader" class="flex flex-col items-center justify-center h-64 gap-4">
+                <div class="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+                <p class="text-slate-400 font-medium italic">Cargando sección...</p>
             </div>
         </section>
 

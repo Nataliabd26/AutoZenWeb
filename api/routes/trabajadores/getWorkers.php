@@ -1,11 +1,16 @@
 <?php
+// /Applications/XAMPP/xamppfiles/htdocs/AutoZenWeb/AutoZenWeb/api/routes/trabajadores/getWorkers.php
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    // LEFT JOIN para incluir nombre de filial (puede ser NULL)
+    // Comprobamos si la variable $db existe (viene de conexion.php)
+    if (!isset($db)) {
+        throw new Exception("Error de conexión: No se encontró la instancia de la base de datos.");
+    }
+
     $sql = "SELECT 
                 t.ID         AS id,
                 t.Nombre     AS nombre,
@@ -16,16 +21,24 @@ try {
                 t.ID_filial  AS id_filial,
                 f.Nombre     AS filial_nombre
             FROM Trabajadores t
-            LEFT JOIN Filiales f ON f.ID = t.ID_filial
+            LEFT JOIN Filiales f ON t.ID_filial = f.ID
             ORDER BY 
-                FIELD(t.Rol, 'administrador','administrador_filial'),
-                t.Nombre, t.Apellidos";
+                CASE 
+                    WHEN t.Rol = 'administrador' THEN 1 
+                    WHEN t.Rol = 'administrador_filial' THEN 2 
+                    ELSE 3 
+                END,
+                t.Nombre ASC";
+    
     $stmt = $db->prepare($sql);
     $stmt->execute();
 
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    echo json_encode($rows);
+    
+    // Si no hay filas, devolvemos array vacío en lugar de false
+    echo json_encode($rows ? $rows : []);
 
-} catch (PDOException $e) {
-    echo json_encode(["error" => "Error: " . $e->getMessage()]);
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(["error" => $e->getMessage()]);
 }

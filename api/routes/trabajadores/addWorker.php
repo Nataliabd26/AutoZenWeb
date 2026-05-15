@@ -1,26 +1,20 @@
 <?php
-/*
-Mostrar errores en entorno de desarrollo
-*/
+/**
+ * Ubicación: api/routes/trabajadores/addWorker.php
+ */
+
+// Mostrar errores solo en desarrollo
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
-session_start(); // Necesario para acceder a variables de sesión
 header('Content-Type: application/json; charset=utf-8');
 
-/*
-1. Validar acceso desde sesión o parámetro explícito
-*/
-if (!isset($_SESSION['rol']) && isset($_POST['rol_solicitante'])) {
-    $_SESSION['rol'] = $_POST['rol_solicitante'];
-}
+// 1. Validar el Rol del Solicitante (Priorizamos el POST enviado por WorkerController)
+$rolSolicitante = $_POST['rol_solicitante'] ?? null;
 
-$rolSolicitante = $_SESSION['rol'] ?? null;
-
-// Validar que sea administrador
 if ($rolSolicitante !== 'administrador') {
     echo json_encode([
         "success" => false,
@@ -29,29 +23,45 @@ if ($rolSolicitante !== 'administrador') {
     exit;
 }
 
-/*
-2. Recoger datos del nuevo trabajador
-*/
+// 2. Recoger y limpiar datos
 $nombre     = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
 $apellidos  = isset($_POST['apellidos']) ? trim($_POST['apellidos']) : '';
 $email      = isset($_POST['email']) ? trim($_POST['email']) : '';
 $password   = isset($_POST['password']) ? $_POST['password'] : '';
 $dni        = isset($_POST['dni']) ? trim($_POST['dni']) : null;
 $rolNuevo   = isset($_POST['rol']) ? trim($_POST['rol']) : '';
-$idFilial   = isset($_POST['id_filial']) && $_POST['id_filial'] !== '' ? intval($_POST['id_filial']) : null;
+$idFilial   = (isset($_POST['id_filial']) && $_POST['id_filial'] !== '') ? intval($_POST['id_filial']) : null;
 
-/*
-3. Validaciones básicas
-*/
+// 3. Validaciones de servidor (Doble capa de seguridad)
 $rolesPermitidos = ['administrador', 'administrador_filial'];
 
-if (!$nombre || !$apellidos || !$email || !$password || !in_array($rolNuevo, $rolesPermitidos, true)) {
-    echo json_encode(["success" => false, "message" => "Datos inválidos o incompletos."]);
+if (empty($nombre) || empty($apellidos) || empty($email) || empty($password)) {
+    echo json_encode(["success" => false, "message" => "Faltan campos obligatorios."]);
+    exit;
+}
+
+if (!in_array($rolNuevo, $rolesPermitidos)) {
+    echo json_encode(["success" => false, "message" => "Rol no permitido."]);
+    exit;
+}
+
+// Validar DNI en servidor
+if ($dni && !preg_match('/^[0-9]{8}[A-Z]$/', $dni)) {
+    echo json_encode(["success" => false, "message" => "Formato de DNI inválido."]);
+    exit;
+}
+
+// Validar Email en servidor
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@gmail.com')) {
+    echo json_encode(["success" => false, "message" => "Email no válido o no es @gmail.com."]);
     exit;
 }
 
 try {
+    // 4. Hashear contraseña y ejecutar
     $hash = password_hash($password, PASSWORD_BCRYPT);
+    
+    // Usamos los nombres de columnas exactos de tu DB (Mayúsculas)
     $sql = "INSERT INTO Trabajadores (Nombre, Apellidos, Email, Password, DNI, Rol, ID_filial)
             VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -61,14 +71,20 @@ try {
     if ($stmt->rowCount() === 1) {
         echo json_encode([
             "success" => true,
-            "message" => "Trabajador agregado correctamente",
+            "message" => "Trabajador añadido correctamente",
             "worker_id" => $db->lastInsertId()
         ]);
-    }
-} catch (PDOException $e) {
-    if ($e->getCode() == 23000) {
-        echo json_encode(["success" => false, "message" => "El email ya está registrado"]);
     } else {
-        echo json_encode(["success" => false, "message" => "Error: " . $e->getMessage()]);
+        echo json_encode(["success" => false, "message" => "No se pudo insertar el registro."]);
     }
+
+} catch (PDOException $e) {
+    // Código 23000 es para violación de integridad (Duplicate Entry en Email)
+    if ($e->getCode() == 23000) {
+        echo json_encode(["success" => false, "message" => "El email ya está registrado en el sistema."]);
+    } else {
+        echo json_encode(["success" => false, "message" => "Error de base de datos: " . $e->getMessage()]);
+    }
+} catch (Exception $e) {
+    echo json_encode(["success" => false, "message" => "Error inesperado: " . $e->getMessage()]);
 }
