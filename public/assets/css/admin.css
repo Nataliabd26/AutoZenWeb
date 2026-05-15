@@ -1,15 +1,38 @@
+/* --- NAVEGACIÓN --- */
 .nav-link {
-    @apply px-5 py-2 text-sm font-semibold text-slate-600 rounded-lg transition-all;
+    @apply px-5 py-2 text-sm font-semibold text-slate-600 rounded-xl transition-all;
 }
+
 .nav-link:hover {
     @apply text-slate-900 bg-white/50;
 }
+
+/* CORREGIDO: Fondo lavanda #e6e6fa y TEXTO NEGRO al estar activo */
 .nav-link.active {
-    @apply bg-white text-indigo-600 shadow-sm;
+    background-color: #e6e6fa !important;
+    color: #1e293b !important; /* Texto negro/slate oscuro */
+    @apply shadow-sm;
 }
 
+/* --- BOTONES Y ESTILOS PERSONALIZADOS --- */
+
+/* Clase para el botón de Editar Perfil y otros botones lila */
+.btn-lila-custom {
+    background-color: #e6e6fa !important;
+    color: #1e293b !important; /* Texto negro para contraste */
+    @apply px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all;
+}
+
+/* Estilo para los badges del perfil (Rol, Sede) */
+.badge-lila {
+    background-color: #e6e6fa !important;
+    color: #1e293b !important; /* Texto negro */
+    @apply px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm inline-block;
+}
+
+/* --- RESTO DE ESTILOS EXISTENTES --- */
 .input-style {
-    @apply w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-zen-blue outline-none transition-all text-slate-700;
+    @apply w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-100 outline-none transition-all text-slate-700;
 }
 
 .label-style {
@@ -20,11 +43,17 @@
     @apply bg-slate-800 text-white px-6 py-2 rounded-xl font-bold hover:bg-slate-700 transition-all shadow-md active:scale-95;
 }
 
+/* Animaciones de sección */
 .admin-section {
-    animation: fadeIn 0.4s ease-out;
+    animation: fadeIn 0.4s ease-out forwards;
 }
 
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* Utilidad rápida para fondos lila forzados */
+.bg-lila-custom {
+    background-color: #e6e6fa !important;
 }

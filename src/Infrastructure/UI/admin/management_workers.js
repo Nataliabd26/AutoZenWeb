@@ -11,9 +11,6 @@ export async function initWorkersManagement() {
     setupEventListeners();
 }
 
-/**
- * Carga los trabajadores desde la API y actualiza el contador
- */
 async function loadWorkers() {
     const result = await workerController.getAllWorkers();
     allWorkers = Array.isArray(result) ? result : [];
@@ -23,9 +20,6 @@ async function loadWorkers() {
     if (countEl) countEl.textContent = `${allWorkers.length} trabajadores registrados`;
 }
 
-/**
- * Renderiza las filas de la tabla
- */
 function renderTable(workers) {
     const tbody = document.getElementById('workers-table-body');
     if (!tbody) return;
@@ -50,8 +44,7 @@ function renderTable(workers) {
             </td>
             <td class="p-6 text-sm text-slate-500 font-medium">${w.dni || '---'}</td>
             <td class="p-6">
-                <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider 
-                    ${w.rol.includes('admin') ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-600'}">
+                <span class="role-badge">
                     ${w.rol.replace('_', ' ')}
                 </span>
             </td>
@@ -70,11 +63,7 @@ function renderTable(workers) {
     `).join('');
 }
 
-/**
- * Configura los escuchadores de eventos
- */
 function setupEventListeners() {
-    // Buscador en tiempo real
     document.getElementById('worker-search')?.addEventListener('input', (e) => {
         const term = e.target.value.toLowerCase();
         const filtered = allWorkers.filter(w => 
@@ -83,15 +72,12 @@ function setupEventListeners() {
         renderTable(filtered);
     });
 
-    // Abrir modal
     document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openModal());
 
-    // Cerrar modal
     ['btn-close-modal', 'btn-cancel-modal'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', closeModal);
     });
 
-    // Eventos de tabla (Editar/Eliminar)
     document.getElementById('workers-table-body')?.addEventListener('click', (e) => {
         const editBtn = e.target.closest('.btn-edit');
         const deleteBtn = e.target.closest('.btn-delete');
@@ -100,17 +86,14 @@ function setupEventListeners() {
         if (deleteBtn) handleDelete(deleteBtn.dataset.deleteId, deleteBtn.dataset.name);
     });
 
-    // Detectar cambio de rol para filtrar filiales (Lógica nueva)
+    // Escuchar cambio de rol
     document.getElementById('w-rol')?.addEventListener('change', updateFilialOptions);
 
-    // Envío de formulario
     document.getElementById('worker-form')?.addEventListener('submit', handleSave);
 }
 
-// --- FUNCIONES DE ACCIÓN ---
-
 /**
- * Filtra las opciones de filial según el rol seleccionado
+ * CORREGIDO: Ahora las opciones mantienen las clases de estilo
  */
 function updateFilialOptions() {
     const rolSelect = document.getElementById('w-rol');
@@ -123,16 +106,20 @@ function updateFilialOptions() {
     filialSelect.innerHTML = '';
 
     if (selectedRol === 'administrador') {
-        // Global: Solo Sede Central
         const option = document.createElement('option');
         option.value = "";
         option.textContent = "Sede Central";
+        option.className = "bg-white text-slate-700 p-4"; // Añadimos clase de estilo
         filialSelect.appendChild(option);
         filialSelect.value = "";
-        filialSelect.disabled = true;
+        
+        // En lugar de disabled (que pone el recuadro gris), usamos pointer-events
+        filialSelect.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+        filialSelect.style.pointerEvents = 'none';
     } else {
-        // Filial: Mostrar sedes disponibles (No mostrar Sede Central)
-        filialSelect.disabled = false;
+        filialSelect.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+        filialSelect.style.pointerEvents = 'auto';
+        
         const filiales = [
             { id: "1", nombre: "Filial Madrid" },
             { id: "2", nombre: "Filial Barcelona" },
@@ -143,6 +130,7 @@ function updateFilialOptions() {
             const option = document.createElement('option');
             option.value = f.id;
             option.textContent = f.nombre;
+            option.className = "bg-white text-slate-700 p-4"; // Añadimos clase de estilo
             filialSelect.appendChild(option);
         });
 
@@ -150,7 +138,6 @@ function updateFilialOptions() {
             filialSelect.value = previousValue;
         }
     }
-    // Limpiamos el valor temporal
     delete filialSelect.dataset.pendingValue;
 }
 
@@ -163,7 +150,7 @@ function openModal(id = null) {
     form.reset();
     document.getElementById('w-id').value = "";
     
-    // Resetear estilos de error
+    // Limpiar errores visuales
     form.querySelectorAll('input').forEach(i => i.classList.remove('ring-2', 'ring-red-500', 'border-red-500'));
 
     if (id) {
@@ -177,9 +164,7 @@ function openModal(id = null) {
             document.getElementById('w-dni').value = worker.dni || "";
             document.getElementById('w-rol').value = worker.rol;
             
-            // Guardamos el ID de filial temporalmente para que updateFilialOptions lo use
             filialSelect.dataset.pendingValue = worker.id_filial || "";
-            
             document.getElementById('w-password').placeholder = "Dejar en blanco para mantener actual";
         }
     } else {
@@ -187,7 +172,6 @@ function openModal(id = null) {
         document.getElementById('w-password').placeholder = "••••••••";
     }
     
-    // Ejecutar lógica de filtrado de filiales al abrir
     updateFilialOptions();
     modal.classList.remove('hidden');
 }
@@ -196,20 +180,15 @@ function closeModal() {
     document.getElementById('worker-modal').classList.add('hidden');
 }
 
-/**
- * Gestiona el guardado del trabajador
- */
 async function handleSave(e) {
     e.preventDefault();
     const form = e.target;
     
     const dniInput = document.getElementById('w-dni');
     const emailInput = document.getElementById('w-email');
-    
     const dniValue = dniInput.value.trim().toUpperCase();
     const emailValue = emailInput.value.trim().toLowerCase();
     
-    // --- VALIDACIONES ---
     const dniRegex = /^[0-9]{8}[A-Z]$/;
     const emailValido = emailValue.endsWith('@gmail.com');
 
@@ -230,14 +209,13 @@ async function handleSave(e) {
     }
 
     if (hasError) {
-        showStatusFeedback("Error al añadir trabajador, revise los campos", "error");
+        showStatusFeedback("Datos inválidos, revise el formulario", "error");
         return; 
     }
 
-    // --- ENVÍO ---
     const formData = new FormData(form);
-    // Si el select está disabled, FormData no lo pilla, lo forzamos si es necesario:
-    if (document.getElementById('w-id_filial').disabled) {
+    
+    if (document.getElementById('w-rol').value === 'administrador') {
         formData.set('id_filial', "");
     }
 
@@ -256,25 +234,20 @@ async function handleSave(e) {
         }
 
         if (result.success) {
-            showStatusFeedback("Cambios guardados correctamente", "success");
+            showStatusFeedback("Cambios guardados con éxito", "success");
             closeModal();
             form.reset();
             await loadWorkers();
         } else {
-            showStatusFeedback(result.message || "Error al añadir trabajador, revise los campos", "error");
+            showStatusFeedback(result.message || "Error al procesar la solicitud", "error");
         }
     } catch (error) {
-        console.error("Error en handleSave:", error);
-        showStatusFeedback("Error crítico de conexión", "error");
+        showStatusFeedback("Error de servidor", "error");
     }
 }
 
-/**
- * Notificaciones (Toasts)
- */
 function showStatusFeedback(message, type) {
     const msgContainer = document.getElementById('profile-message');
-    
     if (msgContainer) {
         msgContainer.textContent = message;
         msgContainer.className = `fixed bottom-5 right-5 px-6 py-3 rounded-2xl text-white font-bold shadow-2xl transition-all duration-300 z-[300] ${
@@ -287,18 +260,15 @@ function showStatusFeedback(message, type) {
     }
 }
 
-/**
- * Eliminación
- */
 async function handleDelete(id, name) {
-    if (confirm(`¿Estás seguro de que deseas eliminar a ${name}?`)) {
+    if (confirm(`¿Eliminar definitivamente a ${name}?`)) {
         try {
             const result = await workerController.deleteWorker(id);
             if (result.success) {
                 showStatusFeedback("Trabajador eliminado", "success");
                 await loadWorkers();
             } else {
-                showStatusFeedback(result.message || "Error al eliminar", "error");
+                showStatusFeedback("No se pudo eliminar", "error");
             }
         } catch (error) {
             showStatusFeedback("Error de conexión", "error");

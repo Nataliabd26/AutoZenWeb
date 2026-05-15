@@ -1,4 +1,31 @@
-/* Animación para las filas de la tabla */
+/* Forzamos que el select no tenga el estilo del sistema */
+select, 
+#w-rol, 
+#w-id_filial {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-color: #f8fafc !important; /* Fondo Slate 50 sólido */
+    border: 1px solid #f1f5f9 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Forzamos el diseño de las opciones que inyecta el JS */
+select option {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    padding: 12px !important;
+}
+
+/* El contenedor relativo debe asegurar que el icono esté por encima */
+.custom-select-container i {
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* --- ESTILOS COMPLEMENTARIOS --- */
+
 #workers-table-body tr {
     animation: slideIn 0.3s ease-out forwards;
 }
@@ -8,11 +35,15 @@
     to { opacity: 1; transform: translateX(0); }
 }
 
-/* Estilo para el scrollbar de la tabla si hay muchos empleados */
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
+.role-badge {
+    background-color: #e6e6fa !important;
+    color: #4f46e5 !important;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-}
+
+.text-count-custom { color: #64748b !important; }
+.bg-lila-custom { background-color: #e6e6fa !important; color: #1e293b !important; }

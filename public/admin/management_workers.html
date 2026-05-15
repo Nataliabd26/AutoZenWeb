@@ -2,17 +2,11 @@
     <div class="flex justify-between items-center mb-8">
         <div>
             <h2 class="text-3xl font-black text-slate-800">Gestión de Trabajadores</h2>
-            <p id="worker-count" class="text-indigo-500 font-bold text-sm mt-1 tracking-wide">Cargando trabajadores...</p>
+            <p id="worker-count" class="text-count-custom font-bold text-sm mt-1 tracking-wide">Cargando trabajadores...</p>
         </div>
-        <button id="btn-open-add-modal" class="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all flex items-center gap-2">
-            <i class="ri-user-add-line text-lg"></i> Añadir Trabajador
+        <button id="btn-open-add-modal" class="bg-lila-custom text-slate-800 px-6 py-3 rounded-2xl font-bold shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <i class="ri-user-add-line text-lg text-indigo-600"></i> Añadir Trabajador
         </button>
-    </div>
-
-    <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 mb-6 flex items-center px-6 gap-4">
-        <i class="ri-search-line text-indigo-400 text-xl"></i>
-        <input type="text" id="worker-search" placeholder="Buscar por nombre, email, DNI o rol..." 
-               class="w-full bg-transparent border-none focus:ring-0 text-slate-600 font-medium placeholder:text-slate-300">
     </div>
 
     <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-xl shadow-slate-200/50 border border-slate-100">
@@ -34,14 +28,14 @@
 </div>
 
 <div id="worker-modal" class="fixed inset-0 z-[200] hidden flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-fade-in">
+    <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-fade-in border border-white">
         
         <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
             <div>
                 <h3 id="modal-title" class="text-2xl font-black text-slate-800">Añadir Trabajador</h3>
                 <p class="text-slate-400 text-xs mt-1">Completa los campos para el registro</p>
             </div>
-            <button id="btn-close-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white hover:shadow-sm text-slate-400 transition-all">
+            <button id="btn-close-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-all">
                 <i class="ri-close-line text-2xl"></i>
             </button>
         </div>
@@ -53,55 +47,54 @@
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Nombre *</label>
                     <input type="text" id="w-nombre" name="nombre" required 
-                           class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none">
+                           class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-slate-700">
                 </div>
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Apellidos *</label>
                     <input type="text" id="w-apellidos" name="apellidos" required 
-                           class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none">
+                           class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-slate-700">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                    <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">DNI (8 números + letra) *</label>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">DNI *</label>
                     <input type="text" id="w-dni" name="dni" maxlength="9" placeholder="12345678Z"
-                           class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none">
+                           class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-slate-700">
                 </div>
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Contraseña *</label>
                     <input type="password" id="w-password" name="password" 
-                           class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none"
+                           class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-slate-700"
                            placeholder="••••••••">
                 </div>
             </div>
 
             <div class="space-y-1.5">
-                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Email Corporativo (@gmail.com) *</label>
+                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Email Corporativo *</label>
                 <input type="email" id="w-email" name="email" placeholder="usuario@gmail.com"
-                       class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none">
+                       class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-slate-700">
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Rol de Acceso</label>
-                    <div class="relative">
-                        <select id="w-rol" name="rol" class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm appearance-none focus:ring-2 focus:ring-indigo-100 transition-all outline-none cursor-pointer">
+                    <div class="relative custom-select-container bg-slate-50 rounded-2xl">
+                        <select id="w-rol" name="rol" 
+                                class="w-full bg-transparent border-none rounded-2xl p-4 text-sm appearance-none focus:ring-2 focus:ring-indigo-100 transition-all outline-none cursor-pointer text-slate-700 font-medium">
                             <option value="administrador_filial">Administrador Filial</option>
                             <option value="administrador">Administrador Global</option>
                         </select>
                         <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                     </div>
                 </div>
+
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-wider">Sede / Filial</label>
-                    <div class="relative">
-                        <select id="w-id_filial" name="id_filial" class="w-full bg-slate-50 border-none rounded-2xl p-3.5 text-sm appearance-none focus:ring-2 focus:ring-indigo-100 transition-all outline-none cursor-pointer">
-                            <option value="">Sede Central</option>
-                            <option value="1">Filial Madrid</option>
-                            <option value="2">Filial Barcelona</option>
-                            <option value="3">Filial Sevilla</option>
-                        </select>
+                    <div class="relative custom-select-container bg-slate-50 rounded-2xl">
+                        <select id="w-id_filial" name="id_filial" 
+                                class="w-full bg-transparent border-none rounded-2xl p-4 text-sm appearance-none focus:ring-2 focus:ring-indigo-100 transition-all outline-none cursor-pointer text-slate-700 font-medium">
+                            </select>
                         <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                     </div>
                 </div>
@@ -109,11 +102,11 @@
 
             <div class="pt-6 flex gap-4">
                 <button type="button" id="btn-cancel-modal" 
-                        class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all shadow-sm">
+                        class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">
                     Descartar
                 </button>
                 <button type="submit" 
-                        class="flex-1 py-4 bg-indigo-600 text-white font-bold rounded-2xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all">
+                        class="flex-1 py-4 bg-lila-custom text-slate-800 font-bold rounded-2xl shadow-md hover:-translate-y-0.5 transition-all">
                     Guardar Cambios
                 </button>
             </div>
