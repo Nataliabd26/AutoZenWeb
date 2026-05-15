@@ -115,11 +115,23 @@ export async function initManagementReservas() {
             const v = item.vehiculo;
             const u = item.usuario;
 
-            // Mapeamos dinámicamente el nombre exacto de la base de datos
-            const nombreImagen = v.imagenRuta || v.imagen_ruta || v.imagenUrl || 'citroen_berlingo.jpg';
+            // 1. Buscamos cualquier campo del vehículo que almacene la cadena de la imagen
+            let stringRutaOriginal = v.imagenRuta || v.imagen_ruta || v.imagenUrl || v.imagen_url || v.imagen || '';
+            let nombreArchivoFinal = '';
+
+            if (stringRutaOriginal) {
+                // 2. CORRECCIÓN CRÍTICA: Extraemos únicamente el nombre del archivo (ej. 'ford_focus.jpg') 
+                // eliminando cualquier prefijo de URL o subcarpetas que venga guardado en la base de datos
+                nombreArchivoFinal = stringRutaOriginal.substring(stringRutaOriginal.lastIndexOf('/') + 1);
+            }
+
+            // 3. Si no se detecta ningún archivo válido, asignamos uno genérico por si acaso
+            if (!nombreArchivoFinal) {
+                nombreArchivoFinal = 'default_vehicle.jpg';
+            }
             
-            // CORRECCIÓN DE LA RUTA ABSOLUTA EXACTA:
-            const finalImg = `/AutoZenWeb/AutoZenWeb/public/vehicles_images/${nombreImagen}`;
+            // 4. Construimos la URL absoluta limpia dirigida a la carpeta pública de tu XAMPP
+            const finalImg = `/AutoZenWeb/AutoZenWeb/public/vehicles_images/${nombreArchivoFinal}`;
 
             const fInicio = new Date(r.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
             const fFin = new Date(r.fecha_fin).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
