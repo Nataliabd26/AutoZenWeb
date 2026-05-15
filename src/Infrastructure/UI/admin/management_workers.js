@@ -2,13 +2,16 @@
  * Ubicación: src/Infrastructure/UI/Admin/management_workers.js
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
+import { FilialController } from '../../Controllers/FilialController.js';
 
 const workerController = new WorkerController();
+const filialController = new FilialController();
+
 let allWorkers = [];
 let workerIdToDelete = null; 
 
 /**
- * Punto de entrada principal para la gestión de trabajadores
+ * Punto de entrada principal
  */
 export async function initWorkersManagement() {
     await loadWorkers();
@@ -16,7 +19,7 @@ export async function initWorkersManagement() {
 }
 
 /**
- * Carga los trabajadores desde la API y actualiza la UI
+ * Carga los trabajadores desde la API
  */
 async function loadWorkers() {
     try {
@@ -79,7 +82,7 @@ function renderTable(workers) {
 }
 
 /**
- * Configuración de eventos (Adaptado para SPA)
+ * Configuración de eventos
  */
 function setupEventListeners() {
     // Buscador
@@ -94,7 +97,7 @@ function setupEventListeners() {
     // Abrir modal añadir
     document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openModal());
 
-    // Cerrar modales (Usa IDs presentes en index_admin.html)
+    // Cerrar modales
     ['btn-close-modal', 'btn-cancel-modal', 'btn-cancel-delete'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', closeModal);
     });
@@ -108,21 +111,25 @@ function setupEventListeners() {
         if (deleteBtn) handleDelete(deleteBtn.dataset.deleteId, deleteBtn.dataset.name);
     });
 
-    // Acciones finales
+    // Confirmación de eliminación
     document.getElementById('btn-confirm-delete')?.addEventListener('click', executeDeletion);
-    document.getElementById('w-rol')?.addEventListener('change', updateFilialOptions);
+
+    // Cambio de rol -> Carga de filiales
+    document.getElementById('w-rol')?.addEventListener('change', async () => {
+        await updateFilialOptions();
+    });
     
-    // El formulario ahora está en el padre (index_admin.html)
+    // Formulario
     const form = document.getElementById('worker-form');
     if (form) {
-        form.onsubmit = handleSave; // Usamos onsubmit para evitar duplicidad de listeners al recargar sección
+        form.onsubmit = handleSave;
     }
 }
 
 /**
- * Lógica de filtrado de sedes según rol
+ * Lógica de filtrado de sedes DINÁMICA
  */
-function updateFilialOptions() {
+async function updateFilialOptions() {
     const rolSelect = document.getElementById('w-rol');
     const filialSelect = document.getElementById('w-id_filial');
     if (!rolSelect || !filialSelect) return;
@@ -130,12 +137,13 @@ function updateFilialOptions() {
     const selectedRol = rolSelect.value;
     const previousValue = filialSelect.dataset.pendingValue || filialSelect.value;
 
-    filialSelect.innerHTML = '';
+    filialSelect.innerHTML = '<option value="">Cargando...</option>';
 
     if (selectedRol === 'administrador') {
         const option = document.createElement('option');
         option.value = "";
         option.textContent = "Sede Central (Global)";
+        filialSelect.innerHTML = '';
         filialSelect.appendChild(option);
         filialSelect.value = "";
         filialSelect.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
@@ -144,28 +152,35 @@ function updateFilialOptions() {
         filialSelect.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
         filialSelect.style.pointerEvents = 'auto';
         
-        // Simulación de filiales (Idealmente vendrían de una API)
-        const filiales = [
-            { id: "1", nombre: "Madrid Gran Vía" },
-            { id: "2", nombre: "Barcelona Diagonal" }
-        ];
+        try {
+            const filiales = await filialController.getAllFiliales();
+            filialSelect.innerHTML = '';
 
-        filiales.forEach(f => {
-            const option = document.createElement('option');
-            option.value = f.id;
-            option.textContent = f.nombre;
-            filialSelect.appendChild(option);
-        });
+            if (filiales && filiales.length > 0) {
+                filiales.forEach(f => {
+                    const option = document.createElement('option');
+                    option.value = f.id;
+                    option.textContent = f.nombre;
+                    filialSelect.appendChild(option);
+                });
+            } else {
+                filialSelect.innerHTML = '<option value="">No hay sedes disponibles</option>';
+            }
 
-        if (previousValue) filialSelect.value = previousValue;
+            if (previousValue) {
+                filialSelect.value = previousValue;
+            }
+        } catch (error) {
+            filialSelect.innerHTML = '<option value="">Error al cargar sedes</option>';
+        }
     }
     delete filialSelect.dataset.pendingValue;
 }
 
 /**
- * Control de apertura de modal con bloqueo de scroll
+ * Apertura de modal
  */
-function openModal(id = null) {
+async function openModal(id = null) {
     const modal = document.getElementById('worker-modal');
     const form = document.getElementById('worker-form');
     const title = document.getElementById('modal-title');
@@ -175,7 +190,7 @@ function openModal(id = null) {
 
     form.reset();
     document.getElementById('w-id').value = "";
-    document.body.classList.add('modal-open'); // BLOQUEO CRÍTICO
+    document.body.classList.add('modal-open');
 
     if (id) {
         title.textContent = "Editar Trabajador";
@@ -195,41 +210,34 @@ function openModal(id = null) {
         document.getElementById('w-password').placeholder = "••••••••";
     }
     
-    updateFilialOptions();
+    // Esperamos a que las opciones se carguen
+    await updateFilialOptions();
     modal.classList.remove('hidden');
 }
 
 /**
- * Cierre de cualquier modal y liberación de scroll
+ * Cierre de modal
  */
 function closeModal() {
     document.getElementById('worker-modal')?.classList.add('hidden');
     document.getElementById('delete-confirm-modal')?.classList.add('hidden');
-    document.body.classList.remove('modal-open'); // LIBERACIÓN CRÍTICA
+    document.body.classList.remove('modal-open');
     workerIdToDelete = null;
 }
 
 /**
- * Guardar / Actualizar Trabajador
+ * Guardar datos
  */
 async function handleSave(e) {
     e.preventDefault();
     const form = e.target;
     
     const dniInput = document.getElementById('w-dni');
-    const emailInput = document.getElementById('w-email');
     const dniValue = dniInput.value.trim().toUpperCase();
-    const emailValue = emailInput.value.trim().toLowerCase();
     
-    // Validaciones básicas
     const dniRegex = /^[0-9]{8}[A-Z]$/;
     if (!dniRegex.test(dniValue)) {
-        showStatusFeedback("DNI inválido (Ej: 12345678Z)", "error");
-        return;
-    }
-
-    if (!emailValue.includes('@')) {
-        showStatusFeedback("Email corporativo inválido", "error");
+        showStatusFeedback("DNI inválido (12345678Z)", "error");
         return;
     }
 
@@ -237,7 +245,6 @@ async function handleSave(e) {
     const id = formData.get('id');
     const currentUser = JSON.parse(sessionStorage.getItem('user'));
 
-    // Limpieza de datos antes de enviar
     if (formData.get('rol') === 'administrador') {
         formData.set('id_filial', "");
     }
@@ -250,19 +257,19 @@ async function handleSave(e) {
             : await workerController.addWorker(formData);
 
         if (result.success) {
-            showStatusFeedback("Operación realizada con éxito", "success");
+            showStatusFeedback("Operación exitosa", "success");
             closeModal();
             await loadWorkers();
         } else {
             showStatusFeedback(result.message || "Error en la operación", "error");
         }
     } catch (error) {
-        showStatusFeedback("Error crítico de conexión", "error");
+        showStatusFeedback("Error de conexión", "error");
     }
 }
 
 /**
- * Preparar eliminación
+ * Lógica de borrado
  */
 function handleDelete(id, name) {
     workerIdToDelete = id;
@@ -276,35 +283,31 @@ function handleDelete(id, name) {
     }
 }
 
-/**
- * Ejecutar eliminación
- */
 async function executeDeletion() {
     if (!workerIdToDelete) return;
-
     try {
         const result = await workerController.deleteWorker(workerIdToDelete);
         if (result.success) {
-            showStatusFeedback("Trabajador eliminado", "success");
+            showStatusFeedback("Eliminado con éxito", "success");
             await loadWorkers();
         } else {
-            showStatusFeedback(result.message || "No se pudo eliminar", "error");
+            showStatusFeedback("Error al eliminar", "error");
         }
     } catch (error) {
-        showStatusFeedback("Error al conectar con el servidor", "error");
+        showStatusFeedback("Error de servidor", "error");
     } finally {
         closeModal();
     }
 }
 
 /**
- * Sistema de notificaciones visuales
+ * Toast Notifications
  */
 function showStatusFeedback(message, type) {
     const msgContainer = document.getElementById('profile-message');
     if (msgContainer) {
         msgContainer.textContent = message;
-        msgContainer.className = `fixed bottom-8 right-8 px-8 py-4 rounded-2xl text-white font-bold shadow-2xl transition-all duration-300 z-[10000] animate-fade-in ${
+        msgContainer.className = `fixed bottom-8 right-8 px-8 py-4 rounded-2xl text-white font-bold shadow-2xl transition-all duration-300 z-[10000] ${
             type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'
         }`;
         msgContainer.classList.remove('hidden');
