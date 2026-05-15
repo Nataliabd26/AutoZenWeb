@@ -3,12 +3,14 @@
  * Descripción: Controlador principal del Panel de Administración (SPA)
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
+import { FilialController } from '../../Controllers/FilialController.js'; // <--- IMPORTADO
 import { initWorkersManagement } from './management_workers.js';
 import { initManagementVehicles } from './management_vehicles.js';
 
 const workerController = new WorkerController();
+const filialController = new FilialController(); // <--- INSTANCIADO
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // 1. Validar sesión
     const userData = JSON.parse(sessionStorage.getItem('user'));
     
@@ -22,95 +24,62 @@ document.addEventListener('DOMContentLoaded', () => {
     
     fillProfileFields(userData);
 
-    // 2. Navegación SPA
+    // 2. CARGA DE FILIALES (Usando tu FilialController)
+    await loadGlobalFiliales();
+
+    // 3. Navegación SPA
     const navButtons = document.querySelectorAll('.nav-link');
     const profileSection = document.getElementById('section-perfil');
+    const vehicleSection = document.getElementById('section-vehiculos'); 
     const dynamicArea = document.getElementById('dynamic-content-area');
 
     navButtons.forEach(btn => {
         btn.addEventListener('click', async () => {
             const target = btn.dataset.section;
 
-            // Reset visual de botones
             navButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
-            // Limpieza de modales abiertos al cambiar de sección (Seguridad extra)
             document.body.classList.remove('modal-open');
 
-            if (target === 'perfil') {
-                dynamicArea.classList.remove('active');
-                profileSection.classList.add('active');
-            } else {
-                profileSection.classList.remove('active');
-                dynamicArea.classList.add('active');
+            // Reset de visibilidad
+            profileSection.classList.remove('active');
+            if (vehicleSection) vehicleSection.classList.remove('active');
+            dynamicArea.classList.remove('active');
 
-                switch (target) {
-                    case 'trabajadores':
-                        await loadDynamicSection('management_workers.html', initWorkersManagement);
-                        break;
-                    
-                    case 'vehiculos':
-                        await loadDynamicSection('management_vehicles.html', initManagementVehicles);
-                        break;
+            switch (target) {
+                case 'perfil':
+                    profileSection.classList.add('active');
+                    break;
+                
+                case 'vehiculos':
+                    if (vehicleSection) {
+                        vehicleSection.classList.add('active');
+                        await initManagementVehicles(); 
+                    }
+                    break;
 
-                    default:
-                        dynamicArea.innerHTML = `
-                            <div class="flex flex-col items-center justify-center h-64 text-slate-400">
-                                <i class="ri-tools-line text-5xl mb-4"></i>
-                                <p class="font-bold uppercase tracking-widest text-xs">Sección "${target}" en desarrollo</p>
-                            </div>`;
-                        break;
-                }
+                case 'trabajadores':
+                    dynamicArea.classList.add('active');
+                    await loadDynamicSection('management_workers.html', initWorkersManagement);
+                    break;
+
+                default:
+                    dynamicArea.classList.add('active');
+                    dynamicArea.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+                            <i class="ri-tools-line text-5xl mb-4"></i>
+                            <p class="font-bold uppercase tracking-widest text-xs">Sección "${target}" en desarrollo</p>
+                        </div>`;
+                    break;
             }
         });
     });
 
-    // 3. Edición de Perfil
-    const editBtn = document.getElementById('edit-profile-btn');
-    const inputsToEdit = [
-        document.getElementById('p-nombre'),
-        document.getElementById('p-apellidos'),
-        document.getElementById('p-password')
-    ];
-    
-    let isEditing = false;
+    // 4. Edición de Perfil
+    setupProfileEdition();
 
-    if (editBtn) {
-        editBtn.addEventListener('click', async () => {
-            if (!isEditing) {
-                isEditing = true;
-                editBtn.innerHTML = '<i class="ri-save-line mr-2"></i>Guardar Cambios';
-                editBtn.classList.replace('bg-lila-custom', 'bg-indigo-600');
-                editBtn.classList.add('text-white');
-                
-                inputsToEdit.forEach(input => {
-                    if(input) {
-                        input.removeAttribute('readonly');
-                        input.classList.add('edit-mode');
-                    }
-                });
-                if(inputsToEdit[0]) inputsToEdit[0].focus();
-            } else {
-                const success = await saveProfileChanges(inputsToEdit);
-                if (success) {
-                    isEditing = false;
-                    editBtn.innerHTML = '<i class="ri-edit-line mr-2"></i>Editar Perfil';
-                    editBtn.classList.replace('bg-indigo-600', 'bg-lila-custom');
-                    editBtn.classList.remove('text-white');
-                    
-                    inputsToEdit.forEach(input => {
-                        if(input) {
-                            input.setAttribute('readonly', true);
-                            input.classList.remove('edit-mode');
-                        }
-                    });
-                }
-            }
-        });
-    }
-
-    // 4. Logout
+    // 5. Logout
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
@@ -119,6 +88,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+/**
+ * Rellena todos los selectores de filiales del HTML usando el FilialController
+ */
+async function loadGlobalFiliales() {
+    try {
+        const filiales = await filialController.getAllFiliales();
+        
+        const selectFiltro = document.getElementById('filter-filial');
+        const selectModalWorker = document.getElementById('w-id_filial');
+        const selectModalVehicle = document.getElementById('v-ciudad');
+
+        if (filiales && Array.isArray(filiales)) {
+            const optionsHtml = filiales.map(f => 
+                `<option value="${f.ID}">${f.Nombre}</option>`
+            ).join('');
+
+            // Inyectamos en los 3 sitios clave
+            if (selectFiltro) selectFiltro.innerHTML = '<option value="all">Todas las sedes</option>' + optionsHtml;
+            if (selectModalWorker) selectModalWorker.innerHTML = optionsHtml;
+            if (selectModalVehicle) selectModalVehicle.innerHTML = optionsHtml;
+        }
+    } catch (error) {
+        console.error("Error al poblar selectores de filiales:", error);
+    }
+}
 
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
@@ -134,7 +129,6 @@ async function loadDynamicSection(htmlFileName, initFunction) {
         if (!response.ok) throw new Error("Error en la carga de la sección");
         const html = await response.text();
         
-        // Inyectamos el HTML limpio (sin modales, pues ya están en el index)
         dynamicArea.innerHTML = html;
 
         if (initFunction) {
@@ -177,6 +171,51 @@ function fillProfileFields(user) {
     if (headerEmail) headerEmail.textContent = user.email || '';
     if (headerRol) headerRol.textContent = rolFormateado;
     if (headerFilial) headerFilial.textContent = user.id_filial ? `Filial ${user.id_filial}` : 'Sede Central';
+}
+
+function setupProfileEdition() {
+    const editBtn = document.getElementById('edit-profile-btn');
+    const inputsToEdit = [
+        document.getElementById('p-nombre'),
+        document.getElementById('p-apellidos'),
+        document.getElementById('p-password')
+    ];
+    
+    let isEditing = false;
+
+    if (editBtn) {
+        editBtn.addEventListener('click', async () => {
+            if (!isEditing) {
+                isEditing = true;
+                editBtn.innerHTML = '<i class="ri-save-line mr-2"></i>Guardar Cambios';
+                editBtn.classList.replace('bg-lila-custom', 'bg-indigo-600');
+                editBtn.classList.add('text-white');
+                
+                inputsToEdit.forEach(input => {
+                    if(input) {
+                        input.removeAttribute('readonly');
+                        input.classList.add('edit-mode');
+                    }
+                });
+                if(inputsToEdit[0]) inputsToEdit[0].focus();
+            } else {
+                const success = await saveProfileChanges(inputsToEdit);
+                if (success) {
+                    isEditing = false;
+                    editBtn.innerHTML = '<i class="ri-edit-line mr-2"></i>Editar Perfil';
+                    editBtn.classList.replace('bg-indigo-600', 'bg-lila-custom');
+                    editBtn.classList.remove('text-white');
+                    
+                    inputsToEdit.forEach(input => {
+                        if(input) {
+                            input.setAttribute('readonly', true);
+                            input.classList.remove('edit-mode');
+                        }
+                    });
+                }
+            }
+        });
+    }
 }
 
 async function saveProfileChanges(inputs) {

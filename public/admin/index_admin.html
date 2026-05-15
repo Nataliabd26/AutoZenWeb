@@ -72,12 +72,10 @@
             to { opacity: 1; transform: translateY(0); } 
         }
 
-        /* Estilo para los buscadores dinámicos */
-        .search-container {
-            transition: all 0.3s ease;
-        }
-        .search-container:focus-within {
-            transform: translateY(-2px);
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
         }
     </style>
 </head>
@@ -110,6 +108,7 @@
     </header>
 
     <main class="pt-32 pb-20 container mx-auto px-6">
+        
         <section id="section-perfil" class="admin-section active">
             <div class="max-w-4xl mx-auto animate-fade-in">
                 <div class="flex justify-between items-center mb-8 relative">
@@ -171,8 +170,45 @@
             </div>
         </section>
 
-        <section id="dynamic-content-area" class="admin-section">
-            </section>
+        <section id="section-vehiculos" class="admin-section">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
+                <div>
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight">Gestión de Flota</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                        </span>
+                        <p id="vehicle-count" class="text-slate-500 font-bold text-xs uppercase tracking-widest">Cargando inventario...</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <div class="relative">
+                        <select id="filter-filial" class="appearance-none bg-white border-none rounded-2xl pl-5 pr-10 py-3 text-sm font-bold shadow-sm hover:shadow-md focus:ring-2 focus:ring-indigo-100 outline-none cursor-pointer text-slate-600 transition-all">
+                            <option value="all">Todas las sedes</option>
+                        </select>
+                        <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                    </div>
+
+                    <button id="btn-open-vehicle-modal" class="bg-lila-custom text-slate-800 px-8 py-3.5 rounded-2xl font-black shadow-lg shadow-indigo-100 hover:-translate-y-1 hover:shadow-xl transition-all flex items-center gap-3">
+                        <div class="w-6 h-6 bg-indigo-600 rounded-lg flex items-center justify-center">
+                            <i class="ri-add-line text-white text-lg"></i>
+                        </div>
+                        Añadir Vehículo
+                    </button>
+                </div>
+            </div>
+
+            <div id="vehicles-grid" class="vehicles-grid">
+                <div class="col-span-full flex flex-col items-center justify-center py-20 opacity-20">
+                    <i class="ri-loader-4-line text-6xl animate-spin"></i>
+                    <p class="mt-4 font-bold tracking-widest">SINCRONIZANDO FLOTA...</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dynamic-content-area" class="admin-section"></section>
     </main>
 
     <footer class="footer-main pt-20 pb-10 bg-[#0f172a]">
@@ -185,16 +221,13 @@
                 <div>
                     <h4 class="text-white font-bold mb-6 uppercase tracking-widest text-[10px]">Ubicaciones</h4>
                     <ul class="space-y-2 text-slate-400 text-sm">
-                        <li>Madrid</li>
-                        <li>Barcelona</li>
-                        <li>Sevilla</li>
+                        <li>Madrid</li><li>Barcelona</li><li>Sevilla</li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="text-white font-bold mb-6 uppercase tracking-widest text-[10px]">Ayuda</h4>
                     <ul class="space-y-2 text-slate-400 text-sm">
-                        <li>Preguntas Frecuentes</li>
-                        <li>Contacto Soporte</li>
+                        <li>Preguntas Frecuentes</li><li>Contacto Soporte</li>
                     </ul>
                 </div>
                 <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
@@ -278,9 +311,7 @@
                 <i class="ri-delete-bin-7-line text-3xl"></i>
             </div>
             <h3 class="text-2xl font-black text-slate-800 mb-2">Eliminar trabajador</h3>
-            <p class="text-slate-500 mb-8 leading-relaxed">
-                ¿Estás seguro de que quieres eliminar a <span id="delete-worker-name" class="font-bold text-slate-700"></span>?
-            </p>
+            <p class="text-slate-500 mb-8 leading-relaxed">¿Estás seguro de que quieres eliminar a <span id="delete-worker-name" class="font-bold text-slate-700"></span>?</p>
             <div class="flex gap-4">
                 <button id="btn-cancel-delete" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl transition-all">Cancelar</button>
                 <button id="btn-confirm-delete" class="flex-1 py-4 bg-red-500 text-white font-bold rounded-2xl shadow-lg hover:bg-red-600 transition-all">Eliminar</button>
@@ -325,13 +356,15 @@
                                 <option value="Automático">Automático</option>
                             </select>
                         </div>
+                        <input type="text" name="matricula" placeholder="Matrícula" required class="input-style bg-slate-50 w-full uppercase">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <input type="number" name="kilometros" placeholder="Km" class="input-style bg-slate-50">
                     <input type="number" name="precio" placeholder="Precio/Día" required class="input-style bg-slate-50">
                     <input type="number" name="plazas" value="5" class="input-style bg-slate-50">
-                    <select id="v-ciudad" name="ciudad" class="input-style bg-slate-50"></select>
+                    <select id="v-ciudad" name="id_filial" class="input-style bg-slate-50">
+                        </select>
                 </div>
                 <div class="pt-4 flex gap-4">
                     <button type="button" id="btn-cancel-v-modal" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">Descartar</button>

@@ -15,11 +15,12 @@ export async function initManagementVehicles() {
     const placeholder = document.getElementById('v-placeholder');
     
     const btnOpen = document.getElementById('btn-open-vehicle-modal');
-    const searchInput = document.getElementById('vehicle-search'); // Nuevo Buscador
-    const filterFilial = document.getElementById('filter-vehicle-filial'); // ID corregido según index_admin.html
+    // IMPORTANTE: IDs sincronizados con index_admin.html
+    const searchInput = document.getElementById('vehicle-search'); 
+    const filterFilial = document.getElementById('filter-filial'); 
 
     // --- Estado de la aplicación ---
-    let allVehicles = []; // Almacén global para permitir filtrado sin re-consultar la API
+    let allVehicles = []; 
     let vehicleIdToDelete = null;
 
     /**
@@ -27,9 +28,8 @@ export async function initManagementVehicles() {
      */
     const openM = (targetModal) => {
         if (!targetModal) return;
-        targetModal.classList.add('active'); // Usamos .active según tu CSS de index_admin
+        targetModal.classList.add('active'); 
         document.body.classList.add('modal-open');
-        
         const content = targetModal.querySelector('.modal-content');
         if (content) content.scrollTop = 0;
     };
@@ -45,62 +45,61 @@ export async function initManagementVehicles() {
      */
     const loadData = async () => {
         try {
-            // Cargar Filiales para los Selects
-            const resFiliales = await fetch('../../api/routes/filiales/getFiliales.php');
-            const data = await resFiliales.json();
-            const listaFiliales = data.filiales || [];
-            
-            const citySelect = document.getElementById('v-ciudad');
-            
-            if (listaFiliales.length > 0) {
-                const cityOptions = listaFiliales.map(f => `<option value="${f.Ciudad}">${f.Ciudad}</option>`).join('');
-                
-                if (citySelect) {
-                    citySelect.innerHTML = '<option value="">Seleccionar Sede/Ciudad</option>' + cityOptions;
-                }
-                if (filterFilial) {
-                    filterFilial.innerHTML = '<option value="all">Todas las sedes</option>' + cityOptions;
-                }
-            }
-            // Cargar Vehículos por primera vez
+            // Cargamos vehículos directamente
             await loadVehicles();
+            
+            // Los selectores de filiales ya se cargan en admin_main.js de forma global,
+            // pero nos aseguramos de que el listener de filtrado esté activo.
         } catch (error) {
-            console.error("Error al cargar sedes:", error);
+            console.error("Error en la carga inicial:", error);
         }
     };
 
     const loadVehicles = async () => {
-        try {
-            const res = await fetch('../../api/routes/vehiculos/getVehicle.php');
-            const data = await res.json();
-            if (data.success) {
-                allVehicles = data.vehiculos; // Guardamos en el estado global
-                applyFilters(); // Aplicamos filtros iniciales (all)
-            }
-        } catch (error) {
-            console.error("Error al cargar vehículos:", error);
+    try {
+        const res = await fetch('../../api/routes/vehiculos/getVehicle.php');
+        const data = await res.json();
+        if (data.success) {
+            allVehicles = data.vehiculos; 
+            // Forzamos el renderizado inicial
+            renderVehicles(allVehicles); 
         }
+    } catch (error) {
+        console.error("Error al cargar vehículos:", error);
+    }
     };
 
     /**
      * 2. Lógica de Filtrado Combinado (Buscador + Sede)
      */
     const applyFilters = () => {
-        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        const selectedCity = filterFilial ? filterFilial.value : 'all';
+    const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const selectedFilialId = filterFilial ? filterFilial.value : 'all';
 
-        const filtered = allVehicles.filter(v => {
-            const matchesSearch = 
-                v.Marca.toLowerCase().includes(searchTerm) || 
-                v.Modelo.toLowerCase().includes(searchTerm) ||
-                (v.Matricula && v.Matricula.toLowerCase().includes(searchTerm)); // Por si añades matrícula
-            
-            const matchesCity = (selectedCity === 'all' || v.Ciudad === selectedCity);
+    // Mapeo manual para vincular IDs de tu SQL con las Ciudades de la tabla Vehiculos
+    const idToCity = {
+        "1": "Madrid",
+        "2": "Barcelona",
+        "3": "Sevilla"
+    };
 
-            return matchesSearch && matchesCity;
-        });
+    const filtered = allVehicles.filter(v => {
+        // 1. Filtro de búsqueda por texto
+        const matchesSearch = 
+            v.Marca.toLowerCase().includes(searchTerm) || 
+            v.Modelo.toLowerCase().includes(searchTerm);
 
-        renderVehicles(filtered);
+        // 2. Filtro por Sede (Traducción de ID a Ciudad)
+        let matchesCity = true;
+        if (selectedFilialId !== 'all') {
+            const ciudadObjetivo = idToCity[selectedFilialId];
+            matchesCity = (v.Ciudad === ciudadObjetivo);
+        }
+
+        return matchesSearch && matchesCity;
+    });
+
+    renderVehicles(filtered);
     };
 
     /**
@@ -142,7 +141,7 @@ export async function initManagementVehicles() {
                     <div class="mb-4">
                         <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest bg-indigo-50 px-3 py-1 rounded-full">${v.Transmision}</span>
                         <h4 class="text-xl font-black text-slate-800 mt-2">${v.Marca} ${v.Modelo}</h4>
-                        <p class="text-slate-400 text-xs font-bold mt-1 uppercase tracking-wide"><i class="ri-map-pin-2-line"></i> ${v.Ciudad}</p>
+                        <p class="text-slate-400 text-xs font-bold mt-1 uppercase tracking-wide"><i class="ri-map-pin-2-line"></i> ${v.Ciudad || 'Sede Central'}</p>
                     </div>
                     <div class="mt-auto pt-5 border-t border-slate-50 flex justify-between items-center">
                         <div class="flex flex-col">
@@ -164,14 +163,9 @@ export async function initManagementVehicles() {
     /**
      * 4. Listeners de Eventos
      */
-    
-    // Evento del Buscador
     searchInput?.addEventListener('input', applyFilters);
-
-    // Evento del Filtro de Filial
     filterFilial?.addEventListener('change', applyFilters);
 
-    // Botón añadir nuevo
     if (btnOpen) {
         btnOpen.onclick = () => {
             if (form) form.reset();
@@ -206,29 +200,15 @@ export async function initManagementVehicles() {
     if (form) {
         form.onsubmit = async (e) => {
             e.preventDefault();
-            const processedData = new FormData(form);
+            const formData = new FormData(form);
             const id = document.getElementById('v-id').value;
-
-            // Ajuste de nombres de campos para el backend (mapeo con tus variables v-...)
-            const finalData = new FormData();
-            finalData.append('id', id);
-            finalData.append('v-marca', processedData.get('marca'));
-            finalData.append('v-modelo', processedData.get('modelo'));
-            finalData.append('v-ano', processedData.get('ano'));
-            finalData.append('v-kilometros', processedData.get('kilometros'));
-            finalData.append('v-precio', processedData.get('precio'));
-            finalData.append('v-ciudad', processedData.get('ciudad'));
-            finalData.append('v-plazas', processedData.get('plazas'));
-            finalData.append('v-transmision', processedData.get('transmision'));
-            
-            if (imgInput.files[0]) finalData.append('v-imagen', imgInput.files[0]);
 
             const url = (id && id.trim() !== "") 
                 ? '../../api/routes/vehiculos/editVehicleWithImage.php' 
                 : '../../api/routes/vehiculos/addVehicleWithImage.php';
 
             try {
-                const res = await fetch(url, { method: 'POST', body: finalData });
+                const res = await fetch(url, { method: 'POST', body: formData });
                 const result = await res.json();
                 if (result.success) {
                     closeM();
@@ -241,21 +221,23 @@ export async function initManagementVehicles() {
     }
 
     /**
-     * 6. Funciones Globales (Edit / Delete)
+     * 6. Funciones Globales
      */
     window.editVehicle = async (id) => {
-        const v = allVehicles.find(item => item.ID == id);
-        if (v && form) {
-            document.getElementById('v-modal-title').textContent = 'Editar Vehículo';
-            document.getElementById('v-id').value = v.ID;
-            form.querySelector('[name="marca"]').value = v.Marca;
-            form.querySelector('[name="modelo"]').value = v.Modelo;
-            form.querySelector('[name="ano"]').value = v.Ano;
-            form.querySelector('[name="precio"]').value = v.Precio;
-            form.querySelector('[name="ciudad"]').value = v.Ciudad;
-            form.querySelector('[name="plazas"]').value = v.Plazas;
-            form.querySelector('[name="transmision"]').value = v.Transmision;
-            form.querySelector('[name="kilometros"]').value = v.Kilometros;
+    const v = allVehicles.find(item => item.ID == id);
+    if (v && form) {
+        document.getElementById('v-modal-title').textContent = 'Editar Vehículo';
+        document.getElementById('v-id').value = v.ID;
+        
+        form.querySelector('[name="marca"]').value = v.Marca;
+        form.querySelector('[name="modelo"]').value = v.Modelo;
+        form.querySelector('[name="ano"]').value = v.Ano;
+        form.querySelector('[name="precio"]').value = v.Precio;
+        form.querySelector('[name="id_filial"]').value = v.id_filial || v.ID_Filial; // Sincronizado con el select v-ciudad
+        form.querySelector('[name="plazas"]').value = v.Plazas;
+        form.querySelector('[name="transmision"]').value = v.Transmision;
+        form.querySelector('[name="kilometros"]').value = v.Kilometros;
+        form.querySelector('[name="matricula"]').value = v.Matricula || '';
             
             if (preview) {
                 preview.src = v.imagenRuta;
@@ -291,6 +273,5 @@ export async function initManagementVehicles() {
         } catch (error) { console.error("Error al borrar:", error); }
     });
 
-    // Inicio
     loadData();
 }
