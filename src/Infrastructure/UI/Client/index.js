@@ -73,8 +73,8 @@ function renderNavbar(user) {
         userMenu.classList.add('hidden');
         authNav.innerHTML = `
             <div class="flex items-center gap-2">
-                <a href="login.html" class="btn-auth-custom">Entrar</a>
-                <a href="signup.html" class="btn-auth-custom">Registro</a>
+                <a href="../login.html" class="btn-auth-custom">Entrar</a>
+                <a href="../signup.html" class="btn-auth-custom">Registro</a>
             </div>
         `;
     }

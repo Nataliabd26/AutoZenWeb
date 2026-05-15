@@ -1,7 +1,6 @@
 /**
  * src/Infrastructure/UI/Client/mis_reservas.js
  * Orquestador lógico de la vista de reservas del usuario.
- * Gestiona: Carga de datos, Renderizado dinámico, Rutas de imágenes y Sesión.
  */
 
 import { UserController } from '../../Controllers/UserController.js';
@@ -9,6 +8,12 @@ import { ReservationRepository } from '../../Repositories/ReservationRepository.
 
 const userController = new UserController();
 const reservationRepository = new ReservationRepository();
+
+/**
+ * CONFIGURACIÓN DE RUTA ABSOLUTA (Sincronizado con index.js)
+ * Esto evita errores de niveles de carpetas en XAMPP.
+ */
+const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
 async function initMisReservas() {
     // 1. GESTIÓN DE SESIÓN Y ELEMENTOS BASE
@@ -32,7 +37,7 @@ async function initMisReservas() {
         // 2. OBTENCIÓN DE DATOS
         const reservas = await reservationRepository.getByUserId(user.id);
         
-        // Limpiamos el loader inicial de la vista
+        // Limpiamos el loader inicial
         container.innerHTML = ''; 
 
         if (Array.isArray(reservas) && reservas.length > 0) {
@@ -43,23 +48,27 @@ async function initMisReservas() {
 
                 // Bloque de Imagen
                 const imgContainer = document.createElement('div');
-                imgContainer.className = "w-32 h-24 sm:w-40 sm:h-28 flex-shrink-0 overflow-hidden rounded-[1.5rem] bg-slate-50";
+                imgContainer.className = "w-32 h-24 sm:w-40 sm:h-28 flex-shrink-0 overflow-hidden rounded-[1.5rem] bg-slate-50 flex items-center justify-center";
                 
                 const img = document.createElement('img');
                 img.className = "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700";
                 
-                // Configuración de rutas absolutas para evitar errores 404 en XAMPP
-                const baseImgPath = '/AutoZenWeb/AutoZenWeb/public/vehicles_images/';
-                const defaultImg = baseImgPath + 'car.png';
-
-                // Asignación de fuente de imagen con fallback
-                const nombreArchivo = res.imagenRuta || res.Imagen || 'car.png';
-                img.src = baseImgPath + nombreArchivo;
+                /**
+                 * ASIGNACIÓN DE IMAGEN CON RUTA ABSOLUTA
+                 * Extraemos solo el nombre del archivo (ej: 'ford_mondeo.jpg')
+                 */
+                const nombreEnBD = res.imagenRuta || res.Imagen || 'car.png';
+                const fileName = nombreEnBD.split(/[\\/]/).pop();
+                
+                img.src = BASE_IMG_URL + fileName;
                 img.alt = res.MarcaModelo || "Vehículo AutoZen";
 
-                img.onerror = () => { 
-                    if (img.src !== window.location.origin + defaultImg) {
-                        img.src = defaultImg; 
+                // Fallback si la imagen no existe en el servidor
+                img.onerror = function() {
+                    if (!this.src.includes('logo.png')) {
+                        this.src = '../assets/img/logo.png';
+                        this.classList.remove('object-cover');
+                        this.classList.add('object-contain', 'p-4', 'opacity-30');
                     }
                 };
                 
@@ -71,7 +80,9 @@ async function initMisReservas() {
 
                 const title = document.createElement('h3');
                 title.className = "font-black text-xl text-slate-900 group-hover:text-marine transition-colors";
-                title.textContent = res.MarcaModelo;
+                
+                // Priorizamos el nombre completo si el JOIN lo trae, si no lo montamos
+                title.textContent = res.MarcaModelo || `${res.Marca} ${res.Modelo}`;
 
                 const dates = document.createElement('p');
                 dates.className = "text-sm text-slate-400 font-bold mt-1";
@@ -82,14 +93,14 @@ async function initMisReservas() {
                 // Bloque de Botón Detalle
                 const btnContainer = document.createElement('div');
                 const btn = document.createElement('button');
-                btn.className = "btn-ver-detalle"; // Clase definida en mis_reservas.css
+                btn.className = "btn-ver-detalle"; 
                 btn.textContent = "Ver Detalle";
                 
                 btn.addEventListener('click', () => {
-                    // Preparamos el estado para el justificante
+                    // Guardamos el objeto reserva para el justificante
                     sessionStorage.setItem('reservaProvisional', JSON.stringify({
                         ...res,
-                        VehiculoNombre: res.MarcaModelo,
+                        VehiculoNombre: res.MarcaModelo || `${res.Marca} ${res.Modelo}`,
                         ImporteTotal: res.ImporteTotal || res.precio_total || 0
                     }));
                     sessionStorage.setItem('modoConsulta', 'true');
@@ -103,7 +114,7 @@ async function initMisReservas() {
                 container.appendChild(card);
             });
         } else {
-            // 4. ESTADO VACÍO (Generado mediante DOM)
+            // 4. ESTADO VACÍO
             const emptyState = document.createElement('div');
             emptyState.className = "text-center py-20 animate-up";
             
@@ -117,7 +128,7 @@ async function initMisReservas() {
             
             const btnExplore = document.createElement('a');
             btnExplore.href = "index.html";
-            btnExplore.className = "text-marine font-black underline mt-4 inline-block";
+            btnExplore.className = "text-marine font-black underline mt-4 inline-block hover:text-blue-600 transition-colors";
             btnExplore.textContent = "Explorar catálogo";
 
             emptyState.append(emptyIcon, emptyText, btnExplore);
@@ -125,9 +136,16 @@ async function initMisReservas() {
         }
     } catch (error) {
         console.error("Fallo en la carga de reservas:", error);
-        container.innerHTML = '<p class="text-center py-20 text-red-400 font-bold">Error de conexión con el servidor.</p>';
+        if (container) {
+            container.innerHTML = `
+                <div class="text-center py-20">
+                    <i class="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
+                    <p class="text-slate-500 font-bold">No pudimos conectar con tus reservas.</p>
+                    <button onclick="location.reload()" class="mt-4 text-sm font-black text-marine underline uppercase tracking-widest">Reintentar</button>
+                </div>
+            `;
+        }
     }
 }
 
-// Inicialización
 document.addEventListener('DOMContentLoaded', initMisReservas);
