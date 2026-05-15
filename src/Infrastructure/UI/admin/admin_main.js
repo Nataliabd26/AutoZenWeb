@@ -7,6 +7,7 @@ import { FilialController } from '../../Controllers/FilialController.js';
 import { initWorkersManagement } from './management_workers.js';
 import { initManagementVehicles } from './management_vehicles.js';
 import { initManagementFiliales } from './management_filiales.js';
+import { initManagementReservas } from './management_reservas.js';
 
 const workerController = new WorkerController();
 const filialController = new FilialController();
@@ -68,6 +69,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 case 'filiales':
                     dynamicArea.classList.add('active');
                     await loadDynamicSection('management_filiales.html', initManagementFiliales);
+                    break;
+                
+                case 'reservas':
+                    dynamicArea.classList.add('active');
+                    await loadDynamicSection('management_reservas.html', initManagementReservas);
                     break;
 
                 default:

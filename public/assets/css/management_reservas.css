@@ -1,0 +1,149 @@
+/**
+ * Estilos Dedicados - Gestión de Reservas AutoZen
+ */
+
+.reservas-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Tarjeta de Reserva */
+.reserva-card {
+    background: #ffffff;
+    border-radius: 2.5rem;
+    padding: 1.75rem;
+    border: 1px solid #f8fafc;
+    box-shadow: 0 10px 25px -5px rgba(241, 245, 249, 0.7);
+    position: relative;
+    display: flex;
+    flex-col;
+    height: 100%;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reserva-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px -10px rgba(99, 102, 241, 0.1);
+    border-color: #e2e8f0;
+}
+
+/* Acciones Flotantes */
+.reserva-actions {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.reserva-card:hover {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.btn-action-reserva {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.btn-action-reserva.delete {
+    background: #fff5f5;
+    color: #ef4444;
+}
+
+.btn-action-reserva.delete:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* Detalles del Vehículo */
+.reserva-vehicle-img {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: radial-gradient(circle, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 1.75rem;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Líneas de Información */
+.reserva-info-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.reserva-info-row i {
+    color: #94a3b8;
+    font-size: 1.15rem;
+}
+
+/* Bloque Usuario */
+.reserva-user-box {
+    background: #f8fafc;
+    border-radius: 1.5rem;
+    padding: 1rem;
+    border: 1px dashed #e2e8f0;
+}
+
+/* Filtro de Sede Superior */
+.reserva-select-filter {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 1.25rem;
+    padding: 0.75rem 2.5rem 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1e293b;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.reserva-select-filter:focus {
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Corrección de Visibilidad y Opacidad Inicial del Modal de Cancelación */
+#reserva-delete-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.4); /* Backdrop Slate translúcido */
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    transition: all 0.3s ease-in-out;
+}
+
+#reserva-delete-modal.active {
+    display: flex !important;
+}
+
+/* Forzar visualización fija y permanente de las acciones de la tarjeta en móviles o escritorio */
+.reserva-actions {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 30;
+}

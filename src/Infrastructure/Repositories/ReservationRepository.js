@@ -135,4 +135,22 @@ export class ReservationRepository {
     const response = await fetch(`${this.baseUrl}getOccupiedDates.php?vehiculoID=${vehiculoID}`);
     return await response.json();
     }
+
+    /**
+     * Obtiene todas las reservas de los vehículos pertenecientes a una filial específica.
+     * @param {number|string} idFilial - ID de la filial a consultar.
+     * @returns {Promise<Object>} Datos de la filial y su lista de reservas agrupadas.
+     */
+    async getByFilialId(idFilial) {
+        try {
+            const response = await fetch(`${this.baseUrl}getReservationsByFilial.php?id_filial=${idFilial}`);
+            if (!response.ok) {
+                throw new Error(`Error en el servidor: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            console.error("Error en ReservationRepository.getByFilialId:", error);
+            return { success: false, message: "No se pudieron cargar las reservas de esta filial." };
+        }
+    }
 }

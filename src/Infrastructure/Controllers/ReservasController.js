@@ -36,5 +36,29 @@ export class ReservasController {
      */
     async getOccupiedDates(vehiculoID) {
     return await this.repository.getOccupiedDates(vehiculoID);
-}
+    }
+
+    /*
+     * Obtiene las reservas vinculadas a una filial específica.
+     */
+    async getReservationsByFilial(idFilial) {
+        try {
+            return await this.repository.getByFilialId(idFilial);
+        } catch (error) {
+            console.error("Error en ReservasController (getByFilial):", error);
+            return { success: false, message: error.message };
+        }
+    }
+    
+    /*
+     * Elimina una reserva de manera permanente
+     */
+    async deleteReservation(reservaId) {
+        try {
+            return await this.repository.deleteReservation(reservaId);
+        } catch (error) {
+            console.error("Error en ReservasController (delete):", error);
+            return { success: false, message: error.message };
+        }
+    }
 }
