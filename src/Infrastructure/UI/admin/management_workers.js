@@ -7,13 +7,16 @@ const workerController = new WorkerController();
 let allWorkers = [];
 let workerIdToDelete = null; 
 
+/**
+ * Punto de entrada principal para la gestión de trabajadores
+ */
 export async function initWorkersManagement() {
     await loadWorkers();
     setupEventListeners();
 }
 
 /**
- * Carga los trabajadores desde la API y actualiza el contador
+ * Carga los trabajadores desde la API y actualiza la UI
  */
 async function loadWorkers() {
     try {
@@ -30,7 +33,7 @@ async function loadWorkers() {
 }
 
 /**
- * Renderiza la tabla de trabajadores con delegación de eventos preparada
+ * Renderiza la tabla de trabajadores
  */
 function renderTable(workers) {
     const tbody = document.getElementById('workers-table-body');
@@ -51,12 +54,12 @@ function renderTable(workers) {
             <td class="p-6">
                 <div>
                     <p class="font-bold text-slate-800">${w.nombre} ${w.apellidos}</p>
-                    <p class="text-xs text-slate-400">${w.email}</p>
+                    <p class="text-[11px] text-slate-400">${w.email}</p>
                 </div>
             </td>
             <td class="p-6 text-sm text-slate-500 font-medium">${w.dni || '---'}</td>
             <td class="p-6">
-                <span class="role-badge">
+                <span class="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-lg uppercase tracking-wider">
                     ${w.rol.replace('_', ' ')}
                 </span>
             </td>
@@ -76,10 +79,10 @@ function renderTable(workers) {
 }
 
 /**
- * Configuración de todos los escuchadores de eventos
+ * Configuración de eventos (Adaptado para SPA)
  */
 function setupEventListeners() {
-    // Buscador en tiempo real
+    // Buscador
     document.getElementById('worker-search')?.addEventListener('input', (e) => {
         const term = e.target.value.toLowerCase();
         const filtered = allWorkers.filter(w => 
@@ -88,13 +91,15 @@ function setupEventListeners() {
         renderTable(filtered);
     });
 
-    // Control de Modal Añadir/Editar
+    // Abrir modal añadir
     document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openModal());
-    ['btn-close-modal', 'btn-cancel-modal'].forEach(id => {
+
+    // Cerrar modales (Usa IDs presentes en index_admin.html)
+    ['btn-close-modal', 'btn-cancel-modal', 'btn-cancel-delete'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', closeModal);
     });
 
-    // Delegación de eventos para botones de acción en la tabla (Edit/Delete)
+    // Delegación de eventos en tabla
     document.getElementById('workers-table-body')?.addEventListener('click', (e) => {
         const editBtn = e.target.closest('.btn-edit');
         const deleteBtn = e.target.closest('.btn-delete');
@@ -103,17 +108,20 @@ function setupEventListeners() {
         if (deleteBtn) handleDelete(deleteBtn.dataset.deleteId, deleteBtn.dataset.name);
     });
 
-    // Eventos del Modal de Confirmación de Eliminación
-    document.getElementById('btn-cancel-delete')?.addEventListener('click', closeDeleteModal);
+    // Acciones finales
     document.getElementById('btn-confirm-delete')?.addEventListener('click', executeDeletion);
-
-    // Lógica interna del formulario
     document.getElementById('w-rol')?.addEventListener('change', updateFilialOptions);
-    document.getElementById('worker-form')?.addEventListener('submit', handleSave);
+    
+    // El formulario ahora está en el padre (index_admin.html)
+    const form = document.getElementById('worker-form');
+    if (form) {
+        form.onsubmit = handleSave; // Usamos onsubmit para evitar duplicidad de listeners al recargar sección
+    }
 }
 
-// --- LÓGICA DE FORMULARIO ---
-
+/**
+ * Lógica de filtrado de sedes según rol
+ */
 function updateFilialOptions() {
     const rolSelect = document.getElementById('w-rol');
     const filialSelect = document.getElementById('w-id_filial');
@@ -127,47 +135,47 @@ function updateFilialOptions() {
     if (selectedRol === 'administrador') {
         const option = document.createElement('option');
         option.value = "";
-        option.textContent = "Sede Central";
-        option.className = "bg-white text-slate-700 p-4";
+        option.textContent = "Sede Central (Global)";
         filialSelect.appendChild(option);
         filialSelect.value = "";
-        
         filialSelect.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
         filialSelect.style.pointerEvents = 'none';
     } else {
         filialSelect.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
         filialSelect.style.pointerEvents = 'auto';
         
+        // Simulación de filiales (Idealmente vendrían de una API)
         const filiales = [
-            { id: "1", nombre: "Filial Madrid" },
-            { id: "2", nombre: "Filial Barcelona" },
-            { id: "3", nombre: "Filial Sevilla" }
+            { id: "1", nombre: "Madrid Gran Vía" },
+            { id: "2", nombre: "Barcelona Diagonal" }
         ];
 
         filiales.forEach(f => {
             const option = document.createElement('option');
             option.value = f.id;
             option.textContent = f.nombre;
-            option.className = "bg-white text-slate-700 p-4";
             filialSelect.appendChild(option);
         });
 
-        if (previousValue && previousValue !== "") {
-            filialSelect.value = previousValue;
-        }
+        if (previousValue) filialSelect.value = previousValue;
     }
     delete filialSelect.dataset.pendingValue;
 }
 
+/**
+ * Control de apertura de modal con bloqueo de scroll
+ */
 function openModal(id = null) {
     const modal = document.getElementById('worker-modal');
     const form = document.getElementById('worker-form');
     const title = document.getElementById('modal-title');
     const filialSelect = document.getElementById('w-id_filial');
     
+    if (!modal || !form) return;
+
     form.reset();
     document.getElementById('w-id').value = "";
-    form.querySelectorAll('input').forEach(i => i.classList.remove('ring-2', 'ring-red-500', 'border-red-500'));
+    document.body.classList.add('modal-open'); // BLOQUEO CRÍTICO
 
     if (id) {
         title.textContent = "Editar Trabajador";
@@ -180,7 +188,7 @@ function openModal(id = null) {
             document.getElementById('w-dni').value = worker.dni || "";
             document.getElementById('w-rol').value = worker.rol;
             filialSelect.dataset.pendingValue = worker.id_filial || "";
-            document.getElementById('w-password').placeholder = "Dejar en blanco para mantener actual";
+            document.getElementById('w-password').placeholder = "Dejar en blanco para no cambiar";
         }
     } else {
         title.textContent = "Añadir Trabajador";
@@ -191,12 +199,19 @@ function openModal(id = null) {
     modal.classList.remove('hidden');
 }
 
+/**
+ * Cierre de cualquier modal y liberación de scroll
+ */
 function closeModal() {
-    document.getElementById('worker-modal').classList.add('hidden');
+    document.getElementById('worker-modal')?.classList.add('hidden');
+    document.getElementById('delete-confirm-modal')?.classList.add('hidden');
+    document.body.classList.remove('modal-open'); // LIBERACIÓN CRÍTICA
+    workerIdToDelete = null;
 }
 
-// --- PERSISTENCIA DE DATOS ---
-
+/**
+ * Guardar / Actualizar Trabajador
+ */
 async function handleSave(e) {
     e.preventDefault();
     const form = e.target;
@@ -206,38 +221,27 @@ async function handleSave(e) {
     const dniValue = dniInput.value.trim().toUpperCase();
     const emailValue = emailInput.value.trim().toLowerCase();
     
+    // Validaciones básicas
     const dniRegex = /^[0-9]{8}[A-Z]$/;
-    const emailValido = emailValue.endsWith('@gmail.com');
-
-    let hasError = false;
-
     if (!dniRegex.test(dniValue)) {
-        dniInput.classList.add('ring-2', 'ring-red-500', 'border-red-500');
-        hasError = true;
-    } else {
-        dniInput.classList.remove('ring-2', 'ring-red-500', 'border-red-500');
+        showStatusFeedback("DNI inválido (Ej: 12345678Z)", "error");
+        return;
     }
 
-    if (!emailValido) {
-        emailInput.classList.add('ring-2', 'ring-red-500', 'border-red-500');
-        hasError = true;
-    } else {
-        emailInput.classList.remove('ring-2', 'ring-red-500', 'border-red-500');
-    }
-
-    if (hasError) {
-        showStatusFeedback("Datos inválidos, revise el formulario", "error");
-        return; 
+    if (!emailValue.includes('@')) {
+        showStatusFeedback("Email corporativo inválido", "error");
+        return;
     }
 
     const formData = new FormData(form);
-    if (document.getElementById('w-rol').value === 'administrador') {
-        formData.set('id_filial', "");
-    }
-
     const id = formData.get('id');
     const currentUser = JSON.parse(sessionStorage.getItem('user'));
-    formData.append('rol_solicitante', currentUser.rol);
+
+    // Limpieza de datos antes de enviar
+    if (formData.get('rol') === 'administrador') {
+        formData.set('id_filial', "");
+    }
+    formData.append('rol_solicitante', currentUser?.rol || 'administrador');
     formData.set('dni', dniValue);
 
     try {
@@ -246,64 +250,64 @@ async function handleSave(e) {
             : await workerController.addWorker(formData);
 
         if (result.success) {
-            showStatusFeedback("Cambios guardados con éxito", "success");
+            showStatusFeedback("Operación realizada con éxito", "success");
             closeModal();
-            form.reset();
             await loadWorkers();
         } else {
-            showStatusFeedback(result.message || "Error al procesar la solicitud", "error");
+            showStatusFeedback(result.message || "Error en la operación", "error");
         }
     } catch (error) {
-        showStatusFeedback("Error de servidor", "error");
+        showStatusFeedback("Error crítico de conexión", "error");
     }
 }
 
-// --- ELIMINACIÓN ---
-
+/**
+ * Preparar eliminación
+ */
 function handleDelete(id, name) {
     workerIdToDelete = id;
     const nameEl = document.getElementById('delete-worker-name');
     if (nameEl) nameEl.textContent = name;
     
     const deleteModal = document.getElementById('delete-confirm-modal');
-    if (deleteModal) deleteModal.classList.remove('hidden');
+    if (deleteModal) {
+        document.body.classList.add('modal-open');
+        deleteModal.classList.remove('hidden');
+    }
 }
 
-function closeDeleteModal() {
-    document.getElementById('delete-confirm-modal').classList.add('hidden');
-    workerIdToDelete = null;
-}
-
+/**
+ * Ejecutar eliminación
+ */
 async function executeDeletion() {
     if (!workerIdToDelete) return;
 
     try {
         const result = await workerController.deleteWorker(workerIdToDelete);
         if (result.success) {
-            showStatusFeedback("Trabajador eliminado con éxito", "success");
+            showStatusFeedback("Trabajador eliminado", "success");
             await loadWorkers();
         } else {
             showStatusFeedback(result.message || "No se pudo eliminar", "error");
         }
     } catch (error) {
-        showStatusFeedback("Error de conexión al eliminar", "error");
+        showStatusFeedback("Error al conectar con el servidor", "error");
     } finally {
-        closeDeleteModal();
+        closeModal();
     }
 }
 
-// --- SISTEMA DE FEEDBACK (TOAST) ---
-
+/**
+ * Sistema de notificaciones visuales
+ */
 function showStatusFeedback(message, type) {
     const msgContainer = document.getElementById('profile-message');
     if (msgContainer) {
         msgContainer.textContent = message;
-        msgContainer.className = `fixed bottom-5 right-5 px-6 py-3 rounded-2xl text-white font-bold shadow-2xl transition-all duration-300 z-[300] ${
-            type === 'success' ? 'bg-green-500' : 'bg-red-500'
+        msgContainer.className = `fixed bottom-8 right-8 px-8 py-4 rounded-2xl text-white font-bold shadow-2xl transition-all duration-300 z-[10000] animate-fade-in ${
+            type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'
         }`;
         msgContainer.classList.remove('hidden');
-        setTimeout(() => msgContainer.classList.add('hidden'), 4000);
-    } else {
-        alert(message);
+        setTimeout(() => msgContainer.classList.add('hidden'), 3500);
     }
 }
