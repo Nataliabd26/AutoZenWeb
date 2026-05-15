@@ -1,7 +1,7 @@
 /**
  * Ubicación: src/Infrastructure/UI/Admin/management_vehicles.js
  * Lógica para la gestión de flota con buscador y filtros en tiempo real.
- * ACTUALIZADO: Rutas dinámicas y corrección de parámetros de borrado.
+ * ACTUALIZADO: Rutas dinámicas, corrección de borrado y consistencia de nombres de filiales.
  */
 
 // URL base absoluta para evitar fallos de rutas relativas en la SPA
@@ -62,15 +62,19 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 2. Lógica de Filtrado Combinado
+     * 2. Lógica de Filtrado Combinado (CORREGIDO PARA FILIALES)
      */
     const applyFilters = () => {
         const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
         const selectedFilialSelect = filterFilial;
         
         let ciudadSeleccionada = "";
-        if (selectedFilialSelect && selectedFilialSelect.value !== 'all') {
-            ciudadSeleccionada = selectedFilialSelect.options[selectedFilialSelect.selectedIndex].text.toLowerCase();
+        if (selectedFilialSelect && selectedFilialSelect.value !== 'all' && selectedFilialSelect.selectedIndex !== -1) {
+            // Limpiamos "Filial " para buscar solo por "Barcelona", "Madrid", etc.
+            ciudadSeleccionada = selectedFilialSelect.options[selectedFilialSelect.selectedIndex].text
+                .replace(/Filial\s+/i, '')
+                .toLowerCase()
+                .trim();
         }
 
         const filtered = allVehicles.filter(v => {
@@ -200,9 +204,16 @@ export async function initManagementVehicles() {
             const formData = new FormData(form);
     
             const ciudadSelect = document.getElementById('v-ciudad');
-            if (ciudadSelect) {
-                const ciudadTexto = ciudadSelect.options[ciudadSelect.selectedIndex].text;
+            // VALIDACIÓN MEJORADA: Comprobar que realmente haya una opción seleccionada
+            if (ciudadSelect && ciudadSelect.selectedIndex !== -1 && ciudadSelect.value !== '') {
+                // Limpiamos el texto para guardar "Barcelona" en lugar de "Filial Barcelona"
+                const ciudadTexto = ciudadSelect.options[ciudadSelect.selectedIndex].text
+                    .replace(/Filial\s+/i, '')
+                    .trim();
                 formData.set('ciudad', ciudadTexto); 
+            } else {
+                alert("Por favor, selecciona una Sede / Ciudad válida.");
+                return;
             }
 
             const id = document.getElementById('v-id').value;
@@ -219,7 +230,7 @@ export async function initManagementVehicles() {
                     await loadVehicles();
                     alert("¡Vehículo guardado correctamente!");
                 } else {
-                    alert("Error: " + result.message);
+                    alert("Error del servidor: " + result.message);
                 }
             } catch (error) { 
                 console.error("Error al guardar:", error); 
@@ -248,7 +259,9 @@ export async function initManagementVehicles() {
             const ciudadSelect = document.getElementById('v-ciudad');
             if (ciudadSelect) {
                 Array.from(ciudadSelect.options).forEach(opt => {
-                    if (opt.text === v.Ciudad) opt.selected = true;
+                    // Normalizamos el texto de la opción para comparar con la base de datos
+                    const optTextoLimpio = opt.text.replace(/Filial\s+/i, '').trim();
+                    if (optTextoLimpio === v.Ciudad) opt.selected = true;
                 });
             }
             
