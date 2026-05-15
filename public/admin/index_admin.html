@@ -24,8 +24,9 @@
         .bg-pastel-blue { background-color: #e0f2fe; }
         .bg-lila-custom { background-color: #e6e6fa !important; color: #1e293b !important; }
         
-        /* --- SISTEMA GLOBAL DE MODALES --- */
-        #worker-modal, #delete-confirm-modal, #vehicle-modal, #delete-modal {
+        /* --- SISTEMA GLOBAL DE MODALES (Para SPA) --- */
+        #worker-modal, #delete-confirm-modal, 
+        #vehicle-modal, #delete-modal {
             background-color: rgba(15, 23, 42, 0.7) !important;
             backdrop-filter: blur(8px) !important;
             position: fixed !important;
@@ -37,11 +38,12 @@
             padding: 1rem;
         }
 
-        /* Activación de modales */
+        /* Activación de modales por ID o por clase active */
         #worker-modal:not(.hidden), 
         #delete-confirm-modal:not(.hidden),
         #vehicle-modal.active,
-        #delete-modal.active {
+        #delete-modal.active,
+        .modal-custom.active {
             display: flex !important;
         }
 
@@ -52,7 +54,6 @@
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
-            border: 1px solid rgba(255,255,255,0.1);
         }
 
         body.modal-open { overflow: hidden; }
@@ -61,7 +62,6 @@
             background-color: white !important;
             box-shadow: 0 0 0 2px #6366f1 !important;
             outline: none;
-            color: #1e293b !important;
         }
 
         .animate-fade-in {
@@ -70,12 +70,6 @@
         @keyframes fadeIn { 
             from { opacity: 0; transform: translateY(10px); } 
             to { opacity: 1; transform: translateY(0); } 
-        }
-
-        .vehicles-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 2rem;
         }
     </style>
 </head>
@@ -170,45 +164,8 @@
             </div>
         </section>
 
-        <section id="section-vehiculos" class="admin-section">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
-                <div>
-                    <h2 class="text-4xl font-black text-slate-800 tracking-tight">Gestión de Flota</h2>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-                        </span>
-                        <p id="vehicle-count" class="text-slate-500 font-bold text-xs uppercase tracking-widest">Cargando inventario...</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-4">
-                    <div class="relative">
-                        <select id="filter-filial" class="appearance-none bg-white border-none rounded-2xl pl-5 pr-10 py-3 text-sm font-bold shadow-sm hover:shadow-md focus:ring-2 focus:ring-indigo-100 outline-none cursor-pointer text-slate-600 transition-all">
-                            <option value="all">Todas las sedes</option>
-                        </select>
-                        <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
-                    </div>
-
-                    <button id="btn-open-vehicle-modal" class="bg-lila-custom text-slate-800 px-8 py-3.5 rounded-2xl font-black shadow-lg shadow-indigo-100 hover:-translate-y-1 hover:shadow-xl transition-all flex items-center gap-3">
-                        <div class="w-6 h-6 bg-indigo-600 rounded-lg flex items-center justify-center">
-                            <i class="ri-add-line text-white text-lg"></i>
-                        </div>
-                        Añadir Vehículo
-                    </button>
-                </div>
-            </div>
-
-            <div id="vehicles-grid" class="vehicles-grid">
-                <div class="col-span-full flex flex-col items-center justify-center py-20 opacity-20">
-                    <i class="ri-loader-4-line text-6xl animate-spin"></i>
-                    <p class="mt-4 font-bold tracking-widest">SINCRONIZANDO FLOTA...</p>
-                </div>
-            </div>
-        </section>
-
         <section id="dynamic-content-area" class="admin-section"></section>
+
     </main>
 
     <footer class="footer-main pt-20 pb-10 bg-[#0f172a]">
@@ -246,7 +203,6 @@
             <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
                 <div>
                     <h3 id="modal-title" class="text-2xl font-black text-slate-800">Añadir Trabajador</h3>
-                    <p class="text-slate-400 text-xs mt-1">Completa los campos para el registro</p>
                 </div>
                 <button id="btn-close-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400">
                     <i class="ri-close-line text-2xl"></i>
@@ -255,51 +211,24 @@
             <form id="worker-form" class="p-8 space-y-5" novalidate>
                 <input type="hidden" id="w-id" name="id">
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="label-style">Nombre *</label>
-                        <input type="text" id="w-nombre" name="nombre" required class="input-style bg-slate-50 border-none">
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="label-style">Apellidos *</label>
-                        <input type="text" id="w-apellidos" name="apellidos" required class="input-style bg-slate-50 border-none">
-                    </div>
+                    <input type="text" id="w-nombre" name="nombre" placeholder="Nombre" required class="input-style bg-slate-50 border-none">
+                    <input type="text" id="w-apellidos" name="apellidos" placeholder="Apellidos" required class="input-style bg-slate-50 border-none">
                 </div>
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="label-style">DNI *</label>
-                        <input type="text" id="w-dni" name="dni" maxlength="9" placeholder="12345678Z" class="input-style bg-slate-50 border-none">
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="label-style">Contraseña *</label>
-                        <input type="password" id="w-password" name="password" class="input-style bg-slate-50 border-none" placeholder="••••••••">
-                    </div>
+                    <input type="text" id="w-dni" name="dni" placeholder="DNI" class="input-style bg-slate-50 border-none">
+                    <input type="password" id="w-password" name="password" placeholder="Contraseña" class="input-style bg-slate-50 border-none">
                 </div>
-                <div class="space-y-1.5">
-                    <label class="label-style">Email Corporativo *</label>
-                    <input type="email" id="w-email" name="email" placeholder="usuario@gmail.com" class="input-style bg-slate-50 border-none">
-                </div>
+                <input type="email" id="w-email" name="email" placeholder="Email" class="input-style bg-slate-50 border-none">
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="label-style">Rol de Acceso</label>
-                        <div class="relative bg-slate-50 rounded-2xl">
-                            <select id="w-rol" name="rol" class="input-style bg-transparent border-none appearance-none cursor-pointer">
-                                <option value="administrador_filial">Administrador Filial</option>
-                                <option value="administrador">Administrador Global</option>
-                            </select>
-                            <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
-                        </div>
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="label-style">Sede / Filial</label>
-                        <div class="relative bg-slate-50 rounded-2xl">
-                            <select id="w-id_filial" name="id_filial" class="input-style bg-transparent border-none appearance-none cursor-pointer"></select>
-                            <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
-                        </div>
-                    </div>
+                    <select id="w-rol" name="rol" class="input-style bg-slate-50 border-none">
+                        <option value="administrador_filial">Administrador Filial</option>
+                        <option value="administrador">Administrador Global</option>
+                    </select>
+                    <select id="w-id_filial" name="id_filial" class="input-style bg-slate-50 border-none"></select>
                 </div>
                 <div class="pt-6 flex gap-4">
-                    <button type="button" id="btn-cancel-modal" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">Descartar</button>
-                    <button type="submit" class="flex-1 py-4 bg-lila-custom text-slate-800 font-bold rounded-2xl shadow-md transition-all">Guardar Cambios</button>
+                    <button type="button" id="btn-cancel-modal" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl">Descartar</button>
+                    <button type="submit" class="flex-1 py-4 bg-lila-custom text-slate-800 font-bold rounded-2xl">Guardar</button>
                 </div>
             </form>
         </div>
@@ -307,83 +236,11 @@
 
     <div id="delete-confirm-modal" class="hidden">
         <div class="modal-content max-w-md p-8 text-center">
-            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <i class="ri-delete-bin-7-line text-3xl"></i>
-            </div>
             <h3 class="text-2xl font-black text-slate-800 mb-2">Eliminar trabajador</h3>
-            <p class="text-slate-500 mb-8 leading-relaxed">¿Estás seguro de que quieres eliminar a <span id="delete-worker-name" class="font-bold text-slate-700"></span>?</p>
+            <p class="text-slate-500 mb-8">¿Estás seguro de que quieres eliminar a <span id="delete-worker-name" class="font-bold text-slate-700"></span>?</p>
             <div class="flex gap-4">
-                <button id="btn-cancel-delete" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl transition-all">Cancelar</button>
-                <button id="btn-confirm-delete" class="flex-1 py-4 bg-red-500 text-white font-bold rounded-2xl shadow-lg hover:bg-red-600 transition-all">Eliminar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="vehicle-modal">
-        <div class="modal-content max-w-2xl">
-            <div class="flex justify-between items-center p-8 border-b border-slate-50 sticky top-0 bg-white z-10">
-                <div>
-                    <h3 id="v-modal-title" class="text-2xl font-black text-slate-800">Registrar Vehículo</h3>
-                    <p class="text-slate-400 text-xs mt-1">Completa las especificaciones</p>
-                </div>
-                <button id="btn-close-v-modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400">
-                    <i class="ri-close-line text-2xl"></i>
-                </button>
-            </div>
-            <form id="vehicle-form" class="p-8 space-y-6" enctype="multipart/form-data">
-                <input type="hidden" id="v-id" name="id">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="space-y-4">
-                        <label class="label-style">Imagen</label>
-                        <div id="image-preview-container" class="relative group aspect-video bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center overflow-hidden">
-                            <img id="v-preview" src="" class="hidden w-full h-full object-cover">
-                            <div id="v-placeholder" class="text-center p-4">
-                                <i class="ri-image-add-line text-4xl text-slate-300"></i>
-                                <p class="text-[10px] font-bold text-slate-400 mt-2">Subir Imagen</p>
-                            </div>
-                            <input type="file" id="v-imagen" name="imagen" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
-                        </div>
-                    </div>
-                    <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <input type="text" name="marca" placeholder="Marca" required class="input-style bg-slate-50">
-                            <input type="text" name="modelo" placeholder="Modelo" required class="input-style bg-slate-50">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <input type="number" name="ano" placeholder="Año" class="input-style bg-slate-50">
-                            <select name="transmision" class="input-style bg-slate-50">
-                                <option value="Manual">Manual</option>
-                                <option value="Automático">Automático</option>
-                            </select>
-                        </div>
-                        <input type="text" name="matricula" placeholder="Matrícula" required class="input-style bg-slate-50 w-full uppercase">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <input type="number" name="kilometros" placeholder="Km" class="input-style bg-slate-50">
-                    <input type="number" name="precio" placeholder="Precio/Día" required class="input-style bg-slate-50">
-                    <input type="number" name="plazas" value="5" class="input-style bg-slate-50">
-                    <select id="v-ciudad" name="id_filial" class="input-style bg-slate-50">
-                        </select>
-                </div>
-                <div class="pt-4 flex gap-4">
-                    <button type="button" id="btn-cancel-v-modal" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all">Descartar</button>
-                    <button type="submit" class="flex-1 py-4 bg-lila-custom text-slate-800 font-bold rounded-2xl shadow-md transition-all">Guardar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="delete-modal">
-        <div class="modal-content max-w-md p-8 text-center">
-            <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6 text-red-500">
-                <i class="ri-delete-bin-fill text-4xl"></i>
-            </div>
-            <h3 class="text-2xl font-black text-slate-800 mb-2">¿Eliminar vehículo?</h3>
-            <p class="text-slate-500 text-sm mb-8">Esta acción no se puede deshacer.</p>
-            <div class="flex gap-4">
-                <button id="btn-cancel-v-delete" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl transition-all">Cancelar</button>
-                <button id="btn-confirm-v-delete" class="flex-1 py-4 bg-red-500 text-white font-bold rounded-2xl transition-all">Eliminar</button>
+                <button id="btn-cancel-delete" class="flex-1 py-4 font-bold text-slate-500 bg-slate-50 rounded-2xl">Cancelar</button>
+                <button id="btn-confirm-delete" class="flex-1 py-4 bg-red-500 text-white font-bold rounded-2xl">Eliminar</button>
             </div>
         </div>
     </div>

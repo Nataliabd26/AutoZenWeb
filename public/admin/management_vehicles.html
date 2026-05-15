@@ -17,6 +17,12 @@
 
         <div class="flex flex-wrap items-center justify-center gap-4">
             <div class="relative">
+                <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="vehicle-search" placeholder="Buscar marca o modelo..." 
+                    class="bg-white border-none rounded-2xl pl-11 pr-5 py-3 text-sm font-bold shadow-sm focus:ring-2 focus:ring-indigo-100 outline-none w-64 transition-all">
+            </div>
+
+            <div class="relative">
                 <select id="filter-filial" class="appearance-none bg-white border-none rounded-2xl pl-5 pr-10 py-3 text-sm font-bold shadow-sm hover:shadow-md focus:ring-2 focus:ring-indigo-100 outline-none cursor-pointer text-slate-600 transition-all">
                     <option value="all">Todas las sedes</option>
                 </select>
@@ -36,6 +42,105 @@
         <div class="col-span-full flex flex-col items-center justify-center py-20 opacity-20">
             <i class="ri-loader-4-line text-6xl animate-spin"></i>
             <p class="mt-4 font-bold tracking-widest">SINCRONIZANDO FLOTA...</p>
+        </div>
+    </div>
+</div>
+
+<div id="vehicle-modal" class="modal-custom">
+    <div class="modal-content max-w-2xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden">
+        <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+            <h3 id="v-modal-title" class="text-2xl font-black text-slate-800">Registrar Vehículo</h3>
+            <button id="btn-close-v-modal" class="w-10 h-10 rounded-2xl hover:bg-white hover:shadow-md transition-all flex items-center justify-center text-slate-400 hover:text-red-500">
+                <i class="ri-close-line text-2xl"></i>
+            </button>
+        </div>
+
+        <form id="vehicle-form" class="p-8">
+            <input type="hidden" id="v-id" name="id">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="col-span-full mb-4">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">Imagen del Vehículo</label>
+                    <div id="v-dropzone" class="relative h-48 rounded-[2rem] border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden group transition-all hover:border-indigo-300">
+                        <input type="file" id="v-imagen" name="imagen" class="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*">
+                        <div id="v-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 group-hover:text-indigo-500 transition-colors">
+                            <i class="ri-image-add-line text-4xl mb-2"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Subir Imagen</span>
+                        </div>
+                        <img id="v-preview" class="absolute inset-0 w-full h-full object-cover hidden">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Marca</label>
+                    <input type="text" name="marca" id="v-marca" required class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="Ej: Ford">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Modelo</label>
+                    <input type="text" name="modelo" id="v-modelo" required class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="Ej: Mustang">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Sede / Ciudad</label>
+                    <div class="relative">
+                        <select name="ciudad" id="v-ciudad" required class="w-full appearance-none bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all">
+                            </select>
+                        <i class="ri-map-pin-2-line absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Precio por Día (€)</label>
+                    <input type="number" name="precio" required class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="0.00">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Año</label>
+                    <input type="number" name="ano" required class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="2024">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Transmisión</label>
+                    <select name="transmision" class="w-full appearance-none bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all">
+                        <option value="Manual">Manual</option>
+                        <option value="Automático">Automático</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Plazas</label>
+                    <input type="number" name="plazas" value="5" class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Kilómetros</label>
+                    <input type="number" name="kilometros" value="0" class="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-sm font-bold focus:ring-2 focus:ring-indigo-100 transition-all">
+                </div>
+            </div>
+
+            <div class="mt-10 flex gap-4">
+                <button type="button" id="btn-cancel-v-modal" class="flex-1 px-8 py-4 rounded-2xl text-sm font-black text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest">
+                    Cancelar
+                </button>
+                <button type="submit" class="flex-[2] bg-indigo-600 text-white px-8 py-4 rounded-2xl text-sm font-black shadow-lg shadow-indigo-100 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 transition-all uppercase tracking-widest">
+                    Guardar Vehículo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="delete-modal" class="modal-custom">
+    <div class="modal-content max-w-sm bg-white rounded-[2.5rem] p-8 text-center">
+        <div class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+            <i class="ri-delete-bin-line"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-800 mb-2">¿Eliminar vehículo?</h3>
+        <p class="text-slate-400 text-sm font-medium mb-8">Esta acción no se puede deshacer y el vehículo desaparecerá del catálogo.</p>
+        <div class="flex flex-col gap-3">
+            <button id="btn-confirm-v-delete" class="w-full bg-red-500 text-white py-4 rounded-2xl font-black shadow-lg shadow-red-100 hover:bg-red-600 transition-all">ELIMINAR AHORA</button>
+            <button id="btn-cancel-v-delete" class="w-full py-4 text-slate-400 font-bold hover:text-slate-600 transition-all">CANCELAR</button>
         </div>
     </div>
 </div>

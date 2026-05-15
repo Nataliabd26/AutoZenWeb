@@ -3,12 +3,12 @@
  * Descripción: Controlador principal del Panel de Administración (SPA)
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
-import { FilialController } from '../../Controllers/FilialController.js'; // <--- IMPORTADO
+import { FilialController } from '../../Controllers/FilialController.js';
 import { initWorkersManagement } from './management_workers.js';
 import { initManagementVehicles } from './management_vehicles.js';
 
 const workerController = new WorkerController();
-const filialController = new FilialController(); // <--- INSTANCIADO
+const filialController = new FilialController();
 
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Validar sesión
@@ -24,27 +24,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     fillProfileFields(userData);
 
-    // 2. CARGA DE FILIALES (Usando tu FilialController)
+    // 2. CARGA INICIAL DE FILIALES (Para el perfil o elementos persistentes)
     await loadGlobalFiliales();
 
     // 3. Navegación SPA
     const navButtons = document.querySelectorAll('.nav-link');
     const profileSection = document.getElementById('section-perfil');
-    const vehicleSection = document.getElementById('section-vehiculos'); 
     const dynamicArea = document.getElementById('dynamic-content-area');
 
     navButtons.forEach(btn => {
         btn.addEventListener('click', async () => {
             const target = btn.dataset.section;
 
+            // UI: Activar botón
             navButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
+            // Reset de Scroll y Modales
             document.body.classList.remove('modal-open');
+            window.scrollTo(0, 0);
 
-            // Reset de visibilidad
+            // Reset de visibilidad de secciones
             profileSection.classList.remove('active');
-            if (vehicleSection) vehicleSection.classList.remove('active');
             dynamicArea.classList.remove('active');
 
             switch (target) {
@@ -53,10 +54,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     break;
                 
                 case 'vehiculos':
-                    if (vehicleSection) {
-                        vehicleSection.classList.add('active');
-                        await initManagementVehicles(); 
-                    }
+                    dynamicArea.classList.add('active');
+                    // Cargamos el HTML externo y ejecutamos su lógica
+                    await loadDynamicSection('management_vehicles.html', initManagementVehicles);
                     break;
 
                 case 'trabajadores':
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
-    // 4. Edición de Perfil
+    // 4. Configurar Edición de Perfil
     setupProfileEdition();
 
     // 5. Logout
@@ -90,31 +90,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * Rellena todos los selectores de filiales del HTML usando el FilialController
+ * Carga el HTML dinámico y ejecuta la función de inicialización
  */
-async function loadGlobalFiliales() {
-    try {
-        const filiales = await filialController.getAllFiliales();
-        
-        const selectFiltro = document.getElementById('filter-filial');
-        const selectModalWorker = document.getElementById('w-id_filial');
-        const selectModalVehicle = document.getElementById('v-ciudad');
-
-        if (filiales && Array.isArray(filiales)) {
-            const optionsHtml = filiales.map(f => 
-                `<option value="${f.ID}">${f.Nombre}</option>`
-            ).join('');
-
-            // Inyectamos en los 3 sitios clave
-            if (selectFiltro) selectFiltro.innerHTML = '<option value="all">Todas las sedes</option>' + optionsHtml;
-            if (selectModalWorker) selectModalWorker.innerHTML = optionsHtml;
-            if (selectModalVehicle) selectModalVehicle.innerHTML = optionsHtml;
-        }
-    } catch (error) {
-        console.error("Error al poblar selectores de filiales:", error);
-    }
-}
-
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
     
@@ -131,15 +108,46 @@ async function loadDynamicSection(htmlFileName, initFunction) {
         
         dynamicArea.innerHTML = html;
 
+        // IMPORTANTE: Tras cargar el HTML, repoblamos los selectores de filiales 
+        // que puedan existir en el nuevo contenido (ej: v-ciudad o filter-filial)
+        await loadGlobalFiliales();
+
         if (initFunction) {
             await initFunction();
         }
     } catch (error) {
+        console.error(error);
         dynamicArea.innerHTML = `
             <div class="p-10 text-center">
                 <i class="ri-error-warning-line text-red-400 text-5xl mb-4"></i>
-                <p class="text-red-500 font-bold uppercase text-xs tracking-widest">Error al conectar con el servidor</p>
+                <p class="text-red-500 font-bold uppercase text-xs tracking-widest">Error al cargar la sección</p>
             </div>`;
+    }
+}
+
+/**
+ * Rellena selectores de filiales buscando en todo el DOM actual
+ */
+async function loadGlobalFiliales() {
+    try {
+        const filiales = await filialController.getAllFiliales();
+        if (!filiales || !Array.isArray(filiales)) return;
+
+        const optionsHtml = filiales.map(f => 
+            `<option value="${f.ID}">${f.Nombre}</option>`
+        ).join('');
+
+        // Buscamos los IDs en el DOM (pueden estar en el index o en el dynamicArea)
+        const selectFiltro = document.getElementById('filter-filial');
+        const selectModalWorker = document.getElementById('w-id_filial');
+        const selectModalVehicle = document.getElementById('v-ciudad');
+
+        if (selectFiltro) selectFiltro.innerHTML = '<option value="all">Todas las sedes</option>' + optionsHtml;
+        if (selectModalWorker) selectModalWorker.innerHTML = optionsHtml;
+        if (selectModalVehicle) selectModalVehicle.innerHTML = optionsHtml;
+        
+    } catch (error) {
+        console.error("Error al poblar selectores de filiales:", error);
     }
 }
 
@@ -175,6 +183,8 @@ function fillProfileFields(user) {
 
 function setupProfileEdition() {
     const editBtn = document.getElementById('edit-profile-btn');
+    if (!editBtn) return;
+
     const inputsToEdit = [
         document.getElementById('p-nombre'),
         document.getElementById('p-apellidos'),
@@ -183,39 +193,37 @@ function setupProfileEdition() {
     
     let isEditing = false;
 
-    if (editBtn) {
-        editBtn.addEventListener('click', async () => {
-            if (!isEditing) {
-                isEditing = true;
-                editBtn.innerHTML = '<i class="ri-save-line mr-2"></i>Guardar Cambios';
-                editBtn.classList.replace('bg-lila-custom', 'bg-indigo-600');
-                editBtn.classList.add('text-white');
+    editBtn.addEventListener('click', async () => {
+        if (!isEditing) {
+            isEditing = true;
+            editBtn.innerHTML = '<i class="ri-save-line mr-2"></i>Guardar Cambios';
+            editBtn.classList.replace('bg-lila-custom', 'bg-indigo-600');
+            editBtn.classList.add('text-white');
+            
+            inputsToEdit.forEach(input => {
+                if(input) {
+                    input.removeAttribute('readonly');
+                    input.classList.add('edit-mode');
+                }
+            });
+            if(inputsToEdit[0]) inputsToEdit[0].focus();
+        } else {
+            const success = await saveProfileChanges(inputsToEdit);
+            if (success) {
+                isEditing = false;
+                editBtn.innerHTML = '<i class="ri-edit-line mr-2"></i>Editar Perfil';
+                editBtn.classList.replace('bg-indigo-600', 'bg-lila-custom');
+                editBtn.classList.remove('text-white');
                 
                 inputsToEdit.forEach(input => {
                     if(input) {
-                        input.removeAttribute('readonly');
-                        input.classList.add('edit-mode');
+                        input.setAttribute('readonly', true);
+                        input.classList.remove('edit-mode');
                     }
                 });
-                if(inputsToEdit[0]) inputsToEdit[0].focus();
-            } else {
-                const success = await saveProfileChanges(inputsToEdit);
-                if (success) {
-                    isEditing = false;
-                    editBtn.innerHTML = '<i class="ri-edit-line mr-2"></i>Editar Perfil';
-                    editBtn.classList.replace('bg-indigo-600', 'bg-lila-custom');
-                    editBtn.classList.remove('text-white');
-                    
-                    inputsToEdit.forEach(input => {
-                        if(input) {
-                            input.setAttribute('readonly', true);
-                            input.classList.remove('edit-mode');
-                        }
-                    });
-                }
             }
-        });
-    }
+        }
+    });
 }
 
 async function saveProfileChanges(inputs) {

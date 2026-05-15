@@ -4,15 +4,15 @@ require_once "../../config/cors.php";
 require_once "../../config/conexion.php"; 
 
 try { 
-    // 1) Recoger datos (vienen con prefijo v- desde el JS)
-    $marca       = $_POST['v-marca'] ?? ''; 
-    $modelo      = $_POST['v-modelo'] ?? ''; 
-    $ano         = $_POST['v-ano'] ?? null; 
-    $kilometros  = $_POST['v-kilometros'] ?? null; 
-    $precio      = $_POST['v-precio'] ?? 0; 
-    $ciudad      = $_POST['v-ciudad'] ?? ''; 
-    $plazas      = $_POST['v-plazas'] ?? 5; 
-    $transmision = $_POST['v-transmision'] ?? 'Manual'; 
+    // 1) Recoger datos del FormData
+    $marca       = $_POST['marca'] ?? ''; 
+    $modelo      = $_POST['modelo'] ?? ''; 
+    $ano         = $_POST['ano'] ?? null; 
+    $kilometros  = $_POST['kilometros'] ?? 0; 
+    $precio      = $_POST['precio'] ?? 0; 
+    $ciudad      = $_POST['ciudad'] ?? ''; 
+    $plazas      = $_POST['plazas'] ?? 5; 
+    $transmision = $_POST['transmision'] ?? 'Manual';
 
     // 2) Validar campos mínimos
     if (empty($marca) || empty($modelo) || empty($ciudad)) { 
@@ -22,17 +22,27 @@ try {
 
     // 3) Manejar la imagen
     $nombreArchivo = null;
-    if (isset($_FILES['v-imagen']) && $_FILES['v-imagen']['error'] === UPLOAD_ERR_OK) { 
-        $nombreArchivo = time() . "_" . basename($_FILES['v-imagen']['name']); 
-        $rutaDestino = __DIR__ . "/../../../public/vehicles_images/" . $nombreArchivo; 
+    // El frontend envía el archivo bajo el name "imagen"
+    if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] === UPLOAD_ERR_OK) {
+        $nombreOriginal = basename($_FILES['imagen']['name']);
+        // Limpiamos el nombre y añadimos prefijo para evitar duplicados
+        $extension = pathinfo($nombreOriginal, PATHINFO_EXTENSION);
+        $nombreLimpio = preg_replace("/[^a-zA-Z0-9]/", "_", pathinfo($nombreOriginal, PATHINFO_FILENAME));
+        $nombreArchivo = time() . "_" . $nombreLimpio . "." . $extension; 
+        
+        $directorioDestino = __DIR__ . "/../../../public/vehicles_images/";
+        
+        if (!is_dir($directorioDestino)) {
+            mkdir($directorioDestino, 0777, true);
+        }
 
-        if (!move_uploaded_file($_FILES['v-imagen']['tmp_name'], $rutaDestino)) { 
-            echo json_encode([ "success" => false, "message" => "Error al mover la imagen al servidor" ]); 
+        if (!move_uploaded_file($_FILES['imagen']['tmp_name'], $directorioDestino . $nombreArchivo)) { 
+            echo json_encode(["success" => false, "message" => "Error al guardar el archivo físico"]); 
             exit; 
         } 
-    } 
+    }
 
-    // 4) INSERTAR (Sin buscar ID previo)
+    // 4) INSERTAR en la BD
     $sql = "INSERT INTO Vehiculos (Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plazas, Transmision, imagenRuta) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"; 
     $stmt = $db->prepare($sql); 
@@ -41,7 +51,7 @@ try {
     echo json_encode([ 
         "success" => true, 
         "message" => "Vehículo registrado correctamente", 
-        "id" => $db->lastInsertId() 
+        "id" => $db->lastInsertId()
     ]); 
 
 } catch (PDOException $e) { 

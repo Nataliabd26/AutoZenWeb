@@ -1,59 +1,93 @@
-/* --- NAVEGACIÓN --- */
+/* --- CONFIGURACIÓN BASE --- */
+.font-pacific { font-family: 'Pacifico', cursive; }
+
+/* --- NAVEGACIÓN SPA --- */
 .nav-link {
-    @apply px-5 py-2 text-sm font-semibold text-slate-600 rounded-xl transition-all;
+    @apply px-5 py-2 text-sm font-semibold text-slate-600 rounded-xl transition-all cursor-pointer;
 }
 
 .nav-link:hover {
     @apply text-slate-900 bg-white/50;
 }
 
-/* CORREGIDO: Fondo lavanda #e6e6fa y TEXTO NEGRO al estar activo */
+/* Estado Activo (Lila Pastel #e6e6fa) */
 .nav-link.active {
     background-color: #e6e6fa !important;
-    color: #1e293b !important; /* Texto negro/slate oscuro */
-    @apply shadow-sm;
+    color: #1e293b !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
-/* --- BOTONES Y ESTILOS PERSONALIZADOS --- */
-
-/* Clase para el botón de Editar Perfil y otros botones lila */
-.btn-lila-custom {
+/* --- COMPONENTES LILA CUSTOM --- */
+.bg-lila-custom, .btn-lila-custom {
     background-color: #e6e6fa !important;
-    color: #1e293b !important; /* Texto negro para contraste */
-    @apply px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all;
+    color: #1e293b !important;
 }
 
-/* Estilo para los badges del perfil (Rol, Sede) */
+.btn-lila-custom {
+    @apply px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all active:scale-95;
+}
+
 .badge-lila {
     background-color: #e6e6fa !important;
-    color: #1e293b !important; /* Texto negro */
-    @apply px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm inline-block;
+    color: #4338ca !important; /* Un tono índigo para el texto del badge para mejor legibilidad */
+    @apply px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm inline-flex items-center gap-2;
 }
 
-/* --- RESTO DE ESTILOS EXISTENTES --- */
+/* --- FORMULARIOS --- */
 .input-style {
-    @apply w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-100 outline-none transition-all text-slate-700;
+    @apply w-full px-4 py-3 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-50/50 outline-none transition-all text-slate-700 bg-slate-50 font-medium;
 }
 
 .label-style {
-    @apply block text-[10px] font-black uppercase tracking-tighter text-slate-400 mb-1 ml-1;
+    @apply block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 ml-1;
 }
 
-.btn-primary {
-    @apply bg-slate-800 text-white px-6 py-2 rounded-xl font-bold hover:bg-slate-700 transition-all shadow-md active:scale-95;
+.edit-mode {
+    @apply bg-white border-indigo-200 ring-2 ring-indigo-100 !important;
 }
 
-/* Animaciones de sección */
-.admin-section {
-    animation: fadeIn 0.4s ease-out forwards;
+/* --- SISTEMA DE MODALES SPA --- */
+/* Esta clase se añade al body cuando un modal está abierto para evitar scroll doble */
+body.modal-open {
+    overflow: hidden !important;
+    padding-right: 15px; /* Evita el "salto" del scrollbar */
+}
+
+/* Estilo para el contenido de los modales inyectados */
+.modal-content {
+    @apply animate-fade-in;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* --- ANIMACIONES --- */
+.animate-fade-in {
+    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { 
+        opacity: 0; 
+        transform: translateY(15px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
 }
 
-/* Utilidad rápida para fondos lila forzados */
-.bg-lila-custom {
-    background-color: #e6e6fa !important;
+/* --- TABLAS Y GRIDS --- */
+.vehicles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+/* --- UTILIDADES DE ESTADO --- */
+.admin-section {
+    display: none;
+}
+
+.admin-section.active {
+    display: block;
+    @apply animate-fade-in;
 }
