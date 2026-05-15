@@ -30,7 +30,7 @@
             <div>
                 <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Email</label>
                 <div class="input-group">
-                    <input type="email" id="email" required class="input-field" placeholder="ejemplo@autozen.com">
+                    <input type="email" id="email" name="email" required class="input-field" placeholder="ejemplo@autozen.com">
                     <i class="ri-mail-line input-icon"></i>
                 </div>
             </div>
@@ -41,7 +41,7 @@
                     <a href="recover.html" class="text-xs font-bold text-indigo-400 hover:text-indigo-600 transition-colors">¿Olvidaste tu contraseña?</a>
                 </div>
                 <div class="input-group">
-                    <input type="password" id="password" required class="input-field" placeholder="••••••••">
+                    <input type="password" id="password" name="password" required class="input-field" placeholder="••••••••">
                     <i class="ri-lock-2-line input-icon"></i>
                 </div>
             </div>
@@ -63,35 +63,6 @@
         </div>
     </div>
 
-    <script type="module">
-        import { UserController } from '../src/Infrastructure/Controllers/UserController.js';
-        const userController = new UserController();
-
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const email = document.getElementById('email').value;
-            const pass = document.getElementById('password').value;
-
-            // Llamada al controlador
-            const result = await userController.handleLogin(email, pass);
-            
-            if (result.success) {
-                // REDIRECCIÓN INTELIGENTE SEGÚN EL ROL
-                const user = result.user; // Asegúrate de que el controlador devuelva el objeto user
-
-                if (user.rol === 'admin' || user.rol === 'trabajador') {
-                    // Si es personal de la empresa, va al panel de administración
-                    window.location.href = 'admin/index_admin.html';
-                } else {
-                    // Si es cliente, va al catálogo normal
-                    window.location.href = 'client/index.html'; 
-                }
-            } else {
-                // Error visual (puedes mejorar esto con un toast)
-                alert(result.message || "Error al iniciar sesión");
-            }
-        });
-    </script>
+    <script type="module" src="../src/Infrastructure/UI/Auth/login.js"></script>
 </body>
 </html>

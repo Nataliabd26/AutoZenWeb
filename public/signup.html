@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoZen - Registro Premium</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/login.css">
+    <link rel="stylesheet" href="assets/css/signup.css">
+    <style>
+        .step-hidden { display: none; }
+        .progress-bar { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="login-card w-full max-w-[500px] p-8 md:p-12 relative overflow-hidden">
+        
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
+            <div id="progress" class="progress-bar h-full bg-indigo-500" style="width: 50%;"></div>
+        </div>
+
+        <div class="text-center mb-10">
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <img src="assets/img/logo.png" alt="AutoZen" class="h-8">
+                <span class="text-xl font-pacifico text-slate-800">AutoZen</span>
+            </div>
+            <h1 id="signup-title" class="text-2xl font-extrabold text-slate-900 tracking-tight">Crea tu cuenta</h1>
+            <p id="signup-subtitle" class="text-slate-400 mt-2 font-medium">Paso 1: Credenciales de acceso</p>
+        </div>
+
+        <form id="signup-form" class="space-y-5">
+            
+            <div id="step-1" class="space-y-5 animate-in fade-in duration-500">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Email</label>
+                    <div class="input-group">
+                        <input type="email" id="email" required class="input-field" placeholder="ejemplo@autozen.com">
+                        <i class="ri-mail-line input-icon"></i>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Contraseña</label>
+                    <div class="input-group">
+                        <input type="password" id="password" required class="input-field" placeholder="••••••••">
+                        <i class="ri-lock-2-line input-icon"></i>
+                    </div>
+                </div>
+                <button type="button" id="next-step" class="w-full btn-login flex items-center justify-center gap-2">
+                    Continuar <i class="ri-arrow-right-line"></i>
+                </button>
+            </div>
+
+            <div id="step-2" class="step-hidden space-y-5 animate-in fade-in duration-500">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Nombre</label>
+                        <input type="text" id="nombre" class="input-field !pl-4" placeholder="Tu nombre">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Apellidos</label>
+                        <input type="text" id="apellidos" class="input-field !pl-4" placeholder="Tus apellidos">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">DNI / Pasaporte</label>
+                    <div class="input-group">
+                        <input type="text" id="dni" class="input-field" placeholder="12345678X">
+                        <i class="ri-shield-user-line input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" id="prev-step" class="w-1/3 py-4 rounded-2xl font-bold text-slate-400 hover:bg-slate-50 transition-colors">Volver</button>
+                    <button type="submit" class="w-2/3 btn-login flex items-center justify-center gap-2">
+                        Finalizar Registro <i class="ri-check-line"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="mt-10 text-center">
+            <p class="text-sm text-slate-500 font-medium">¿Ya eres miembro? <a href="login.html" class="text-indigo-500 font-bold hover:underline">Inicia sesión</a></p>
+        </div>
+    </div>
+
+    <script type="module" src="../src/Infrastructure/UI/Auth/signup.js"></script>
+</body>
+</html>

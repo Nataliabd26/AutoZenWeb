@@ -1,0 +1,51 @@
+/* public/assets/css/signup.css */
+
+/* Animación de entrada para los pasos */
+.animate-in {
+    animation: slideIn 0.4s ease-out forwards;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Contenedor de pasos con altura mínima para evitar saltos bruscos */
+#signup-form {
+    min-height: 320px;
+}
+
+/* Estilo de la barra de progreso superior */
+.progress-bar {
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+    border-radius: 0 100px 100px 0;
+}
+
+/* CORREGIDO: Ajuste para los inputs en grid (Paso 2) */
+/* Usamos la barra invertida para escapar el carácter especial de Tailwind */
+.input-field.\!pl-4 {
+    padding-left: 1.25rem !important;
+}
+
+/* Botón "Volver" con estilo minimalista */
+#prev-step {
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+#prev-step:hover {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+}
+
+/* Mejoras visuales para el título dinámico */
+#signup-title, #signup-subtitle {
+    transition: all 0.3s ease;
+}

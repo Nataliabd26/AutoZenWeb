@@ -1,7 +1,7 @@
 /**
  * src/Infrastructure/Repositories/UserRepository.js
  * Implementación concreta del repositorio de usuarios.
- * Se comunica directamente con los scripts PHP del servidor.
+ * Gestiona la comunicación con las rutas de Usuarios y Trabajadores.
  */
 
 import { UserRepositoryInterface } from '../../Domain/Interfaces/UserRepositoryInterface.js';
@@ -9,42 +9,90 @@ import { UserRepositoryInterface } from '../../Domain/Interfaces/UserRepositoryI
 export class UserRepository extends UserRepositoryInterface {
     constructor() {
         super();
-        // Usamos la ruta completa para mayor seguridad en tu entorno local
-        this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/usuarios/';    
+        // Definimos las dos rutas base debido a tu estructura de carpetas en el backend
+        this.baseUsuarios = '/AutoZenWeb/AutoZenWeb/api/routes/usuarios/';
+        this.baseTrabajadores = '/AutoZenWeb/AutoZenWeb/api/routes/trabajadores/';
     }
 
+    /**
+     * Lógica de Login Híbrida:
+     * Intenta autenticar primero como Cliente y luego como Trabajador.
+     */
     async login(email, password) {
         try {
-            const url = `${this.baseUrl}login.php?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
-            const response = await fetch(url);
+            // 1. Intento como CLIENTE
+            const urlCli = `${this.baseUsuarios}login.php?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+            const respCli = await fetch(urlCli);
             
-            if (!response.ok) throw new Error("Servidor no disponible");
+            if (respCli.ok) {
+                const dataCli = await respCli.json();
+                if (dataCli.success && dataCli.user) {
+                    // Normalizamos el rol ya que la tabla Usuarios no lo tiene explícito
+                    return { ...dataCli.user, rol: 'cliente' };
+                }
+            }
 
-            const data = await response.json();
+            // 2. Intento como TRABAJADOR (Si el primero no tuvo éxito)
+            const urlTrab = `${this.baseTrabajadores}login.php?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+            const respTrab = await fetch(urlTrab);
 
-            // el PHP devuelve { success: true, user: {...} }
-            if (data.success && data.user) {
-                return data.user;
+            if (respTrab.ok) {
+                const dataTrab = await respTrab.json();
+                // Tu PHP de trabajadores devuelve un array [{...}] si hay éxito o [] si falla
+                if (Array.isArray(dataTrab) && dataTrab.length > 0) {
+                    return dataTrab[0]; // Retorna el objeto del trabajador (incluye ID, Rol, etc.)
+                }
             }
             
-            // Si el PHP devuelve success: false, lanzamos el mensaje de error
-            throw new Error(data.message || "Credenciales inválidas");
+            throw new Error("Las credenciales no coinciden con ningún usuario o trabajador registrado.");
             
         } catch (error) {
-            console.error("Error en login:", error);
-            throw error; // Re-lanzamos para que el Controller lo capture
+            console.error("Error en UserRepository.login:", error);
+            throw error;
         }
     }
 
     /**
-     * Envía los datos actualizados del perfil al servidor mediante POST y JSON.
-     * @param {Object} userData Datos del usuario (id, nombre, apellidos, password)
-     * @returns {Promise<Object>} Objeto con success y mensaje.
+     * REGISTRO DE NUEVOS USUARIOS
+     * Envía los datos mediante FormData para que $_POST en PHP los reciba correctamente.
+     */
+    async save(userData) {
+        try {
+            const formData = new FormData();
+            
+            // Mapeamos el objeto plano a FormData
+            Object.keys(userData).forEach(key => {
+                formData.append(key, userData[key]);
+            });
+
+            const response = await fetch(`${this.baseUsuarios}signup.php`, {
+                method: 'POST',
+                body: formData
+                // No establecemos Content-Type; el navegador lo hace automáticamente con FormData
+            });
+
+            if (!response.ok) {
+                throw new Error("Error en la comunicación con el servidor de registro.");
+            }
+
+            return await response.json(); 
+
+        } catch (error) {
+            console.error("Error en UserRepository.save:", error);
+            return { 
+                success: false, 
+                message: "Error de red: no se pudo completar el registro." 
+            };
+        }
+    }
+
+    /**
+     * ACTUALIZACIÓN DE PERFIL
+     * Sigue usando JSON ya que tu modify.php está preparado para leer php://input
      */
     async update(userData) {
         try {
-            // Realizamos la petición POST enviando un objeto JSON
-            const response = await fetch(`${this.baseUrl}modify.php`, {
+            const response = await fetch(`${this.baseUsuarios}modify.php`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -56,8 +104,7 @@ export class UserRepository extends UserRepositoryInterface {
                 throw new Error("Error al comunicar con el servidor de actualización");
             }
 
-            const result = await response.json();
-            return result; // El PHP debe devolver { "success": true, "message": "..." }
+            return await response.json();
 
         } catch (error) {
             console.error("Error en UserRepository.update:", error);
@@ -66,13 +113,5 @@ export class UserRepository extends UserRepositoryInterface {
                 message: "Error de red: no se pudo actualizar el perfil." 
             };
         }
-    }
-
-    /**
-     * Método para el registro de nuevos usuarios (pendiente de implementar según necesidad)
-     */
-    async signup(userData) {
-        // Por ahora lanzamos error para cumplir con la interfaz si no se usa
-        throw new Error("Método signup() no implementado aún.");
     }
 }
