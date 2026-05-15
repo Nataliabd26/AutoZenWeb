@@ -6,6 +6,7 @@ import { WorkerController } from '../../Controllers/WorkerController.js';
 import { FilialController } from '../../Controllers/FilialController.js';
 import { initWorkersManagement } from './management_workers.js';
 import { initManagementVehicles } from './management_vehicles.js';
+import { initManagementFiliales } from './management_filiales.js';
 
 const workerController = new WorkerController();
 const filialController = new FilialController();
@@ -63,6 +64,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     dynamicArea.classList.add('active');
                     await loadDynamicSection('management_workers.html', initWorkersManagement);
                     break;
+                
+                case 'filiales':
+                    dynamicArea.classList.add('active');
+                    await loadDynamicSection('management_filiales.html', initManagementFiliales);
+                    break;
 
                 default:
                     dynamicArea.classList.add('active');
@@ -90,7 +96,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * Carga el HTML dinámico y ejecuta la función de inicialización
+ * Carga el HTML dinámico, inyecta su CSS independiente si existe, y ejecuta la inicialización.
  */
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
@@ -108,8 +114,19 @@ async function loadDynamicSection(htmlFileName, initFunction) {
         
         dynamicArea.innerHTML = html;
 
-        // IMPORTANTE: Tras cargar el HTML, repoblamos los selectores de filiales 
-        // que puedan existir en el nuevo contenido (ej: v-ciudad o filter-filial)
+        // --- INYECCIÓN AUTOMÁTICA DE CSS INDEPENDIENTE ---
+        const sectionName = htmlFileName.split('.')[0]; // Ej: "management_filiales"
+        const cssId = `css-${sectionName}`;
+        
+        if (!document.getElementById(cssId)) {
+            const link = document.createElement('link');
+            link.id = cssId;
+            link.rel = 'stylesheet';
+            link.href = `../assets/css/${sectionName}.css`;
+            document.head.appendChild(link);
+        }
+
+        // Tras cargar el HTML, repoblamos los selectores de filiales del DOM actual
         await loadGlobalFiliales();
 
         if (initFunction) {

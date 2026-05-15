@@ -1,0 +1,149 @@
+/**
+ * Ubicación: public/assets/css/management_filiales.css
+ * Estilos específicos para la sección de Gestión de Filiales.
+ */
+
+/* Contenedor principal con espaciado superior para el header fijo */
+.filiales-container {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* --- TARJETAS DE FILIALES --- */
+.filial-card {
+    background: white;
+    border-radius: 2.5rem; /* Estilo AutoZen: esquinas muy redondeadas */
+    padding: 1.75rem;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.filial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.12);
+    border-color: #eef2ff;
+}
+
+/* Icono de la sede */
+.filial-icon-wrapper {
+    width: 3rem;
+    height: 3rem;
+    background-color: #e0f2fe; /* pastel-blue */
+    border-radius: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f46e5;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* --- ACCIONES DE LA TARJETA --- */
+.filial-actions {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.3s ease;
+}
+
+.filial-card:hover .filial-actions {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.btn-action-filial {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    color: #64748b;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.btn-action-filial.edit:hover {
+    background-color: #4f46e5;
+    color: white;
+}
+
+.btn-action-filial.delete:hover {
+    background-color: #ef4444;
+    color: white;
+}
+
+/* --- INFO DE CONTACTO --- */
+.filial-info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.filial-info-item i {
+    color: #94a3b8;
+    font-size: 1.1rem;
+}
+
+/* --- MODALES --- */
+/* Estilo base para asegurar consistencia si el global falla */
+.modal-custom {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(8px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.modal-custom.active {
+    display: flex;
+}
+
+/* Inputs con estilo AutoZen */
+.filial-input {
+    width: 100%;
+    background-color: #f8fafc;
+    border: none;
+    border-radius: 1.25rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1e293b;
+    transition: all 0.3s ease;
+}
+
+.filial-input:focus {
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    outline: none;
+}
+
+/* Animación de entrada */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive ajustes */
+@media (max-width: 640px) {
+    .filial-card {
+        border-radius: 2rem;
+        padding: 1.5rem;
+    }
+}

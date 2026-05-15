@@ -1,0 +1,98 @@
+<div class="filiales-container animate-fade-in">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
+        <div>
+            <h2 class="text-4xl font-black text-slate-800 tracking-tight">Gestión de Filiales</h2>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                </span>
+                <p id="filial-count" class="text-slate-500 font-bold text-xs uppercase tracking-widest">
+                    Cargando sedes...
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <div class="relative">
+                <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="filial-search" placeholder="Buscar por nombre o ciudad..." 
+                    class="bg-white border-none rounded-2xl pl-11 pr-5 py-3 text-sm font-bold shadow-sm focus:ring-2 focus:ring-indigo-100 outline-none w-64 transition-all">
+            </div>
+
+            <button id="btn-open-filial-modal" class="bg-lila-custom text-slate-800 px-8 py-3.5 rounded-2xl font-black shadow-lg shadow-indigo-100 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 transition-all flex items-center gap-3">
+                <div class="w-6 h-6 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <i class="ri-add-line text-white text-lg"></i>
+                </div>
+                Añadir Filial
+            </button>
+        </div>
+    </div>
+
+    <div id="filiales-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full flex flex-col items-center justify-center py-20 opacity-20">
+            <i class="ri-loader-4-line text-6xl animate-spin"></i>
+            <p class="mt-4 font-bold tracking-widest">SINCRONIZANDO SEDES...</p>
+        </div>
+    </div>
+</div>
+
+<div id="filial-modal" class="modal-custom">
+    <div class="modal-content max-w-xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden">
+        <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+            <h3 id="f-modal-title" class="text-2xl font-black text-slate-800">Registrar Filial</h3>
+            <button id="btn-close-f-modal" class="w-10 h-10 rounded-2xl hover:bg-white hover:shadow-md transition-all flex items-center justify-center text-slate-400 hover:text-red-500">
+                <i class="ri-close-line text-2xl"></i>
+            </button>
+        </div>
+
+        <form id="filial-form" class="p-8 space-y-5">
+            <input type="hidden" id="f-id" name="id">
+            
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Nombre de la Filial</label>
+                <input type="text" name="nombre" id="f-nombre" required class="filial-input" placeholder="Ej: Filial Valencia">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Dirección Completa</label>
+                <input type="text" name="direccion" id="f-direccion" required class="filial-input" placeholder="Ej: Calle Colón 12, Valencia">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Ciudad</label>
+                    <input type="text" name="ciudad" id="f-ciudad" required class="filial-input" placeholder="Ej: Valencia">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Teléfono de Contacto (9 dígitos)</label>
+                    <input type="tel" name="telefono" id="f-telefono" required pattern="[0-9]{9}" class="filial-input" placeholder="Ej: 963123456">
+                </div>
+            </div>
+
+            <div class="pt-6 flex gap-4">
+                <button type="button" id="btn-cancel-f-modal" class="flex-1 px-8 py-4 rounded-2xl text-sm font-black text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest">
+                    Cancelar
+                </button>
+                <button type="submit" class="flex-[2] bg-indigo-600 text-white px-8 py-4 rounded-2xl text-sm font-black shadow-lg shadow-indigo-100 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 transition-all uppercase tracking-widest">
+                    Guardar Filial
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="filial-delete-modal" class="modal-custom">
+    <div class="modal-content max-w-sm bg-white rounded-[2.5rem] p-8 text-center">
+        <div class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+            <i class="ri-delete-bin-line"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-800 mb-2">¿Eliminar Filial?</h3>
+        <p class="text-slate-400 text-sm font-medium mb-8">Esta acción no se puede deshacer y desvinculará a los trabajadores asociados.</p>
+        <div class="flex flex-col gap-3">
+            <button id="btn-confirm-f-delete" class="w-full bg-red-500 text-white py-4 rounded-2xl font-black shadow-lg shadow-red-100 hover:bg-red-600 transition-all">ELIMINAR AHORA</button>
+            <button id="btn-cancel-f-delete" class="w-full py-4 text-slate-400 font-bold hover:text-slate-600 transition-all">CANCELAR</button>
+        </div>
+    </div>
+</div>
