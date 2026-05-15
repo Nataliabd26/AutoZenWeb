@@ -1,31 +1,28 @@
-/* Forzamos que el select no tenga el estilo del sistema */
+/* Eliminamos el !important global que causaba el recuadro blanco */
 select, 
 #w-rol, 
 #w-id_filial {
-    -webkit-appearance: none !important;
-    -moz-appearance: none !important;
-    appearance: none !important;
-    background-color: #f8fafc !important; /* Fondo Slate 50 sólido */
-    border: 1px solid #f1f5f9 !important;
-    outline: none !important;
-    box-shadow: none !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-color: #f8fafc; 
+    border: 1px solid #f1f5f9;
+    outline: none;
 }
 
-/* Forzamos el diseño de las opciones que inyecta el JS */
+/* Solo aplicamos fondo blanco a las opciones, no al contenedor del modal */
 select option {
-    background-color: #ffffff !important;
-    color: #1e293b !important;
-    padding: 12px !important;
+    background-color: #ffffff;
+    color: #1e293b;
+    padding: 12px;
 }
 
-/* El contenedor relativo debe asegurar que el icono esté por encima */
 .custom-select-container i {
     z-index: 10;
     pointer-events: none;
 }
 
-/* --- ESTILOS COMPLEMENTARIOS --- */
-
+/* Animaciones */
 #workers-table-body tr {
     animation: slideIn 0.3s ease-out forwards;
 }
@@ -43,7 +40,7 @@ select option {
     font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
+    display: inline-block;
 }
 
 .text-count-custom { color: #64748b !important; }
-.bg-lila-custom { background-color: #e6e6fa !important; color: #1e293b !important; }

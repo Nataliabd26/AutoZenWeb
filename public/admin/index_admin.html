@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="../assets/css/admin.css">
 
     <style>
-        body { min-height: 100vh; display: flex; flex-direction: column; }
+        body { min-height: 100vh; display: flex; flex-direction: column; background-color: #f8fafc; }
         main { flex: 1; }
         
         /* Control de navegación dinámico */
@@ -32,11 +32,34 @@
         /* Header: Estado activo con fondo lila y LETRA NEGRA */
         .nav-link.active {
             background-color: #e6e6fa !important;
-            color: #1e293b !important; /* Texto negro según tu solicitud */
+            color: #1e293b !important; 
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            @apply rounded-xl;
+            border-radius: 0.75rem;
         }
 
+        /* --- MODAL SYSTEM RESET (SOLUCIÓN DEFINITIVA AL RECUADRO) --- */
+        #worker-modal, #delete-confirm-modal {
+            background-color: rgba(15, 23, 42, 0.7) !important; /* Oscurece el fondo */
+            backdrop-filter: blur(4px) !important; /* Desenfoca el fondo */
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important; /* Por encima de TODO */
+            display: none; /* Se controla por JS quitando 'hidden' */
+        }
+
+        /* Cuando NO tienen la clase hidden, forzamos flex */
+        #worker-modal:not(.hidden), #delete-confirm-modal:not(.hidden) {
+            display: flex !important;
+        }
+
+        /* Aseguramos que la tarjeta blanca sea blanca y no herede nada */
+        #worker-modal > div, #delete-confirm-modal > div {
+            background-color: white !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        /* --- ANIMACIONES --- */
         .animate-fade-in {
             animation: fadeIn 0.4s ease-out forwards;
         }
@@ -55,7 +78,7 @@
     </style>
 </head>
 
-<body class="bg-[#f8fafc] font-['Poppins']">
+<body class="font-['Poppins']">
 
     <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -91,9 +114,7 @@
                         <h2 class="text-3xl font-black text-slate-800">Mi Perfil</h2>
                         <p class="text-slate-500 text-sm mt-1">Información personal y de acceso</p>
                     </div>
-                    
                     <div id="profile-message" class="hidden px-6 py-2 rounded-2xl text-sm font-bold shadow-sm border transition-all duration-300"></div>
-                    
                     <button id="edit-profile-btn" class="bg-lila-custom px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all">
                         <i class="ri-edit-line mr-2"></i>Editar Perfil
                     </button>
@@ -103,11 +124,9 @@
                     <div class="w-24 h-24 bg-pastel-blue rounded-3xl flex items-center justify-center text-indigo-600 text-4xl font-bold shadow-inner">
                         <span id="p-avatar-initial">?</span>
                     </div>
-                    
                     <div class="flex-1 text-center md:text-left space-y-2">
                         <h3 id="p-full-name" class="text-2xl font-black text-slate-800 tracking-tight">Cargando...</h3>
                         <p id="p-header-email" class="text-slate-500 font-medium italic">...</p>
-                        
                         <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
                             <span id="p-header-rol" class="px-4 py-1.5 bg-lila-custom rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">ROL</span>
                             <div class="flex items-center gap-2 px-4 py-1.5 bg-lila-custom rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">
