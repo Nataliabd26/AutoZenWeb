@@ -52,19 +52,29 @@ try {
     $db->beginTransaction(); 
     $stmtDel = $db->prepare("DELETE FROM Vehiculos WHERE ID = ?"); 
     $stmtDel->execute([$idVehiculo]); 
-    $db->commit(); 
+    
+    // Solo si el borrado en la BD fue exitoso, procedemos con la imagen
+    if ($stmtDel->rowCount() > 0) {
+        $db->commit(); 
 
-    // Borrar imagen física de la carpeta /vehicles_images/
-    if (!empty($vehiculo['imagenRuta'])) { 
-        $rutaImg = __DIR__ . "/../../../vehicles_images/" . $vehiculo['imagenRuta']; 
-        if (is_file($rutaImg)) { 
-            @unlink($rutaImg); 
+        // Borrar imagen física
+        if (!empty($vehiculo['imagenRuta'])) { 
+            // Usamos realpath para asegurar que la ruta sea válida
+            $baseDir = realpath(__DIR__ . "/../../../../public/vehicles_images/"); 
+            $nombreImagen = basename($vehiculo['imagenRuta']); // Solo el nombre del archivo
+            $rutaCompleta = $baseDir . DIRECTORY_SEPARATOR . $nombreImagen;
+
+            if (is_file($rutaCompleta)) { 
+                unlink($rutaCompleta); 
+            } 
         } 
-    } 
+        echo json_encode(["success" => true, "message" => "Vehículo eliminado correctamente"]);
+    } else {
+        throw new Exception("No se pudo eliminar el registro de la base de datos");
+    }
 
-    echo json_encode(["success" => true, "message" => "Vehículo eliminado correctamente"]);
 } catch (Exception $e) {
-    $db->rollBack();
+    if ($db->inTransaction()) $db->rollBack();
     echo json_encode(["success" => false, "message" => $e->getMessage()]);
 }
 ?>

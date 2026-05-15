@@ -3,45 +3,36 @@ header('Content-Type: application/json; charset=utf-8');
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { 
-    http_response_code(405); 
-    echo json_encode(["success" => false, "message" => "Método no permitido"]); 
-    exit; 
-} 
-
 $id = isset($_POST['id']) ? intval($_POST['id']) : 0; 
-$marca = $_POST['marca'] ?? ''; 
-$modelo = $_POST['modelo'] ?? ''; 
-$ano = $_POST['ano'] ?? ''; 
-$kilometros = $_POST['kilometros'] ?? ''; 
-$precio = $_POST['precio'] ?? ''; 
-$ciudad = $_POST['ciudad'] ?? ''; 
-$plazas = $_POST['plazas'] ?? ''; 
-$transmision = $_POST['transmision'] ?? ''; 
-$rol = $_POST['rol_solicitante'] ?? ''; 
-$idFilialSolicitante = isset($_POST['id_filial_solicitante']) ? (int) $_POST['id_filial_solicitante'] : 0; 
+
+if ($id <= 0) {
+    echo json_encode(["success" => false, "message" => "ID de vehículo no válido para editar"]);
+    exit;
+}
 
 try { 
-    // Verificar existencia del vehículo
-    $stmtCheck = $db->prepare("SELECT Ciudad, imagenRuta FROM Vehiculos WHERE ID = ?"); 
+    // Verificar que el coche existe
+    $stmtCheck = $db->prepare("SELECT imagenRuta FROM Vehiculos WHERE ID = ?"); 
     $stmtCheck->execute([$id]); 
     $vehiculo = $stmtCheck->fetch(PDO::FETCH_ASSOC); 
 
     if (!$vehiculo) { 
-        echo json_encode(["success" => false, "message" => "Vehículo no encontrado"]); 
+        echo json_encode(["success" => false, "message" => "No se encontró el vehículo en la base de datos"]); 
         exit; 
     } 
 
-    // Manejo de nueva imagen (opcional) 
     $imagenRuta = $vehiculo['imagenRuta']; 
-    if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] === UPLOAD_ERR_OK) { 
-        $nombreArchivo = time() . "_" . basename($_FILES['imagen']['name']); 
-        $rutaDestino = __DIR__ . "/../../../vehicles_images/" . $nombreArchivo; 
+    $dirLogico = __DIR__ . "/../../../public/vehicles_images/";
 
-        if (move_uploaded_file($_FILES['imagen']['tmp_name'], $rutaDestino)) { 
-            // Borrar imagen antigua si existe
+    // Si suben una imagen nueva
+    if (isset($_FILES['v-imagen']) && $_FILES['v-imagen']['error'] === UPLOAD_ERR_OK) { 
+        $nombreArchivo = time() . "_" . basename($_FILES['v-imagen']['name']); 
+        $rutaDestino = $dirLogico . $nombreArchivo; 
+
+        if (move_uploaded_file($_FILES['v-imagen']['tmp_name'], $rutaDestino)) { 
+            // Borrar la vieja si existe
             if (!empty($vehiculo['imagenRuta'])) { 
-                $oldFile = __DIR__ . "/../../../vehicles_images/" . $vehiculo['imagenRuta']; 
+                $oldFile = $dirLogico . $vehiculo['imagenRuta']; 
                 if (is_file($oldFile)) @unlink($oldFile); 
             } 
             $imagenRuta = $nombreArchivo; 
@@ -50,7 +41,11 @@ try {
 
     $sql = "UPDATE Vehiculos SET Marca=?, Modelo=?, Ano=?, Kilometros=?, Precio=?, Ciudad=?, Plazas=?, Transmision=?, imagenRuta=? WHERE ID=?"; 
     $stmt = $db->prepare($sql); 
-    $stmt->execute([$_POST['marca'], $_POST['modelo'], $_POST['ano'], $_POST['kilometros'], $_POST['precio'], $_POST['ciudad'], $_POST['plazas'], $_POST['transmision'], $imagenRuta, $id]); 
+    $stmt->execute([
+        $_POST['v-marca'], $_POST['v-modelo'], $_POST['v-ano'], 
+        $_POST['v-kilometros'], $_POST['v-precio'], $_POST['v-ciudad'], 
+        $_POST['v-plazas'], $_POST['v-transmision'], $imagenRuta, $id
+    ]); 
 
     echo json_encode(["success" => true, "message" => "Vehículo actualizado correctamente"]); 
 

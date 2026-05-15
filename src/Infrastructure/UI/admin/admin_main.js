@@ -1,8 +1,10 @@
 /**
  * Ubicación: src/Infrastructure/UI/Admin/admin_main.js
+ * Descripción: Controlador principal del Panel de Administración (SPA)
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
 import { initWorkersManagement } from './management_workers.js';
+import { initManagementVehicles } from './management_vehicles.js'; // Importamos la nueva sección
 
 // Instanciamos el controlador específico para trabajadores/administradores
 const workerController = new WorkerController();
@@ -34,11 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', async () => {
             const target = btn.dataset.section;
 
-            // Gestión de clases activas en botones
-            navButtons.forEach(b => b.classList.remove('bg-white/60', 'shadow-sm', 'text-indigo-600', 'active'));
-            btn.classList.add('bg-white/60', 'shadow-sm', 'text-indigo-600', 'active');
+            // Gestión de clases activas en botones (Estilo Lila + Negro)
+            navButtons.forEach(b => {
+                b.classList.remove('active', 'bg-white/60', 'shadow-sm', 'text-slate-900');
+            });
+            btn.classList.add('active');
 
-            // Lógica de visualización
+            // Lógica de visualización de secciones
             if (target === 'perfil') {
                 dynamicArea.classList.remove('active');
                 profileSection.classList.add('active');
@@ -47,14 +51,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 dynamicArea.classList.add('active');
 
                 // Carga de módulos según el target
-                if (target === 'trabajadores') {
-                    await loadDynamicSection('management_workers.html', initWorkersManagement);
-                } else {
-                    dynamicArea.innerHTML = `
-                        <div class="flex flex-col items-center justify-center h-64 text-slate-400">
-                            <i class="ri-tools-line text-5xl mb-4"></i>
-                            <p class="font-bold">Sección "${target}" en desarrollo</p>
-                        </div>`;
+                switch (target) {
+                    case 'trabajadores':
+                        await loadDynamicSection('management_workers.html', initWorkersManagement);
+                        break;
+                    
+                    case 'vehiculos':
+                        // Cargamos la nueva sección de vehículos
+                        await loadDynamicSection('management_vehicles.html', initManagementVehicles);
+                        break;
+
+                    default:
+                        dynamicArea.innerHTML = `
+                            <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+                                <i class="ri-tools-line text-5xl mb-4"></i>
+                                <p class="font-bold">Sección "${target}" en desarrollo</p>
+                            </div>`;
+                        break;
                 }
             }
         });
@@ -120,15 +133,29 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
+    // Mostrar loader mientras carga
+    dynamicArea.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-64 gap-4">
+            <div class="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+            <p class="text-slate-400 font-medium italic">Cargando sección...</p>
+        </div>`;
+
     try {
         const response = await fetch(`./${htmlFileName}`);
-        if (!response.ok) throw new Error("Error al cargar la plantilla");
+        if (!response.ok) throw new Error("No se pudo cargar la plantilla de la sección");
         const html = await response.text();
         dynamicArea.innerHTML = html;
 
-        if (initFunction) await initFunction();
+        // Ejecutar la lógica JS de la sección si existe
+        if (initFunction) {
+            await initFunction();
+        }
     } catch (error) {
-        dynamicArea.innerHTML = `<p class="p-10 text-red-500">Error: ${error.message}</p>`;
+        dynamicArea.innerHTML = `
+            <div class="p-10 text-center">
+                <i class="ri-error-warning-line text-red-400 text-5xl mb-4"></i>
+                <p class="text-red-500 font-bold">Error: ${error.message}</p>
+            </div>`;
     }
 }
 
@@ -190,7 +217,7 @@ async function saveProfileChanges(inputs) {
             if (adminNameDisplay) adminNameDisplay.textContent = updatedData.nombre;
             
             fillProfileFields(newUser);
-            inputs[2].value = "";
+            inputs[2].value = ""; // Limpiar campo password
             return true;
         } else {
             showStatusMessage("Error: " + response.message, "error");

@@ -4,62 +4,47 @@ require_once "../../config/cors.php";
 require_once "../../config/conexion.php"; 
 
 try { 
-    // 1) Recoger datos enviados por POST 
-    $marca       = $_POST['marca'] ?? ''; 
-    $modelo      = $_POST['modelo'] ?? ''; 
-    $ano         = $_POST['ano'] ?? ''; 
-    $kilometros  = $_POST['kilometros'] ?? ''; 
-    $precio      = $_POST['precio'] ?? ''; 
-    $ciudad      = $_POST['ciudad'] ?? ''; 
-    $plazas      = $_POST['plazas'] ?? ''; 
-    $transmision = $_POST['transmision'] ?? ''; 
+    // 1) Recoger datos (vienen con prefijo v- desde el JS)
+    $marca       = $_POST['v-marca'] ?? ''; 
+    $modelo      = $_POST['v-modelo'] ?? ''; 
+    $ano         = $_POST['v-ano'] ?? null; 
+    $kilometros  = $_POST['v-kilometros'] ?? null; 
+    $precio      = $_POST['v-precio'] ?? 0; 
+    $ciudad      = $_POST['v-ciudad'] ?? ''; 
+    $plazas      = $_POST['v-plazas'] ?? 5; 
+    $transmision = $_POST['v-transmision'] ?? 'Manual'; 
 
-    // 2) Validar campos obligatorios 
-    if ($marca === '' || $modelo === '' || $ciudad === '' || $transmision === '') { 
-        echo json_encode([ "success" => false, "message" => "Marca, modelo, ciudad y transmisión son obligatorios" ]); 
+    // 2) Validar campos mínimos
+    if (empty($marca) || empty($modelo) || empty($ciudad)) { 
+        echo json_encode([ "success" => false, "message" => "Marca, modelo y ciudad son obligatorios" ]); 
         exit; 
     } 
 
-    // 3) Validar que se ha recibido una imagen 
-    if (!isset($_FILES['imagen']) || $_FILES['imagen']['error'] !== UPLOAD_ERR_OK) { 
-        echo json_encode([ "success" => false, "message" => "No se recibió la imagen correctamente" ]); 
-        exit; 
+    // 3) Manejar la imagen
+    $nombreArchivo = null;
+    if (isset($_FILES['v-imagen']) && $_FILES['v-imagen']['error'] === UPLOAD_ERR_OK) { 
+        $nombreArchivo = time() . "_" . basename($_FILES['v-imagen']['name']); 
+        $rutaDestino = __DIR__ . "/../../../public/vehicles_images/" . $nombreArchivo; 
+
+        if (!move_uploaded_file($_FILES['v-imagen']['tmp_name'], $rutaDestino)) { 
+            echo json_encode([ "success" => false, "message" => "Error al mover la imagen al servidor" ]); 
+            exit; 
+        } 
     } 
 
-    // 4) Guardar la imagen en la carpeta /vehicles_images/ 
-    $nombreArchivo = time() . "_" . basename($_FILES['imagen']['name']); 
-    // Usamos __DIR__ para que la ruta sea relativa al servidor actual
-    $rutaDestino = __DIR__ . "/../../../vehicles_images/" . $nombreArchivo; 
-
-    if (!move_uploaded_file($_FILES['imagen']['tmp_name'], $rutaDestino)) { 
-        echo json_encode([ "success" => false, "message" => "Error al mover la imagen al directorio destino" ]); 
-        exit; 
-    } 
-
-    // 5) Insertar en la base de datos (campo: imagenRuta)
+    // 4) INSERTAR (Sin buscar ID previo)
     $sql = "INSERT INTO Vehiculos (Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plazas, Transmision, imagenRuta) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"; 
     $stmt = $db->prepare($sql); 
-    $stmt->execute([ 
-        $marca, 
-        $modelo, 
-        $ano !== '' ? $ano : null, 
-        $kilometros !== '' ? $kilometros : null, 
-        $precio !== '' ? $precio : null, 
-        $ciudad, 
-        $plazas !== '' ? $plazas : null, 
-        $transmision, 
-        $nombreArchivo 
-    ]); 
+    $stmt->execute([$marca, $modelo, $ano, $kilometros, $precio, $ciudad, $plazas, $transmision, $nombreArchivo]); 
 
-    // 6) Respuesta de éxito 
     echo json_encode([ 
         "success" => true, 
-        "message" => "Vehículo añadido correctamente", 
+        "message" => "Vehículo registrado correctamente", 
         "id" => $db->lastInsertId() 
     ]); 
 
 } catch (PDOException $e) { 
-    echo json_encode([ "success" => false, "message" => "Error al añadir el vehículo: " . $e->getMessage() ]); 
+    echo json_encode([ "success" => false, "message" => "Error de BD: " . $e->getMessage() ]); 
 }
 ?>
