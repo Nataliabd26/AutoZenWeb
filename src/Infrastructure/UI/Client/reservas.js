@@ -4,9 +4,9 @@
  * Gestiona: 
  * - Carga de vehículo (Triple verificación de ID).
  * - Calendarios inteligentes con Flatpickr (Días bloqueados).
- * - Máscaras de entrada para tarjetas de crédito.
- * - Validación de reglas de negocio (Límite Bizum 1000€).
- * - Flujo de edición vs reserva nueva.
+ * - Máscaras de entrada avanzadas para pasarelas financieras.
+ * - Reglas de Negocio: Bloqueo de Bizum > 1000€ (Tarjeta y Efectivo permitidos).
+ * - Validaciones de formato Regex de tarjetas, CVV, Caducidad y Bizum (6x/7x).
  */
 
 import { VehiclesController } from '../../Controllers/VehiclesController.js';
@@ -29,9 +29,13 @@ async function initReserva() {
     // Elementos de la Pasarela de Pago (UX Premium)
     const radioEfectivo = document.querySelector('input[value="EFECTIVO"]');
     const radioDigital = document.querySelector('input[value="DIGITAL"]');
-    const pasarelaDigital = document.getElementById('pasarela-digital'); // Contenedor opcional
+    const pasarelaDigital = document.getElementById('pasarela-digital'); 
     
-    // Inputs de pago para máscaras
+    // Selectores internos de la pasarela digital (Tabs en HTML)
+    const tabTarjeta = document.getElementById('tab-tarjeta');
+    const tabBizum = document.getElementById('tab-bizum');
+
+    // Inputs de pago para máscaras y validaciones
     const inputNumTarjeta = document.getElementById('numTarjeta');
     const inputExpTarjeta = document.getElementById('expTarjeta');
     const inputCvvTarjeta = document.getElementById('cvvTarjeta');
@@ -55,7 +59,6 @@ async function initReserva() {
         return;
     }
 
-    // Carga de datos del vehículo desde el controlador
     const allVehicles = await vehiclesController.renderVehicleList();
     const vehicle = allVehicles.find(v => (v.ID || v.id) == vehicleId);
     
@@ -65,12 +68,10 @@ async function initReserva() {
         return;
     }
 
-    // Actualizar UI con nombre del vehículo
     if (vehiculoNombreDisplay) {
         vehiculoNombreDisplay.textContent = `${vehicle.Marca || vehicle.marca} ${vehicle.Modelo || vehicle.modelo}`;
     }
 
-    // UX EDICIÓN: Si estamos editando, avisamos que el vehículo es fijo
     if (esEdicion && vehiculoNombreDisplay) {
         const spanEdit = document.createElement('span');
         spanEdit.className = "block text-[10px] text-amber-500 font-bold uppercase mt-1";
@@ -79,30 +80,57 @@ async function initReserva() {
     }
 
     // ---------------------------------------------------------
-    // 3. CONFIGURACIÓN DE CALENDARIOS (Flatpickr)
+    // 3. CONFIGURACIÓN DE CALENDARIOS Y CONTROL DE PRECIOS
     // ---------------------------------------------------------
     const inputInicio = document.getElementById('fechaInicioFlatpickr');
     const inputFin = document.getElementById('fechaFinFlatpickr');
     
-    // Obtener fechas no disponibles desde el repositorio
     const fechasOcupadas = await reservasController.getOccupiedDates(vehicleId);
 
-    // Definimos actualizarPrecio ANTES para poder usarla en los callbacks
     const actualizarPrecio = () => {
         const d1 = fpInicio?.selectedDates[0];
         const d2 = fpFin?.selectedDates[0];
         const precioDiario = parseFloat(vehicle.Precio || vehicle.precio || 0);
+        let total = 0;
 
         if (d1 && d2 && d2 >= d1) {
             const diffTime = Math.abs(d2 - d1);
-            const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // Incluimos el día inicial
-            const total = dias * precioDiario;
+            const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; 
+            total = dias * precioDiario;
             precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
         } else if (esEdicion && reservaPrevia.ImporteTotal) {
-            // Si carga inicial en edición, mostramos el importe que ya tenía
-            precioTotalDisplay.textContent = `${parseFloat(reservaPrevia.ImporteTotal).toFixed(2)}€`;
+            total = parseFloat(reservaPrevia.ImporteTotal);
+            precioTotalDisplay.textContent = `${total.toFixed(2)}€`;
         } else {
             precioTotalDisplay.textContent = "0.00€";
+        }
+
+        // CONTROL DINÁMICO REGLA DE NEGOCIO: Evaluación del Límite de Bizum (1.000€)
+        if (total > 1000) {
+            if (tabBizum) {
+                tabBizum.disabled = true;
+                // Modificación visual para indicar al cliente que está deshabilitado
+                const labelBizum = document.querySelector('label[for="tab-bizum"]');
+                if (labelBizum) {
+                    labelBizum.classList.add('opacity-40', 'cursor-not-allowed', 'bg-slate-100');
+                    labelBizum.classList.remove('bg-white');
+                    labelBizum.innerHTML = `<span class="text-slate-400 text-lg font-black tracking-tight font-sans">b!</span> Bizum (Límite Máx Superado)`;
+                }
+                // Si el usuario tenía Bizum seleccionado de antes, lo forzamos a cambiar a Tarjeta
+                if (tabBizum.checked && tabTarjeta) {
+                    tabTarjeta.checked = true;
+                }
+            }
+        } else {
+            if (tabBizum) {
+                tabBizum.disabled = false;
+                const labelBizum = document.querySelector('label[for="tab-bizum"]');
+                if (labelBizum) {
+                    labelBizum.classList.remove('opacity-40', 'cursor-not-allowed', 'bg-slate-100');
+                    labelBizum.classList.add('bg-white');
+                    labelBizum.innerHTML = `<span class="text-emerald-500 text-lg font-black tracking-tight font-sans">b!</span> Bizum`;
+                }
+            }
         }
     };
 
@@ -127,12 +155,10 @@ async function initReserva() {
         onChange: () => actualizarPrecio()
     });
 
-    // Precarga de fechas si es edición
     if (esEdicion && (reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio)) {
         fpInicio.setDate(reservaPrevia.FechaInicio || reservaPrevia.fecha_inicio);
         fpFin.setDate(reservaPrevia.FechaFin || reservaPrevia.fecha_fin);
         
-        // Precarga de método de pago
         if (reservaPrevia.MetodoPago === "EFECTIVO") {
             if (radioEfectivo) radioEfectivo.checked = true;
             pasarelaDigital?.classList.add('hidden');
@@ -143,34 +169,84 @@ async function initReserva() {
     }
 
     // ---------------------------------------------------------
-    // 4. MÁSCARAS DE ENTRADA Y UX DE PAGO
+    // 4. MÁSCARAS DE ENTRADA INTELIGENTES
     // ---------------------------------------------------------
     inputNumTarjeta?.addEventListener('input', (e) => {
         let v = e.target.value.replace(/\D/g, ''); 
         let formateado = v.match(/.{1,4}/g)?.join(' ') || v;
-        e.target.value = formateado.substring(0, 19);
+        e.target.value = formateado.substring(0, 19); // 16 números + 3 espacios delimitadores
     });
 
     inputExpTarjeta?.addEventListener('input', (e) => {
         let v = e.target.value.replace(/\D/g, '');
-        if (v.length > 2) e.target.value = v.substring(0, 2) + ' / ' + v.substring(2, 4);
-        else e.target.value = v;
+        if (v.length > 2) {
+            e.target.value = v.substring(0, 2) + ' / ' + v.substring(2, 4);
+        } else {
+            e.target.value = v;
+        }
     });
 
     inputCvvTarjeta?.addEventListener('input', (e) => {
+        // Limita a caracteres numéricos y longitud máxima estricta de 3 dígitos
         e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
     });
 
+    inputTelBizum?.addEventListener('input', (e) => {
+        // Limita a caracteres numéricos y longitud máxima estricta de 9 dígitos
+        e.target.value = e.target.value.replace(/\D/g, '').substring(0, 9);
+    });
+
     // ---------------------------------------------------------
-    // 5. LÓGICA DE NEGOCIO: VALIDACIONES
+    // ---------------------------------------------------------
+    // 5. LÓGICA DE NEGOCIO Y VALIDACIÓN FINANCIERA (OPTIMIZADA)
     // ---------------------------------------------------------
     const validarDatosPago = (metodo, total) => {
         if (metodo === 'EFECTIVO') return true;
         
-        // Regla Bizum/Digital 1000€
-        if (total > 1000) {
-            alert("Los pagos digitales superan el límite permitido (1.000€). Por favor, use pago en efectivo.");
-            return false;
+        // Comprobar cuál de los dos botones de radio internos está seleccionado
+        const esBizumActivo = document.getElementById('tab-bizum')?.checked;
+
+        // Limpieza del total por si incluye símbolos
+        let totalNumerico = typeof total === 'string' ? parseFloat(total.replace(/[^0-9.]/g, '')) : total;
+        if (isNaN(totalNumerico)) totalNumerico = 0;
+
+        if (esBizumActivo) {
+            // Regla de Bizum < 1000€
+            if (totalNumerico > 1000) {
+                alert("Las transacciones mediante Bizum no pueden superar el límite permitido de 1.000€. Por favor, seleccione Tarjeta de Crédito/Débito o pago en Efectivo.");
+                return false;
+            }
+
+            const valorBizum = inputTelBizum?.value.trim() || '';
+            const regexBizum = /^[67]\d{8}$/;
+            if (!regexBizum.test(valorBizum)) {
+                alert("El número de teléfono para Bizum no es válido. Debe constar de 9 dígitos numéricos y comenzar por 6 o 7.");
+                return false;
+            }
+        } else {
+            // Validación de Tarjeta de Crédito/Débito
+            const valorTarjeta = inputNumTarjeta?.value.replace(/\s/g, '') || '';
+            if (valorTarjeta.length !== 16) {
+                alert("El número de la tarjeta de crédito/débito debe contener exactamente 16 dígitos.");
+                return false;
+            }
+
+            // Eliminamos absolutamente todos los espacios del campo de texto antes de la verificación
+            const valorExp = inputExpTarjeta?.value.replace(/\s/g, '') || '';
+            
+            // Regex infalible para MM/AA unificado sin espacios intermedios
+            const regexExp = /^(0[1-9]|1[0-2])\/\d{2}$/; 
+
+            if (!regexExp.test(valorExp)) {
+                alert("La fecha de caducidad de la tarjeta no cumple el formato esperado (MM/AA). Ejemplo válido: 09/29");
+                return false;
+            }
+
+            const valorCvv = inputCvvTarjeta?.value.trim() || '';
+            if (valorCvv.length !== 3) {
+                alert("El código de seguridad CVV/CVC debe constar exactamente de 3 dígitos numéricos.");
+                return false;
+            }
         }
         return true;
     };
@@ -193,7 +269,7 @@ async function initReserva() {
     });
 
     // ---------------------------------------------------------
-    // 7. ENVÍO DE DATOS AL BACKEND
+    // 7. ENVÍO DE DATOS AL BACKEND CON VALIDACIONES EXIGIDAS 
     // ---------------------------------------------------------
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -204,8 +280,15 @@ async function initReserva() {
         }
 
         const importeFinal = parseFloat(precioTotalDisplay.textContent);
-        const metodoFinal = radioDigital?.checked ? "DIGITAL" : "EFECTIVO";
+        
+        // Mapear el string exacto que exige el ENUM de la BD
+        let metodoFinal = "EFECTIVO";
+        if (radioDigital?.checked) {
+            const esBizumActivo = document.getElementById('tab-bizum')?.checked;
+            metodoFinal = esBizumActivo ? "BIZUM" : "TARJETA";
+        }
 
+        // Ejecutar motor de validación estricto perimetral
         if (!validarDatosPago(metodoFinal, importeFinal)) return;
 
         submitBtn.disabled = true;
@@ -220,7 +303,7 @@ async function initReserva() {
             HoraInicio: "10:00",
             FechaFin: fpFin.formatDate(fpFin.selectedDates[0], "Y-m-d"),
             HoraFin: "10:00",
-            MetodoPago: metodoFinal,
+            MetodoPago: metodoFinal, 
             ImporteTotal: importeFinal
         };
 
@@ -234,7 +317,6 @@ async function initReserva() {
                     ...reservaData,
                     VehiculoNombre: `${vehicle.Marca || vehicle.marca} ${vehicle.Modelo || vehicle.modelo}`
                 }));
-                // No eliminamos editandoReserva aquí, dejamos que el flujo fluya al justificante
                 window.location.href = 'justificante.html';
             } else {
                 alert("Error: " + resultado.message);

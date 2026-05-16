@@ -81,6 +81,15 @@
             font-weight: 900;
             letter-spacing: -2px;
         }
+
+        /* Estilos CSS para el selector interno de sub-pagos digitales */
+        .sub-payment-tab {
+            display: none;
+        }
+        #tab-tarjeta:checked ~ #content-tarjeta,
+        #tab-bizum:checked ~ #content-bizum {
+            display: block;
+        }
     </style>
 </head>
 
@@ -173,6 +182,63 @@
                             </div>
                         </label>
                     </div>
+                </div>
+
+                <div id="pasarela-digital" class="hidden border border-slate-100 bg-slate-50/50 p-6 md:p-8 rounded-[2.5rem] space-y-6 animate-fade-in">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-indigo-500 mb-4">Seleccione Plataforma Digital</p>
+                    
+                    <input type="radio" id="tab-tarjeta" name="subMetodoDigital" class="hidden peer/tarjeta" checked>
+                    <input type="radio" id="tab-bizum" name="subMetodoDigital" class="hidden peer/bizum">
+
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <label for="tab-tarjeta" class="cursor-pointer flex items-center justify-center gap-3 p-4 bg-white border-2 border-transparent rounded-2xl shadow-sm peer-checked/tarjeta:border-indigo-500 peer-checked/tarjeta:bg-indigo-50/30 transition-all text-sm font-bold text-slate-700">
+                            <i class="ri-bank-card-line text-indigo-500 text-xl"></i> Tarjeta de Crédito
+                        </label>
+
+                        <label for="tab-bizum" class="cursor-pointer flex items-center justify-center gap-3 p-4 bg-white border-2 border-transparent rounded-2xl shadow-sm peer-checked/bizum:border-emerald-500 peer-checked/bizum:bg-emerald-50/30 transition-all text-sm font-bold text-slate-700">
+                            <span class="text-emerald-500 text-lg font-black tracking-tight font-sans">b!</span> Bizum
+                        </label>
+                    </div>
+
+                    <div id="content-tarjeta" class="sub-payment-tab bg-white p-6 rounded-2xl border border-slate-100 space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400">Número de Tarjeta</label>
+                            <div class="relative">
+                                <i class="ri-bank-card-2-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="numTarjeta" class="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-xl font-medium text-sm focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="0000 0000 0000 0000">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400">Caducidad</label>
+                                <div class="relative">
+                                    <i class="ri-calendar-todo-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" id="expTarjeta" class="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-xl font-medium text-sm focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="MM / AA">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400">CVV</label>
+                                <div class="relative">
+                                    <i class="ri-lock-password-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="password" id="cvvTarjeta" class="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-xl font-medium text-sm focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-bizum" class="sub-payment-tab bg-white p-6 rounded-2xl border border-slate-100 space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400">Número de Teléfono Vinculado</label>
+                            <div class="relative">
+                                <i class="ri-smartphone-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="tel" id="telBizum" class="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-xl font-medium text-sm focus:ring-2 focus:ring-emerald-100 transition-all" placeholder="600 000 000">
+                            </div>
+                        </div>
+                        <p class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 px-1">
+                            <i class="ri-information-line text-emerald-500 text-sm"></i> Se enviará una notificación instantánea a su app bancaria para autorizar el cargo.
+                        </p>
+                    </div>
+
                 </div>
 
                 <div class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8">
@@ -268,6 +334,6 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
     <script type="module" src="../../src/Infrastructure/UI/Client/reservas.js"></script>
-    <script src="../assets/js/asistente.js"></script></body>
+    <script src="../assets/js/asistente.js"></script>
 </body>
 </html>
