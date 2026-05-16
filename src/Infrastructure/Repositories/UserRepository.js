@@ -88,40 +88,56 @@ export class UserRepository extends UserRepositoryInterface {
 
     /**
      * ACTUALIZACIÓN DE PERFIL
-     * Sigue usando JSON ya que tu modify.php está preparado para leer php://input
      */
     async update(userData) {
         try {
             // 1. Recuperamos el usuario actual de la sesión para saber su rol e ID
             const currentUser = JSON.parse(sessionStorage.getItem('user'));
+            if (!currentUser) {
+                throw new Error("No hay una sesión activa de usuario.");
+            }
         
             // 2. Decidimos la URL basándonos en el rol
-            // Si el rol no es 'cliente', asumimos que es un trabajador/admin
             const esTrabajador = currentUser.rol !== 'cliente';
             const url = esTrabajador 
                 ? `${this.baseTrabajadores}updateWorker.php` 
                 : `${this.baseUsuarios}modify.php`;
 
-            // 3. Tu PHP usa $_POST (via la función param()), así que enviamos FormData
-            const formData = new FormData();
-        
-            // Metemos los datos del formulario (nombre, apellidos)
-            formData.append('id', currentUser.id); // ¡Vital para el WHERE en SQL!
-            formData.append('nombre', userData.nombre);
-            formData.append('apellidos', userData.apellidos);
-        
-            // Añadimos campos que el PHP de trabajadores exige como obligatorios
-            formData.append('email', currentUser.email); 
-            formData.append('rol_solicitante', currentUser.rol); // Para saltar la validación de sesión
+            let response;
 
-            const response = await fetch(url, {
-                method: 'POST',
-                body: formData
-                // No ponemos Headers de Content-Type, el navegador lo hace solo con FormData
-            });
+            if (esTrabajador) {
+                // El backend de trabajadores usa parámetros tradicionales ($_POST / FormData)
+                const formData = new FormData();
+                formData.append('id', currentUser.id || currentUser.ID);
+                formData.append('nombre', userData.nombre);
+                formData.append('apellidos', userData.apellidos);
+                formData.append('email', currentUser.email); 
+                formData.append('rol_solicitante', currentUser.rol);
+
+                response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+            } else {
+                // CASO CLIENTE: Envío de JSON puro con cabecera explícita para modify.php
+                const payload = {
+                    id: currentUser.id || currentUser.ID,
+                    nombre: userData.nombre,
+                    apellidos: userData.apellidos,
+                    password: userData.password || '' // Se mapea la clave opcional si fue digitada
+                };
+
+                response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+            }
 
             if (!response.ok) {
-                throw new Error("Error al comunicar con el servidor de actualización");
+                throw new Error(`Error al comunicar con el servidor de actualización: Status ${response.status}`);
             }
 
             return await response.json();
