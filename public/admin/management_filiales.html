@@ -62,12 +62,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-2">
                     <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Ciudad</label>
-                    <input type="text" name="ciudad" id="f-ciudad" required class="filial-input" placeholder="Ej: Valencia">
+                    <input type="text" name="ciudad" id="f-ciudad" required pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+" class="filial-input" placeholder="Ej: Valencia">
                 </div>
 
                 <div class="space-y-2">
-                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Teléfono de Contacto (9 dígitos)</label>
-                    <input type="tel" name="telefono" id="f-telefono" required pattern="[0-9]{9}" class="filial-input" placeholder="Ej: 963123456">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Teléfono de Contacto (Inicia con 9)</label>
+                    <input type="tel" name="telefono" id="f-telefono" required pattern="9[0-9]{8}" class="filial-input" placeholder="Ej: 963123456">
                 </div>
             </div>
 

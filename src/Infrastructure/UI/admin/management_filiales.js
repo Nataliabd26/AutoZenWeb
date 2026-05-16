@@ -17,6 +17,7 @@ export async function initManagementFiliales() {
     
     const btnOpen = document.getElementById('btn-open-filial-modal');
     const searchInput = document.getElementById('filial-search');
+    const ciudadInput = document.getElementById('f-ciudad');
 
     // --- Estado interno ---
     let allFiliales = [];
@@ -125,6 +126,11 @@ export async function initManagementFiliales() {
      */
     searchInput?.addEventListener('input', applyFilters);
 
+    // Limpia en tiempo real cualquier número introducido en la ciudad
+    ciudadInput?.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, '');
+    });
+
     if (btnOpen) {
         btnOpen.onclick = () => {
             if (form) form.reset();
@@ -154,9 +160,17 @@ export async function initManagementFiliales() {
                 telefono: document.getElementById('f-telefono').value.trim()
             };
 
-            // Validar teléfono según la regla estricta de tu PHP (9 dígitos)
-            if (!/^\d{9}$/.test(data.telefono)) {
-                alert("El teléfono debe tener exactamente 9 números.");
+            // Validar que la ciudad contenga únicamente letras y espacios
+            const ciudadRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$/;
+            if (!ciudadRegex.test(data.ciudad)) {
+                alert("La ciudad solo puede contener letras y espacios.");
+                return;
+            }
+
+            // CORRECCIÓN ESTRICTA: Validar que tenga exactamente 9 números y empiece obligatoriamente por 9
+            const telefonoRegex = /^9\d{8}$/;
+            if (!telefonoRegex.test(data.telefono)) {
+                alert("El teléfono debe tener exactamente 9 dígitos y comenzar por 9.");
                 return;
             }
 
