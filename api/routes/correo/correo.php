@@ -8,11 +8,10 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
-    // Nota: Eliminamos el require duplicado que tenías aquí dentro para evitar conflictos
     $mail = new PHPMailer(true);
 
     try {
-        // Configuración del servidor SMTP del Sandbox en Mailtrap
+        // Configuración de tu nuevo Sandbox en Mailtrap
         $mail->isSMTP();
         $mail->Host = "sandbox.smtp.mailtrap.io"; 
         $mail->SMTPAuth = true;
@@ -21,11 +20,10 @@ function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
         $mail->Port = 2525; 
         $mail->SMTPSecure = "tls"; 
         
-        // --- CORRECCIÓN CRÍTICA DE UTFs (Evita caracteres rotos en Mailtrap) ---
+        // Corrección de caracteres para tildes y eñes
         $mail->CharSet = 'UTF-8';
         $mail->Encoding = 'base64';
-        // ----------------------------------------------------------------------
-        
+
         $mail->setFrom("no-reply@autozen.es", "AutoZen Soporte (simulado)");
         $mail->addAddress($direcciondeenvio, "Usuario");
 
@@ -34,10 +32,13 @@ function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
         $mail->Body = $cuerpodecorreo;
 
         $mail->send();
-        return true; // Retorna true si el envío fue exitoso
+        
+        // IMPORTANTE: NO HACER ECHO AQUÍ. Retornamos true para que el flujo de PHP siga limpio.
+        return true; 
     } catch (Exception $e) {
         error_log("Error al enviar correo: " . $mail->ErrorInfo);
-        return false; // Retorna false si hubo un problema
+        // Tampoco hacemos echo en el error para no romper el JSON de respuesta
+        return false;
     }
 }
 ?>

@@ -35,7 +35,7 @@
             <p id="signup-subtitle" class="text-slate-400 mt-2 font-medium">Paso 1: Credenciales de acceso</p>
         </div>
 
-        <form id="signup-form" class="space-y-5">
+        <form id="signup-form" class="space-y-5" novalidate>
             
             <div id="step-1" class="space-y-5 animate-in fade-in duration-500">
                 <div>
@@ -68,6 +68,15 @@
                         <input type="text" id="apellidos" class="input-field !pl-4" placeholder="Tus apellidos">
                     </div>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">Teléfono</label>
+                    <div class="input-group">
+                        <input type="tel" id="telefono" class="input-field" placeholder="612345678">
+                        <i class="ri-phone-line input-icon"></i>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2 ml-1">DNI / Pasaporte</label>
                     <div class="input-group">

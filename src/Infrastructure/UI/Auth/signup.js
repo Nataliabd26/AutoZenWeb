@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Navegación al Paso 2
     btnNext.addEventListener('click', () => {
-        const email = document.getElementById('email').value;
+        const email = document.getElementById('email').value.trim();
         const pass = document.getElementById('password').value;
 
         if (!email || !pass) {
@@ -42,14 +42,26 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        const emailVal = document.getElementById('email').value.trim();
+        const dniVal = document.getElementById('dni').value.trim().toUpperCase();
+        
+        // Capturamos el nuevo campo de teléfono
+        const telefonoVal = document.getElementById('telefono').value.trim();
+
+        // Validación rápida en cliente para que no vaya vacío
+        if (!telefonoVal) {
+            alert("Por favor, introduce tu número de teléfono.");
+            return;
+        }
+
         const userData = {
-            email: document.getElementById('email').value,
+            email: emailVal,
             password: document.getElementById('password').value,
-            nombre: document.getElementById('nombre').value,
-            apellidos: document.getElementById('apellidos').value,
-            dni: document.getElementById('dni').value,
-            usuario: document.getElementById('email').value.split('@')[0], // Genera uno automático
-            telefono: "000000000" // Valor por defecto o añade el input al HTML
+            nombre: document.getElementById('nombre').value.trim(),
+            apellidos: document.getElementById('apellidos').value.trim(),
+            dni: dniVal,
+            usuario: emailVal.split('@')[0], 
+            telefono: telefonoVal // <--- Aquí pasamos el teléfono real escrito por el usuario
         };
 
         try {
@@ -58,10 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert("¡Bienvenido a AutoZen! Cuenta creada con éxito.");
                 window.location.href = 'login.html';
             } else {
-                alert(result.message || "Error en el registro");
+                alert("Validación: " + result.message);
             }
         } catch (error) {
             console.error("Error crítico:", error);
+            alert("Fallo de red o error de sintaxis JS/PHP. Revisa la pestaña Network.");
         }
     });
 });
