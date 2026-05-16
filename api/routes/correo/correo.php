@@ -8,19 +8,23 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
-    require "../vendor/autoload.php";
-
+    // Nota: Eliminamos el require duplicado que tenías aquí dentro para evitar conflictos
     $mail = new PHPMailer(true);
 
     try {
-        // Configuración del servidor SMTP de Mailtrap
+        // Configuración del servidor SMTP del Sandbox en Mailtrap
         $mail->isSMTP();
         $mail->Host = "sandbox.smtp.mailtrap.io"; 
         $mail->SMTPAuth = true;
-        $mail->Username = "165326a4bd25fe"; 
-        $mail->Password = "01bc2e6cdc0ce9"; 
+        $mail->Username = "acff4735d3f603"; 
+        $mail->Password = "aa19ac564c183d"; 
         $mail->Port = 2525; 
         $mail->SMTPSecure = "tls"; 
+        
+        // --- CORRECCIÓN CRÍTICA DE UTFs (Evita caracteres rotos en Mailtrap) ---
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = 'base64';
+        // ----------------------------------------------------------------------
         
         $mail->setFrom("no-reply@autozen.es", "AutoZen Soporte (simulado)");
         $mail->addAddress($direcciondeenvio, "Usuario");
@@ -30,10 +34,10 @@ function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
         $mail->Body = $cuerpodecorreo;
 
         $mail->send();
-        echo "Email enviado (simulado a Mailtrap)";
+        return true; // Retorna true si el envío fue exitoso
     } catch (Exception $e) {
         error_log("Error al enviar correo: " . $mail->ErrorInfo);
-        echo "Error al enviar el correo: " . $mail->ErrorInfo;
+        return false; // Retorna false si hubo un problema
     }
 }
 ?>

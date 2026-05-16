@@ -65,4 +65,21 @@ export class UserController {
             return { success: false, message: "Error de conexión." };
         }
     }   
+
+    async requestPasswordReset(email) {
+    try {
+        // Ruta actualizada apuntando a la carpeta correo
+        const response = await fetch('http://localhost/AutoZenWeb/AutoZenWeb/api/routes/correo/solicitar_recuperacion.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: email })
+        });
+        return await response.json();
+    } catch (error) {
+        console.error("Error en la petición de recuperación:", error);
+        return { success: false, message: "No se pudo conectar con el servidor." };
+    }
+}
 }
