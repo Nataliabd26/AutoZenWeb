@@ -82,15 +82,26 @@ function renderNavbar(user) {
 
 /**
  * CARGA DEL CATÁLOGO DE VEHÍCULOS
- * Reforzado: Selección precisa de elementos ocultos.
+ * Reforzado: Selección precisa de elementos ocultos y extracción segura del array.
  */
 async function loadVehicleCatalog(container) {
     try {
-        const vehicles = await vehiclesController.renderVehicleList();
+        let vehicles = await vehiclesController.renderVehicleList();
         const user = userController.getCurrentUser();
         const btnVerTodosContainer = document.getElementById('container-ver-todos');
         const btnShow = document.getElementById('show-all-vehicles');
         
+        // ===================================================================
+        // PARCHE DE SEGURIDAD CRÍTICO: Normalizar la respuesta de la API
+        // ===================================================================
+        if (vehicles && !Array.isArray(vehicles)) {
+            vehicles = vehicles.vehiculos || vehicles.vehicles || vehicles.data || [];
+        }
+        if (!vehicles || !Array.isArray(vehicles)) {
+            vehicles = [];
+        }
+        // ===================================================================
+
         let userFavorites = [];
         if (user) {
             try {
@@ -102,8 +113,9 @@ async function loadVehicleCatalog(container) {
 
         container.innerHTML = ''; 
 
-        if (!vehicles || vehicles.length === 0) {
+        if (vehicles.length === 0) {
             container.innerHTML = '<p class="col-span-full text-center py-20 text-slate-400 italic">No hay vehículos disponibles.</p>';
+            if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
             return;
         }
 
@@ -127,10 +139,10 @@ async function loadVehicleCatalog(container) {
             const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
             imgElement.src = BASE_IMG_URL + fileName;
 
-            clone.querySelector('.card-title').textContent = `${v.marca} ${v.modelo}`;
-            clone.querySelector('.card-transmission').textContent = v.transmision || 'Auto';
-            clone.querySelector('.card-city').textContent = v.ciudad || 'España';
-            clone.querySelector('.card-price').textContent = `${parseFloat(v.precio).toFixed(2)}€`;
+            clone.querySelector('.card-title').textContent = `${v.marca || v.Marca} ${v.modelo || v.Modelo}`;
+            clone.querySelector('.card-transmission').textContent = v.transmision || v.Transmision || 'Auto';
+            clone.querySelector('.card-city').textContent = v.ciudad || v.Ciudad || 'España';
+            clone.querySelector('.card-price').textContent = `${parseFloat(v.precio || v.Precio).toFixed(2)}€`;
 
             // Favoritos
             const favBtn = clone.querySelector('.favorite-btn');
@@ -164,34 +176,38 @@ async function loadVehicleCatalog(container) {
 
         // Lógica de expansión REFORZADA
         if (vehicles.length > 3) {
-            btnVerTodosContainer.classList.remove('hidden');
+            if (btnVerTodosContainer) btnVerTodosContainer.classList.remove('hidden');
             let isExpanded = false;
 
-            btnShow.onclick = () => {
-                // Buscamos todos los elementos con nuestra clase de ocultación
-                const hiddenElements = container.querySelectorAll('.vehicle-hidden-item');
-                
-                if (!isExpanded) {
-                    // MOSTRAR TODOS
-                    hiddenElements.forEach(el => {
-                        el.style.display = 'block'; // Forzamos visibilidad
-                        el.classList.remove('hidden'); // Por si Tailwind interfiere
-                        el.classList.add('animate-up');
-                    });
-                    btnShow.textContent = "Ver menos vehículos";
-                    isExpanded = true;
-                } else {
-                    // VER SOLO 3
-                    hiddenElements.forEach(el => {
-                        el.style.display = 'none';
-                        el.classList.remove('animate-up');
-                    });
-                    btnShow.textContent = "Ver todos los vehículos";
-                    isExpanded = false;
-                    // Volvemos arriba para que el usuario no se quede perdido al final de la página
-                    document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
-                }
-            };
+            if (btnShow) {
+                btnShow.onclick = () => {
+                    // Buscamos todos los elementos con nuestra clase de ocultación
+                    const hiddenElements = container.querySelectorAll('.vehicle-hidden-item');
+                    
+                    if (!isExpanded) {
+                        // MOSTRAR TODOS
+                        hiddenElements.forEach(el => {
+                            el.style.display = 'block'; // Forzamos visibilidad
+                            el.classList.remove('hidden'); // Por si Tailwind interfiere
+                            el.classList.add('animate-up');
+                        });
+                        btnShow.textContent = "Ver menos vehículos";
+                        isExpanded = true;
+                    } else {
+                        // VER SOLO 3
+                        hiddenElements.forEach(el => {
+                            el.style.display = 'none';
+                            el.classList.remove('animate-up');
+                        });
+                        btnShow.textContent = "Ver todos los vehículos";
+                        isExpanded = false;
+                        // Volvemos arriba para que el usuario no se quede perdido al final de la página
+                        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+                    }
+                };
+            }
+        } else {
+            if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
         }
 
     } catch (error) {

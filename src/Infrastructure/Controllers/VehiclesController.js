@@ -17,26 +17,37 @@ export class VehiclesController {
     }
 
     /**
-     * Recupera y procesa la lista de vehículos asociados a una filial específica.
-     * @param {string|number} idFilial - Identificador único de la sede/filial
+     * Recupera y procesa la lista de vehículos (global o filtrada por filial de forma opcional).
+     * @param {string|number|null} idFilial - Identificador único de la sede/filial (Opcional)
      * @returns {Promise<Object>} Objeto estructurado con el estado de éxito y los datos recuperados
      */
-    async renderVehicleList(idFilial) {
-        // Validación preventiva de seguridad
-        if (!idFilial) {
-            console.warn("VehiclesController: Se intentó listar vehículos sin proveer un idFilial.");
-            return { success: false, vehiculos: [], message: "ID de filial no especificado." };
-        }
-
+    async renderVehicleList(idFilial = null) {
         try {
-            // Llamamos a 'getAll' que es el método real del repositorio
-            const listaVehiculos = await this.vehicleRepository.getAll(idFilial);
+            let listaVehiculos;
+
+            // DETECTOR INTELIGENTE DE FLUJO:
+            if (idFilial !== null && idFilial !== undefined && idFilial !== '') {
+                // Flujo Admin de Filial: Se solicita una sede concreta
+                console.log(`VehiclesController: Filtrando flota para filial #${idFilial}`);
+                listaVehiculos = await this.vehicleRepository.getAll(idFilial);
+            } else {
+                // Flujo Cliente Público (index.html) / Admin General: Catálogo completo
+                console.log("VehiclesController: Cargando catálogo global de AutoZen...");
+                
+                // Intentamos usar el método global si tu repositorio lo implementa por separado, 
+                // o pasamos null/vacío para que el PHP entienda que es la lista completa.
+                if (typeof this.vehicleRepository.getAllGlobal === 'function') {
+                    listaVehiculos = await this.vehicleRepository.getAllGlobal();
+                } else {
+                    listaVehiculos = await this.vehicleRepository.getAll(''); 
+                }
+            }
             
             if (listaVehiculos && Array.isArray(listaVehiculos)) {
                 
                 // MAPEO BLINDADO: Extraemos los datos directamente de las propiedades de la entidad 'Vehiculo'
                 // y los exponemos tanto en Mayúsculas como en Minúsculas para que 'management_vehicles.js' 
-                // los encuentre independientemente de cómo esté redactado el template string del HTML.
+                // e 'index.js' los encuentren independientemente de cómo esté redactado el template string del HTML.
                 const vehiculosAdaptados = listaVehiculos.map(v => ({
                     // Mapeo tradicional en mayúsculas para la UI nativa
                     ID: v.id,

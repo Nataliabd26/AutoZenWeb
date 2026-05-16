@@ -59,7 +59,19 @@ async function initReserva() {
         return;
     }
 
-    const allVehicles = await vehiclesController.renderVehicleList();
+    const response = await vehiclesController.renderVehicleList();
+    let allVehicles = [];
+
+    // ===================================================================
+    // PARCHE DE SEGURIDAD CRÍTICO: Extraer el array real de vehículos
+    // ===================================================================
+    if (response && Array.isArray(response)) {
+        allVehicles = response;
+    } else if (response && typeof response === 'object') {
+        allVehicles = response.vehiculos || response.vehicles || response.data || [];
+    }
+    // ===================================================================
+
     const vehicle = allVehicles.find(v => (v.ID || v.id) == vehicleId);
     
     if (!vehicle) {
@@ -196,7 +208,6 @@ async function initReserva() {
         e.target.value = e.target.value.replace(/\D/g, '').substring(0, 9);
     });
 
-    // ---------------------------------------------------------
     // ---------------------------------------------------------
     // 5. LÓGICA DE NEGOCIO Y VALIDACIÓN FINANCIERA (OPTIMIZADA)
     // ---------------------------------------------------------
