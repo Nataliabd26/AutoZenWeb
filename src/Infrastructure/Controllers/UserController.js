@@ -26,8 +26,6 @@ export class UserController {
 
     async handleLogin(email, password) {
         try {
-            // IMPORTANTE: Tu UserRepository.findByEmail debe buscar 
-            // primero en 'Usuarios' y, si no existe, en 'Trabajadores'.
             const user = await this.loginUseCase.execute(email, password);
             
             if (user) {
