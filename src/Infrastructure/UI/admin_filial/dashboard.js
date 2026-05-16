@@ -3,6 +3,7 @@
  * Descripción: Enrutador SPA y gestor del perfil del Administrador de Filial.
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
+import { initManagementVehicles } from './management_vehicles.js';
 
 const workerController = new WorkerController();
 
@@ -51,10 +52,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 
                 case 'vehiculos':
                     dynamicArea.classList.add('active');
-                    // Carga el fragmento HTML externo
-                    await loadFilialDynamicSection('management_vehicles.html');
+                    // Ahora pasamos el callback correctamente
+                    await loadFilialDynamicSection('management_vehicles.html', () => {
+                        initManagementVehicles(); 
+                    });
                     break;
-
+  
                 case 'reservas':
                     dynamicArea.classList.add('active');
                     await loadFilialDynamicSection('management_reservas.html');
@@ -87,8 +90,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 /**
  * Realiza la inyección asíncrona de los fragmentos HTML de la filial
+ * Corregida: Ahora acepta un callback (callbackInit) y lo ejecuta tras montar el DOM
  */
-async function loadFilialDynamicSection(htmlFileName) {
+async function loadFilialDynamicSection(htmlFileName, callbackInit = null) {
     const dynamicArea = document.getElementById('dynamic-content-area');
     if (!dynamicArea) return;
 
@@ -117,11 +121,13 @@ async function loadFilialDynamicSection(htmlFileName) {
             document.head.appendChild(link);
         }
 
-        // NOTA: Cuando pasemos a las siguientes fases, aquí llamaremos a los inicializadores
-        // correspondientes (initFilialVehicles o initFilialReservas).
+        // ¡CRUCIAL!: Si nos han pasado una función de inicialización, la despertamos aquí
+        if (callbackInit && typeof callbackInit === 'function') {
+            callbackInit();
+        }
 
     } catch (error) {
-        console.error(error);
+        console.error("Error al inyectar sección dinámica:", error);
         dynamicArea.innerHTML = `
             <div class="p-10 text-center">
                 <i class="ri-error-warning-line text-rose-500 text-5xl mb-4 inline-block"></i>
@@ -212,7 +218,6 @@ function setupFilialProfileEdition() {
                     fillFilialProfileFields(updatedUser);
                     inputsToEdit[2].value = "";
 
-                    // Revertir UI a modo lectura
                     isEditing = false;
                     editBtn.innerHTML = '<i class="ri-edit-line mr-2"></i>Editar Perfil';
                     editBtn.classList.replace('bg-indigo-600', 'bg-lila-custom');

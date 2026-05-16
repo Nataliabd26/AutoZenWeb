@@ -11,7 +11,64 @@
     
     <link rel="stylesheet" href="../assets/css/styles.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
-    <link rel="stylesheet" href="./dashboard.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+
+    <style>
+        /* Control de navegación dinámico local */
+        .filial-section { display: none; }
+        .filial-section.active { display: block; }
+
+        /* Colores de compatibilidad de marca */
+        .bg-lila-custom { background-color: #e6e6fa !important; color: #1e293b !important; }
+        
+        /* --- SISTEMA LOCAL DE MODALES (Compatibilidad SPA) --- */
+        #worker-modal, #delete-confirm-modal, 
+        #vehicle-modal, #delete-modal {
+            background-color: rgba(15, 23, 42, 0.7) !important;
+            backdrop-filter: blur(8px) !important;
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Despertar modales mediante inyección de la clase .active desde JS */
+        #worker-modal:not(.hidden), 
+        #delete-confirm-modal:not(.hidden),
+        #vehicle-modal.active,
+        #delete-modal.active,
+        .modal-custom.active {
+            display: flex !important;
+        }
+
+        .modal-content {
+            background-color: white !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 2.5rem;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        .edit-mode {
+            background-color: white !important;
+            box-shadow: 0 0 0 2px #6366f1 !important;
+            outline: none;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
 </head>
 
 <body class="font-['Poppins'] flex flex-col min-h-screen bg-[#f8fafc]">
