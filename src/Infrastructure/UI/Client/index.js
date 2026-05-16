@@ -1,13 +1,3 @@
-/**
- * src/app.js
- * Orquestador principal de la interfaz de usuario de AutoZen.
- * * Gestiona la lógica dinámica de la página:
- * - Control de acceso y personalización del Navbar.
- * - Carga del catálogo con sistema de expansión (Ver más/Ver menos).
- * - Sincronización de favoritos en tiempo real.
- * - Gestión de estados de reserva y alertas.
- */
-
 import { UserController } from '../../Controllers/UserController.js';
 import { VehiclesController } from '../../Controllers/VehiclesController.js';
 import { FavoriteController } from '../../Controllers/FavoriteController.js';
@@ -18,11 +8,15 @@ const favoriteController = new FavoriteController();
 
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
+// --- NUEVO: Estado global en memoria para no alterar flujos intermedios ---
+let allVehiclesInMemory = []; 
+let userFavoritesInMemory = [];
+
 /**
  * FUNCIÓN DE INICIO
  */
 async function init() {
-    console.log(" AutoZen: Iniciando experiencia premium...");
+    console.log("AutoZen: Iniciando experiencia premium...");
     
     const user = userController.getCurrentUser();
     renderNavbar(user);
@@ -30,12 +24,14 @@ async function init() {
     const container = document.getElementById('vehicle-container');
     if (container) {
         await loadVehicleCatalog(container);
+        // Inicializar el listener del nuevo buscador
+        initSearchEngine(container);
     }
 
     checkUrlNotifications();
     
     if (sessionStorage.getItem('reservaExito') === 'true') {
-        showStatusAlert(" ¡Reserva confirmada! Buen viaje.");
+        showStatusAlert("¡Reserva confirmada! Buen viaje.");
         sessionStorage.removeItem('reservaExito'); 
     }
 }
@@ -82,133 +78,33 @@ function renderNavbar(user) {
 
 /**
  * CARGA DEL CATÁLOGO DE VEHÍCULOS
- * Reforzado: Selección precisa de elementos ocultos y extracción segura del array.
  */
 async function loadVehicleCatalog(container) {
     try {
         let vehicles = await vehiclesController.renderVehicleList();
         const user = userController.getCurrentUser();
-        const btnVerTodosContainer = document.getElementById('container-ver-todos');
-        const btnShow = document.getElementById('show-all-vehicles');
         
-        // ===================================================================
-        // PARCHE DE SEGURIDAD CRÍTICO: Normalizar la respuesta de la API
-        // ===================================================================
+        // Normalizar la respuesta de la API
         if (vehicles && !Array.isArray(vehicles)) {
             vehicles = vehicles.vehiculos || vehicles.vehicles || vehicles.data || [];
         }
         if (!vehicles || !Array.isArray(vehicles)) {
             vehicles = [];
         }
-        // ===================================================================
 
-        let userFavorites = [];
+        // Guardamos en el estado en memoria para el motor de búsqueda
+        allVehiclesInMemory = vehicles;
+
         if (user) {
             try {
-                userFavorites = await favoriteController.getUserFavorites(user.id);
+                userFavoritesInMemory = await favoriteController.getUserFavorites(user.id);
             } catch (e) {
-                console.warn(" Error al recuperar favoritos.");
+                console.warn("Error al recuperar favoritos.");
             }
         }
 
-        container.innerHTML = ''; 
-
-        if (vehicles.length === 0) {
-            container.innerHTML = '<p class="col-span-full text-center py-20 text-slate-400 italic">No hay vehículos disponibles.</p>';
-            if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
-            return;
-        }
-
-        const template = document.getElementById('vehicle-card-template');
-
-        // Generamos todas las tarjetas de la base de datos
-        vehicles.forEach((v, index) => {
-            const clone = template.content.cloneNode(true);
-            const cardWrapper = clone.querySelector('.vehicle-card');
-            const vehicleId = v.ID || v.id; 
-
-            // Aplicamos la ocultación a partir del 4º coche (index >= 3)
-            if (index >= 3) {
-                // Forzamos el display:none con una clase específica
-                cardWrapper.style.display = 'none'; 
-                cardWrapper.classList.add('vehicle-hidden-item');
-            }
-
-            // Datos del vehículo
-            const imgElement = clone.querySelector('.card-img');
-            const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
-            imgElement.src = BASE_IMG_URL + fileName;
-
-            clone.querySelector('.card-title').textContent = `${v.marca || v.Marca} ${v.modelo || v.Modelo}`;
-            clone.querySelector('.card-transmission').textContent = v.transmision || v.Transmision || 'Auto';
-            clone.querySelector('.card-city').textContent = v.ciudad || v.Ciudad || 'España';
-            clone.querySelector('.card-price').textContent = `${parseFloat(v.precio || v.Precio).toFixed(2)}€`;
-
-            // Favoritos
-            const favBtn = clone.querySelector('.favorite-btn');
-            const heartIcon = clone.querySelector('.heart-icon');
-            const isAlreadyFav = userFavorites.some(fav => parseInt(fav.ID || fav.id) === parseInt(vehicleId));
-            
-            if (isAlreadyFav) {
-                heartIcon.classList.replace('ri-heart-line', 'ri-heart-fill');
-                heartIcon.classList.add('text-red-500');
-            }
-
-            favBtn.onclick = async (e) => {
-                e.preventDefault();
-                if (!user) {
-                    showStatusAlert(" Identifícate para favoritos");
-                    return;
-                }
-                const isFav = heartIcon.classList.contains('ri-heart-fill');
-                const result = await favoriteController.toggleFavorite(user.id, vehicleId, isFav);
-                if (result?.success) {
-                    heartIcon.classList.toggle('ri-heart-fill', !isFav);
-                    heartIcon.classList.toggle('ri-heart-line', isFav);
-                    heartIcon.classList.toggle('text-red-500', !isFav);
-                }
-            };
-
-            clone.querySelector('.reserve-btn').onclick = () => handleReserve(vehicleId);
-
-            container.appendChild(clone);
-        });
-
-        // Lógica de expansión REFORZADA
-        if (vehicles.length > 3) {
-            if (btnVerTodosContainer) btnVerTodosContainer.classList.remove('hidden');
-            let isExpanded = false;
-
-            if (btnShow) {
-                btnShow.onclick = () => {
-                    // Buscamos todos los elementos con nuestra clase de ocultación
-                    const hiddenElements = container.querySelectorAll('.vehicle-hidden-item');
-                    
-                    if (!isExpanded) {
-                        // MOSTRAR TODOS
-                        hiddenElements.forEach(el => {
-                            el.style.display = 'block'; // Forzamos visibilidad
-                            el.classList.remove('hidden'); // Por si Tailwind interfiere
-                            el.classList.add('animate-up');
-                        });
-                        btnShow.textContent = "Ver menos vehículos";
-                        isExpanded = true;
-                    } else {
-                        // VER SOLO 3
-                        hiddenElements.forEach(el => {
-                            el.style.display = 'none';
-                            el.classList.remove('animate-up');
-                        });
-                        btnShow.textContent = "Ver todos los vehículos";
-                        isExpanded = false;
-                        // Volvemos arriba para que el usuario no se quede perdido al final de la página
-                        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
-                    }
-                };
-            }
-        } else {
-            if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
-        }
+        // Renderizamos inicialmente todos los vehículos de la base de datos
+        renderVehicleCards(allVehiclesInMemory, container);
 
     } catch (error) {
         console.error("Error cargando el catálogo:", error);
@@ -216,17 +112,173 @@ async function loadVehicleCatalog(container) {
 }
 
 /**
+ * NUEVO: FUNCIÓN REFACTORIZADA DE RENDERIZADO PURE
+ * Mantiene intacta toda tu lógica original de negocio (ocultación a partir del 4º, favoritos y expansión)
+ */
+function renderVehicleCards(vehiclesList, container) {
+    const btnVerTodosContainer = document.getElementById('container-ver-todos');
+    const btnShow = document.getElementById('show-all-vehicles');
+    const user = userController.getCurrentUser();
+
+    container.innerHTML = ''; 
+
+    if (vehiclesList.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center py-20 text-slate-400 italic">No hay vehículos que coincidan con los criterios de búsqueda.</p>';
+        if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
+        return;
+    }
+
+    const template = document.getElementById('vehicle-card-template');
+
+    vehiclesList.forEach((v, index) => {
+        const clone = template.content.cloneNode(true);
+        const cardWrapper = clone.querySelector('.vehicle-card');
+        const vehicleId = v.ID || v.id;
+
+        // Aplicamos la ocultación a partir del 4º coche (index >= 3)
+        if (index >= 3) {
+            cardWrapper.style.display = 'none'; 
+            cardWrapper.classList.add('vehicle-hidden-item');
+        }
+
+        // Datos del vehículo
+        const imgElement = clone.querySelector('.card-img');
+        const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
+        imgElement.src = BASE_IMG_URL + fileName;
+
+        clone.querySelector('.card-title').textContent = `${v.marca || v.Marca} ${v.modelo || v.Modelo}`;
+        clone.querySelector('.card-transmission').textContent = v.transmision || v.Transmision || 'Auto';
+        clone.querySelector('.card-city').textContent = v.ciudad || v.Ciudad || 'España';
+        clone.querySelector('.card-price').textContent = `${parseFloat(v.precio || v.Precio).toFixed(2)}€`;
+
+        // Favoritos
+        const favBtn = clone.querySelector('.favorite-btn');
+        const heartIcon = clone.querySelector('.heart-icon');
+        const isAlreadyFav = userFavoritesInMemory.some(fav => parseInt(fav.ID || fav.id) === parseInt(vehicleId));
+        
+        if (isAlreadyFav) {
+            heartIcon.classList.replace('ri-heart-line', 'ri-heart-fill');
+            heartIcon.classList.add('text-red-500');
+        }
+
+        favBtn.onclick = async (e) => {
+            e.preventDefault();
+            if (!user) {
+                showStatusAlert("Identifícate para favoritos");
+                return;
+            }
+            const isFav = heartIcon.classList.contains('ri-heart-fill');
+            const result = await favoriteController.toggleFavorite(user.id, vehicleId, isFav);
+            if (result?.success) {
+                heartIcon.classList.toggle('ri-heart-fill', !isFav);
+                heartIcon.classList.toggle('ri-heart-line', isFav);
+                heartIcon.classList.toggle('text-red-500', !isFav);
+                
+                // Actualizar caché local de favoritos por consistencia
+                if (isFav) {
+                    userFavoritesInMemory = userFavoritesInMemory.filter(fav => parseInt(fav.ID || fav.id) !== parseInt(vehicleId));
+                } else {
+                    userFavoritesInMemory.push(v);
+                }
+            }
+        };
+
+        clone.querySelector('.reserve-btn').onclick = () => handleReserve(vehicleId);
+
+        container.appendChild(clone);
+    });
+
+    // Lógica de expansión REFORZADA
+    if (vehiclesList.length > 3) {
+        if (btnVerTodosContainer) btnVerTodosContainer.classList.remove('hidden');
+        let isExpanded = false;
+
+        if (btnShow) {
+            btnShow.onclick = () => {
+                const hiddenElements = container.querySelectorAll('.vehicle-hidden-item');
+                
+                if (!isExpanded) {
+                    hiddenElements.forEach(el => {
+                        el.style.display = 'block'; 
+                        el.classList.remove('hidden'); 
+                        el.classList.add('animate-up');
+                    });
+                    btnShow.textContent = "Ver menos vehículos";
+                    isExpanded = true;
+                } else {
+                    hiddenElements.forEach(el => {
+                        el.style.display = 'none';
+                        el.classList.remove('animate-up');
+                    });
+                    btnShow.textContent = "Ver todos los vehículos";
+                    isExpanded = false;
+                    document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+        }
+    } else {
+        if (btnVerTodosContainer) btnVerTodosContainer.classList.add('hidden');
+    }
+}
+
+/**
+ * NUEVO: LÓGICA DEL MOTOR DE BÚSQUEDA INTERACTIVO
+ * Filtra por Ubicación (Ciudad) y Transmisión de manera cruzada y limpia.
+ */
+function initSearchEngine(container) {
+    const btnBuscar = document.getElementById('btn-buscar-vehiculos');
+    
+    if (!btnBuscar) return;
+
+    btnBuscar.addEventListener('click', () => {
+        const txtUbicacion = document.getElementById('search-ubicacion').value.toLowerCase().trim();
+        const txtTransmision = document.getElementById('search-transmision').value.toUpperCase();
+        const fechaInicio = document.getElementById('search-fecha-inicio').value;
+        const fechaFin = document.getElementById('search-fecha-fin').value;
+
+        // Validaciones sanitarias de fechas si el usuario selecciona una
+        if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
+            showStatusAlert("La fecha de recogida no puede ser posterior a la de devolución.");
+            return;
+        }
+
+        // Aplicamos el filtro sobre la colección completa en memoria
+        const filteredVehicles = allVehiclesInMemory.filter(v => {
+            const ciudadVehiculo = (v.ciudad || v.Ciudad || '').toLowerCase();
+            const transmisionVehiculo = (v.transmision || v.Transmision || '').toUpperCase();
+
+            // 1. Filtro geográfico por coincidencia de subcadena
+            const cumpleUbicacion = txtUbicacion === '' || ciudadVehiculo.includes(txtUbicacion);
+
+            // 2. Filtro estricto por transmisión (MANUAL / AUTOMATICO)
+            // Hacemos un include parcial por si en BD viene como 'Manual' o 'Automático'
+            const cumpleTransmision = txtTransmision === '' || transmisionVehiculo.includes(txtTransmision);
+
+            return cumpleUbicacion && cumpleTransmision;
+        });
+
+        // Guardamos las fechas en sessionStorage por comodidad del usuario si decide ir a reservar
+        if (fechaInicio) sessionStorage.setItem('filtro_fecha_inicio', fechaInicio);
+        if (fechaFin) sessionStorage.setItem('filtro_fecha_fin', fechaFin);
+
+        // Repintamos la sección de tarjetas con el set de datos filtrado
+        renderVehicleCards(filteredVehicles, container);
+
+        // Desplazamos suavemente al catálogo para ver los resultados directos
+        document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+    });
+}
+
+/**
  * GESTIÓN DE RESERVAS
- * Corregido: Uso de backticks y variable correcta (vehicleId)
  */
 async function handleReserve(vehicleId) {
     const user = userController.getCurrentUser();
     if (!user) {
-        showStatusAlert(" Inicia sesión para continuar");
+        showStatusAlert("Inicia sesión para continuar");
         return;
     }
     
-    // Guardamos en sesión por seguridad y redirigimos con el ID real
     sessionStorage.setItem('selectedVehicleId', vehicleId);
     window.location.href = `reservas.html?id=${vehicleId}`;
 }
@@ -251,7 +303,7 @@ function showStatusAlert(mensaje) {
 function checkUrlNotifications() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('update') === 'success') {
-        showStatusAlert(" Perfil actualizado correctamente");
+        showStatusAlert("Perfil actualizado correctamente");
     }
 }
 

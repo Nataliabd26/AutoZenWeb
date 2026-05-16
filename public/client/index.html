@@ -128,7 +128,7 @@
                             <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Ubicación</label>
                             <div class="relative">
                                 <i class="ri-map-pin-range-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                                <select id="location" class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none">
+                                <select id="search-ubicacion" class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none font-bold text-sm">
                                     <option value="">¿Dónde recoges el coche?</option>
                                     <option value="madrid">Madrid - Gran Vía</option>
                                     <option value="barcelona">Barcelona - Diagonal</option>
@@ -138,14 +138,13 @@
                         </div>
 
                         <div class="space-y-1">
-                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Tipo</label>
+                            <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Transmisión</label>
                             <div class="relative">
-                                <i class="ri-car-wrench-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                                <select class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none">
+                                <i class="ri-settings-3-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <select id="search-transmision" class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 appearance-none font-bold text-sm">
                                     <option value="">Todos los modelos</option>
-                                    <option value="suv">SUVs Familiares</option>
-                                    <option value="deportivo">Deportivos Premium</option>
-                                    <option value="electrico">Eléctricos Zen</option>
+                                    <option value="MANUAL">Manual</option>
+                                    <option value="AUTOMATICO">Automático</option>
                                 </select>
                             </div>
                         </div>
@@ -154,15 +153,15 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
                         <div class="space-y-1">
                             <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Recogida</label>
-                            <input type="date" id="pickup-date" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200">
+                            <input type="date" id="search-fecha-inicio" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 font-bold text-sm">
                         </div>
                         <div class="space-y-1">
                             <label class="text-[10px] font-black text-gray-400 ml-1 uppercase tracking-widest">Devolución</label>
-                            <input type="date" id="return-date" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200">
+                            <input type="date" id="search-fecha-fin" class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-marine focus:ring-2 focus:ring-blue-200 font-bold text-sm">
                         </div>
                     </div>
                     
-                    <button class="btn-primary w-full py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-lg">
+                    <button id="btn-buscar-vehiculos" class="w-full py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-lg bg-[#0f172a] text-white hover:bg-blue-600 transition-all font-bold">
                         <i class="ri-search-2-line"></i> Buscar Vehículos
                     </button>
                 </div>
@@ -373,5 +372,6 @@
     </div>
 
     <script type="module" src="../../src/Infrastructure/UI/Client/index.js"></script>
-    <script src="../assets/js/asistente.js"></script></body>
+    <script src="../assets/js/asistente.js"></script>
+</body>
 </html>
