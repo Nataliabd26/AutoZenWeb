@@ -14,46 +14,43 @@
     <link rel="stylesheet" href="../assets/css/dashboard.css">
 
     <style>
-        /* Control de navegación dinámico local */
-        .filial-section { display: none; }
-        .filial-section.active { display: block; }
-
-        /* Colores de compatibilidad de marca */
-        .bg-lila-custom { background-color: #e6e6fa !important; color: #1e293b !important; }
-        
-        /* --- SISTEMA LOCAL DE MODALES (Compatibilidad SPA) --- */
+        /* --- SISTEMA LOCAL DE MODALES (Compatibilidad SPA - FIX PREMIUM) --- */
         #worker-modal, #delete-confirm-modal, 
         #vehicle-modal, #delete-modal {
-            background-color: rgba(15, 23, 42, 0.7) !important;
-            backdrop-filter: blur(8px) !important;
+            background-color: rgba(15, 23, 42, 0.75) !important; /* Capa oscura global idéntica a Admin */
+            backdrop-filter: blur(8px) !important;              /* Desenfoque atmosférico */
             position: fixed !important;
             inset: 0 !important;
             z-index: 9999 !important;
-            display: none; 
+            display: none !important;                           /* Oculto estricto por defecto */
             align-items: center;
             justify-content: center;
-            padding: 1rem;
+            padding: 1.5rem;
         }
 
-        /* Despertar modales mediante inyección de la clase .active desde JS */
-        #worker-modal:not(.hidden), 
-        #delete-confirm-modal:not(.hidden),
+        /* Despertar modales únicamente cuando posean la clase activa inyectada por JS */
         #vehicle-modal.active,
         #delete-modal.active,
+        #worker-modal.active,
+        #delete-confirm-modal.active,
         .modal-custom.active {
             display: flex !important;
         }
 
+        /* Contenedor del Formulario Limpio */
         .modal-content {
-            background-color: white !important;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            background-color: #ffffff !important; /* Blanco sólido único */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4) !important; /* Sombra profunda */
             border-radius: 2.5rem;
             width: 100%;
-            max-height: 90vh;
+            max-height: 85vh;
             overflow-y: auto;
+            border: none !important; /* Eliminación de bordes o recuadros fantasmas */
         }
 
-        body.modal-open { overflow: hidden; }
+        body.modal-open { 
+            overflow: hidden !important; 
+        }
 
         .edit-mode {
             background-color: white !important;

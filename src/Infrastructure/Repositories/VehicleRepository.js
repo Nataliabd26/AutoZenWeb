@@ -12,7 +12,6 @@ export class VehicleRepository extends VehicleRepositoryInterface {
         super();
         /**
          * Ruta base para las peticiones de vehículos.
-         * Se asume que el archivo JS se ejecuta desde la raíz del proyecto.
          */
         this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/vehiculos/';    }
 
@@ -42,7 +41,6 @@ export class VehicleRepository extends VehicleRepositoryInterface {
 
             /**
              * Mapeo de datos del JSON a la Entidad Vehiculo.
-             * Importante: El PHP ahora devuelve la URL completa en 'imagenRuta'.
              */
             return data.vehiculos.map(v => new Vehiculo({
                 id: v.ID,
@@ -54,7 +52,6 @@ export class VehicleRepository extends VehicleRepositoryInterface {
                 ciudad: v.Ciudad,
                 plazas: v.Plazas,
                 transmision: v.Transmision,
-                // Tomamos la URL cocinada directamente del PHP para evitar errores 404
                 imagenRuta: v.imagenRuta 
             }));
 

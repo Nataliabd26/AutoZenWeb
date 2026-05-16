@@ -83,3 +83,13 @@
         margin: 0.5rem;
     }
 }
+
+/* Corrección de contorno para modales en vista de filial */
+.modal-custom {
+    box-sizing: border-box;
+}
+.modal-content {
+    margin: auto;
+    border: 0 !important;
+    outline: none !important;
+}
