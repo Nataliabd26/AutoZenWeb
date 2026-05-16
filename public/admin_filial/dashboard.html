@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoZen - Panel de Sede</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="./dashboard.css">
+</head>
+
+<body class="font-['Poppins'] flex flex-col min-h-screen bg-[#f8fafc]">
+
+    <header class="nav-gradient fixed w-full top-0 z-[100] shadow-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='../client/index.html'">
+                <img src="../assets/img/logo.png" alt="Logo" class="h-10 w-auto">
+                <span class="text-2xl font-['Pacifico'] text-slate-800">AutoZen</span>
+            </div>
+
+            <nav id="filial-nav-menu" class="hidden md:flex items-center gap-4">
+                <button data-section="perfil" class="nav-link active">Mi Perfil</button>
+                <button data-section="vehiculos" class="nav-link">Gestión de vehículos</button>
+                <button data-section="reservas" class="nav-link">Reservas</button>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div class="user-greeting flex items-center gap-2 font-semibold text-slate-800 px-4 py-2 bg-white/40 rounded-xl border border-white/10">
+                    <i class="ri-map-pin-user-line text-indigo-600"></i>
+                    <span>Hola, <span id="filial-admin-name">...</span></span>
+                </div>
+                <button id="logout-btn" class="btn-auth-custom">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 container mx-auto px-6 flex-1 flex-shrink-0">
+        
+        <section id="section-perfil" class="filial-section active">
+            <div class="max-w-4xl mx-auto animate-fade-in">
+                <div class="flex justify-between items-center mb-8 relative">
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-800">Mi Perfil de Sede</h2>
+                        <p class="text-slate-500 text-sm mt-1">Información operativa de tu cuenta</p>
+                    </div>
+                    <div id="profile-message" class="hidden px-6 py-2 rounded-2xl text-sm font-bold shadow-sm border transition-all duration-300"></div>
+                    <button id="edit-profile-btn" class="bg-lila-custom px-6 py-2 rounded-xl font-bold text-sm shadow-md hover:brightness-95 transition-all">
+                        <i class="ri-edit-line mr-2"></i>Editar Perfil
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-[2.5rem] p-8 mb-8 border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-24 h-24 bg-sky-100 rounded-3xl flex items-center justify-center text-indigo-600 text-4xl font-bold shadow-inner">
+                        <span id="p-avatar-initial">?</span>
+                    </div>
+                    <div class="flex-1 text-center md:text-left space-y-2">
+                        <h3 id="p-full-name" class="text-2xl font-black text-slate-800 tracking-tight">Cargando Administrador...</h3>
+                        <p id="p-header-email" class="text-slate-500 font-medium italic">...</p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
+                            <span class="badge-lila">Administrador de Filial</span>
+                            <div class="badge-lila flex items-center gap-2">
+                                <i class="ri-building-4-line text-indigo-500"></i>
+                                <span id="p-header-filial">Sede / ID: --</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/60 border border-slate-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-2">
+                            <label class="label-style">Nombre</label>
+                            <input type="text" id="p-nombre" readonly class="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-700 font-medium transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">Apellidos</label>
+                            <input type="text" id="p-apellidos" readonly class="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-700 font-medium transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">DNI (No editable)</label>
+                            <input type="text" id="p-dni" readonly class="w-full bg-slate-100 border-none rounded-2xl p-4 text-slate-400 cursor-not-allowed">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">Email (No editable)</label>
+                            <input type="email" id="p-email" readonly class="w-full bg-slate-100 border-none rounded-2xl p-4 text-slate-400 cursor-not-allowed">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">Rol Asignado</label>
+                            <input type="text" id="p-rol" readonly class="w-full bg-slate-100 border-none rounded-2xl p-4 text-slate-400 cursor-not-allowed">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">Nueva Contraseña</label>
+                            <input type="password" id="p-password" readonly placeholder="••••••••" class="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-700 font-medium transition-all">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="dynamic-content-area" class="filial-section w-full"></section>
+
+    </main>
+
+    <footer class="footer-main pt-20 pb-10 bg-[#0f172a] flex-shrink-0 mt-auto">
+        <div class="max-w-7xl mx-auto px-8 text-center md:text-left">
+            <div class="pt-8 border-t border-white/10 text-center">
+                <p class="text-slate-500 text-[10px] uppercase tracking-[0.2em]">© 2026 AutoZen S.L. — PANEL DE CONTROL DE SEDE</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="../../src/Infrastructure/UI/admin_filial/dashboard.js"></script>
+</body>
+</html>

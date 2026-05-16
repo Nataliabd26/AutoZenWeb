@@ -1,0 +1,28 @@
+/* --- ESTILOS DE APOYO E INTERFAZ DEL DASHBOARD DE ADMIN_FILIAL --- */
+
+.filial-section {
+    display: none;
+}
+
+.filial-section.active {
+    display: block;
+    animation: filialFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes filialFadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(12px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Modales e Inputs enfocados en modo edición */
+.edit-mode {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 2px #6366f1 !important;
+    outline: none;
+}

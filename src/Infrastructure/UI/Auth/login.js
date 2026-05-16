@@ -23,21 +23,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 // 3. Ejecutamos el login a través del controlador
-                // (Recuerda que el Controller ya usa el Repository para buscar en ambas tablas)
                 const result = await userController.handleLogin(email, pass);
                 
                 if (result.success) {
                     const user = result.user;
                     
-                    // 4. LOG DE SEGURIDAD (Puedes quitarlo después de probar)
+                    // Guardamos la sesión del usuario para usarla en las SPAs
+                    sessionStorage.setItem('user', JSON.stringify(user));
+
+                    // 4. LOG DE SEGURIDAD
                     console.log("Acceso concedido. Rol:", user.rol);
 
-                    // 5. REDIRECCIÓN INTELIGENTE
-                    // Usamos los ENUM exactos de tu Base de Datos: 'administrador' y 'administrador_filial'
-                    if (user.rol === 'administrador' || user.rol === 'administrador_filial') {
+                    // 5. REDIRECCIÓN INTELIGENTE CORREGIDA
+                    // Bifurcamos los accesos según el rol de la base de datos
+                    if (user.rol === 'administrador') {
+                        // El Administrador Global va a su propio panel
                         window.location.href = 'admin/index_admin.html';
+                        
+                    } else if (user.rol === 'administrador_filial') {
+                        // El Administrador de Sede va a su nuevo entorno restringido
+                        window.location.href = 'admin_filial/dashboard.html';
+                        
                     } else {
-                        // Por defecto, cualquier otro caso (como el rol 'cliente' que inyectamos) va al catálogo
+                        // Clientes o cualquier otro rol van al catálogo público
                         window.location.href = 'client/index.html'; 
                     }
                 } else {
