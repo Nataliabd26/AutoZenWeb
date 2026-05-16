@@ -239,6 +239,11 @@ export async function initManagementVehicles() {
             // Nos aseguramos al 100% que viaja la ciudad blindada de la filial
             formData.set('ciudad', myFilialCity); 
 
+            // Forzamos la captura manual del archivo binario del input
+            if (imgInput && imgInput.files.length > 0) {
+                formData.set('imagen', imgInput.files[0]);
+            }
+
             const id = document.getElementById('v-id').value;
             const url = (id && id.trim() !== "") 
                 ? '../../api/routes/vehiculos/editVehicleWithImage.php' 
@@ -251,6 +256,12 @@ export async function initManagementVehicles() {
                 if (result.success) {
                     closeM();
                     await loadVehicles();
+                    
+                    // Limpieza preventiva tras el éxito
+                    form.reset();
+                    if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+                    if (placeholder) placeholder.classList.remove('hidden');
+                    
                     alert("¡Vehículo guardado correctamente en tu filial!");
                 } else {
                     alert("Error del servidor: " + result.message);
