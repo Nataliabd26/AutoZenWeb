@@ -88,8 +88,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
-    // 4. Configurar Edición de Perfil
+    // 4. Configurar Edición de Perfil y Validaciones del Formulario de Trabajadores
     setupProfileEdition();
+    setupWorkerFormValidations();
 
     // 5. Logout
     const logoutBtn = document.getElementById('logout-btn');
@@ -292,4 +293,55 @@ function showStatusMessage(text, type) {
     
     msgContainer.classList.remove('hidden');
     setTimeout(() => msgContainer.classList.add('hidden'), 4000);
+}
+
+/**
+ * Valida en tiempo real los campos de creación/edición de trabajadores.
+ * Restringe la entrada a solo letras en nombre/apellidos y un formato DNI estricto.
+ */
+function setupWorkerFormValidations() {
+    const wNombre = document.getElementById('w-nombre');
+    const wApellidos = document.getElementById('w-apellidos');
+    const wDni = document.getElementById('w-dni');
+    const wForm = document.getElementById('worker-form');
+
+    if (wNombre) {
+        wNombre.addEventListener('input', (e) => {
+            // Elimina cualquier carácter que no sea una letra o un espacio
+            e.target.value = e.target.value.replace(/[^A-Za-záéíóúÁÉÍÓÚñÑ\s]/g, '');
+        });
+    }
+
+    if (wApellidos) {
+        wApellidos.addEventListener('input', (e) => {
+            // Elimina cualquier carácter que no sea una letra o un espacio
+            e.target.value = e.target.value.replace(/[^A-Za-záéíóúÁÉÍÓÚñÑ\s]/g, '');
+        });
+    }
+
+    if (wDni) {
+        wDni.addEventListener('input', (e) => {
+            let value = e.target.value.toUpperCase();
+            
+            // Los primeros 8 dígitos deben ser numéricos
+            let parteNumerica = value.substring(0, 8).replace(/[^0-9]/g, '');
+            
+            // El noveno dígito debe ser una letra
+            let parteLetra = value.substring(8, 9).replace(/[^A-Z]/g, '');
+            
+            e.target.value = parteNumerica + parteLetra;
+        });
+    }
+
+    if (wForm) {
+        wForm.addEventListener('submit', (e) => {
+            if (wDni) {
+                const dniRegex = /^[0-9]{8}[A-Z]$/;
+                if (wDni.value.length > 0 && !dniRegex.test(wDni.value)) {
+                    e.preventDefault();
+                    alert("El DNI no cumple con el formato obligatorio: 8 números y 1 letra final.");
+                }
+            }
+        });
+    }
 }

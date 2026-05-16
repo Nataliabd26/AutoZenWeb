@@ -9,8 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
     
-    <link rel="stylesheet" href="../assets/css/styles.css">
-    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link class="styles-link" rel="stylesheet" href="../assets/css/styles.css">
+    <link class="styles-link" rel="stylesheet" href="../assets/css/admin.css">
 
     <style>
         body { min-height: 100vh; display: flex; flex-direction: column; background-color: #f8fafc; }
@@ -211,11 +211,11 @@
             <form id="worker-form" class="p-8 space-y-5" novalidate>
                 <input type="hidden" id="w-id" name="id">
                 <div class="grid grid-cols-2 gap-4">
-                    <input type="text" id="w-nombre" name="nombre" placeholder="Nombre" required class="input-style bg-slate-50 border-none">
-                    <input type="text" id="w-apellidos" name="apellidos" placeholder="Apellidos" required class="input-style bg-slate-50 border-none">
+                    <input type="text" id="w-nombre" name="nombre" placeholder="Nombre" required pattern="^[A-Za-záéíóúÁÉÍÓÚñÑ\s]+$" title="El nombre solo puede contener letras y espacios" class="input-style bg-slate-50 border-none">
+                    <input type="text" id="w-apellidos" name="apellidos" placeholder="Apellidos" required pattern="^[A-Za-záéíóúÁÉÍÓÚñÑ\s]+$" title="Los apellidos solo pueden contener letras y espacios" class="input-style bg-slate-50 border-none">
                 </div>
                 <div class="grid grid-cols-2 gap-4">
-                    <input type="text" id="w-dni" name="dni" placeholder="DNI" class="input-style bg-slate-50 border-none">
+                    <input type="text" id="w-dni" name="dni" placeholder="DNI" required maxlength="9" pattern="^[0-9]{8}[A-Za-zA-Z]{1}$" title="El DNI debe tener 8 números seguidos de 1 letra (Ej: 12345678A)" class="input-style bg-slate-50 border-none" style="text-transform: uppercase;">
                     <input type="password" id="w-password" name="password" placeholder="Contraseña" class="input-style bg-slate-50 border-none">
                 </div>
                 <input type="email" id="w-email" name="email" placeholder="Email" class="input-style bg-slate-50 border-none">
