@@ -112,8 +112,7 @@ async function loadVehicleCatalog(container) {
 }
 
 /**
- * NUEVO: FUNCIÓN REFACTORIZADA DE RENDERIZADO PURE
- * Mantiene intacta toda tu lógica original de negocio (ocultación a partir del 4º, favoritos y expansión)
+ * FUNCIÓN REFACTORIZADA DE RENDERIZADO 
  */
 function renderVehicleCards(vehiclesList, container) {
     const btnVerTodosContainer = document.getElementById('container-ver-todos');
@@ -135,13 +134,12 @@ function renderVehicleCards(vehiclesList, container) {
         const cardWrapper = clone.querySelector('.vehicle-card');
         const vehicleId = v.ID || v.id;
 
-        // Aplicamos la ocultación a partir del 4º coche (index >= 3)
+        // Se mantiene tu lógica original de ocultación de filas adicionales a partir del 4º vehículo
         if (index >= 3) {
             cardWrapper.style.display = 'none'; 
             cardWrapper.classList.add('vehicle-hidden-item');
         }
 
-        // Datos del vehículo
         const imgElement = clone.querySelector('.card-img');
         const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
         imgElement.src = BASE_IMG_URL + fileName;
@@ -151,7 +149,6 @@ function renderVehicleCards(vehiclesList, container) {
         clone.querySelector('.card-city').textContent = v.ciudad || v.Ciudad || 'España';
         clone.querySelector('.card-price').textContent = `${parseFloat(v.precio || v.Precio).toFixed(2)}€`;
 
-        // Favoritos
         const favBtn = clone.querySelector('.favorite-btn');
         const heartIcon = clone.querySelector('.heart-icon');
         const isAlreadyFav = userFavoritesInMemory.some(fav => parseInt(fav.ID || fav.id) === parseInt(vehicleId));
@@ -174,7 +171,6 @@ function renderVehicleCards(vehiclesList, container) {
                 heartIcon.classList.toggle('ri-heart-line', isFav);
                 heartIcon.classList.toggle('text-red-500', !isFav);
                 
-                // Actualizar caché local de favoritos por consistencia
                 if (isFav) {
                     userFavoritesInMemory = userFavoritesInMemory.filter(fav => parseInt(fav.ID || fav.id) !== parseInt(vehicleId));
                 } else {
@@ -188,7 +184,6 @@ function renderVehicleCards(vehiclesList, container) {
         container.appendChild(clone);
     });
 
-    // Lógica de expansión REFORZADA
     if (vehiclesList.length > 3) {
         if (btnVerTodosContainer) btnVerTodosContainer.classList.remove('hidden');
         let isExpanded = false;
