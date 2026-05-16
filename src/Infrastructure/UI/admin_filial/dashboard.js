@@ -4,6 +4,7 @@
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
 import { initManagementVehicles } from './management_vehicles.js';
+import { initManagementReservas } from './management_reservas.js';
 
 const workerController = new WorkerController();
 
@@ -52,7 +53,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 
                 case 'vehiculos':
                     dynamicArea.classList.add('active');
-                    // Ahora pasamos el callback correctamente
                     await loadFilialDynamicSection('management_vehicles.html', () => {
                         initManagementVehicles(); 
                     });
@@ -60,7 +60,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   
                 case 'reservas':
                     dynamicArea.classList.add('active');
-                    await loadFilialDynamicSection('management_reservas.html');
+                    await loadFilialDynamicSection('management_reservas.html', () => {
+                        initManagementReservas(); 
+                    });
                     break;
 
                 default:
