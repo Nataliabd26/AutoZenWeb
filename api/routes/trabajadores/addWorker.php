@@ -51,9 +51,9 @@ if ($dni && !preg_match('/^[0-9]{8}[A-Z]$/', $dni)) {
     exit;
 }
 
-// Validar Email en servidor
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@gmail.com')) {
-    echo json_encode(["success" => false, "message" => "Email no válido o no es @gmail.com."]);
+// CORRECCIÓN: Validar Email en servidor exigiendo obligatoriamente @empresa.com
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@empresa.com')) {
+    echo json_encode(["success" => false, "message" => "El correo electrónico debe pertenecer al dominio @empresa.com."]);
     exit;
 }
 
@@ -79,7 +79,6 @@ try {
     }
 
 } catch (PDOException $e) {
-    // Código 23000 es para violación de integridad (Duplicate Entry en Email)
     if ($e->getCode() == 23000) {
         echo json_encode(["success" => false, "message" => "El email ya está registrado en el sistema."]);
     } else {

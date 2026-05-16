@@ -122,7 +122,7 @@ function setupEventListeners() {
     // Formulario
     const form = document.getElementById('worker-form');
     if (form) {
-        form.onsubmit = handleSave;
+        form.addEventListener('submit', handleSave);
     }
 }
 
@@ -142,15 +142,15 @@ async function updateFilialOptions() {
     if (selectedRol === 'administrador') {
         const option = document.createElement('option');
         option.value = "";
-        option.textContent = "Sede Central (Global)";
+        option.textContent = "Sede Central";
         filialSelect.innerHTML = '';
         filialSelect.appendChild(option);
         filialSelect.value = "";
         filialSelect.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
-        filialSelect.style.pointerEvents = 'none';
+        filialSelect.setAttribute('disabled', 'true');
     } else {
         filialSelect.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
-        filialSelect.style.pointerEvents = 'auto';
+        filialSelect.removeAttribute('disabled');
         
         try {
             const filiales = await filialController.getAllFiliales();
@@ -159,8 +159,8 @@ async function updateFilialOptions() {
             if (filiales && filiales.length > 0) {
                 filiales.forEach(f => {
                     const option = document.createElement('option');
-                    option.value = f.id;
-                    option.textContent = f.nombre;
+                    option.value = f.ID !== undefined ? f.ID : f.id;
+                    option.textContent = f.Nombre || f.nombre || f.Ciudad || f.ciudad;
                     filialSelect.appendChild(option);
                 });
             } else {
@@ -171,6 +171,7 @@ async function updateFilialOptions() {
                 filialSelect.value = previousValue;
             }
         } catch (error) {
+            console.error("Error al poblar select de filiales:", error);
             filialSelect.innerHTML = '<option value="">Error al cargar sedes</option>';
         }
     }
@@ -185,12 +186,18 @@ async function openModal(id = null) {
     const form = document.getElementById('worker-form');
     const title = document.getElementById('modal-title');
     const filialSelect = document.getElementById('w-id_filial');
+    const emailInput = document.getElementById('w-email');
     
     if (!modal || !form) return;
 
     form.reset();
     document.getElementById('w-id').value = "";
     document.body.classList.add('modal-open');
+
+    // Forzamos visualmente el formato de sugerencia en el placeholder del email
+    if (emailInput) {
+        emailInput.placeholder = "example@empresa.com";
+    }
 
     if (id) {
         title.textContent = "Editar Trabajador";
@@ -210,7 +217,6 @@ async function openModal(id = null) {
         document.getElementById('w-password').placeholder = "••••••••";
     }
     
-    // Esperamos a que las opciones se carguen
     await updateFilialOptions();
     modal.classList.remove('hidden');
 }
@@ -233,11 +239,26 @@ async function handleSave(e) {
     const form = e.target;
     
     const dniInput = document.getElementById('w-dni');
-    const dniValue = dniInput.value.trim().toUpperCase();
+    const rolInput = document.getElementById('w-rol');
+    const emailInput = document.getElementById('w-email');
+    const filialSelect = document.getElementById('w-id_filial');
     
+    if (!dniInput || !rolInput || !emailInput) return;
+    
+    const dniValue = dniInput.value.trim().toUpperCase();
+    const rolValue = rolInput.value;
+    const emailValue = emailInput.value.trim().toLowerCase();
+    
+    // 1. Validar DNI en cliente
     const dniRegex = /^[0-9]{8}[A-Z]$/;
     if (!dniRegex.test(dniValue)) {
         showStatusFeedback("DNI inválido (12345678Z)", "error");
+        return;
+    }
+
+    // 2. CORRECCIÓN: Validar de forma estricta que termine en @empresa.com en cliente
+    if (!emailValue.endsWith('@empresa.com')) {
+        showStatusFeedback("El email debe terminar en @empresa.com", "error");
         return;
     }
 
@@ -245,11 +266,18 @@ async function handleSave(e) {
     const id = formData.get('id');
     const currentUser = JSON.parse(sessionStorage.getItem('user'));
 
-    if (formData.get('rol') === 'administrador') {
-        formData.set('id_filial', "");
-    }
-    formData.append('rol_solicitante', currentUser?.rol || 'administrador');
+    // Sincronizar campos del DOM
+    formData.set('rol', rolValue);
+    formData.set('email', emailValue);
     formData.set('dni', dniValue);
+    
+    if (rolValue === 'administrador') {
+        formData.set('id_filial', "");
+    } else if (filialSelect) {
+        formData.set('id_filial', filialSelect.value);
+    }
+    
+    formData.append('rol_solicitante', currentUser?.rol || 'administrador');
 
     try {
         let result = (id && id !== "") 
@@ -264,7 +292,8 @@ async function handleSave(e) {
             showStatusFeedback(result.message || "Error en la operación", "error");
         }
     } catch (error) {
-        showStatusFeedback("Error de conexión", "error");
+        console.error("Error de red o de parseo:", error);
+        showStatusFeedback("Error de conexión con el servidor", "error");
     }
 }
 
