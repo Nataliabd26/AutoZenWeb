@@ -1,7 +1,7 @@
 <?php
 /*
 Actualiza un trabajador. Solo un administrador puede modificar.
- - Campos editables: nombre, apellidos, email, dni, password (opcional)
+ - Campos editables: nombre, apellidos, email, dni, password 
  - Campos opcionales: rol, id_filial (si no se envían, se conservan)
  - La contraseña solo se actualiza si se envía una nueva
  - Respuestas en JSON con success/message

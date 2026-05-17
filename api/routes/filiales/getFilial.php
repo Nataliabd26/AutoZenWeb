@@ -1,12 +1,6 @@
 <?php
 /*
  Devuelve la información de una única filial por su ID.
-Ejemplo de petición: GET /android/filiales/getFilial.php?id=2
-Respuesta correcta:
-{
-   "success": true,
-    "filial": { "ID": 2, "Nombre": "Filial Barcelona", "Direccion": "...", ... }
-}
 */
 require_once "../../config/cors.php"; 
 require_once "../../config/conexion.php"; 

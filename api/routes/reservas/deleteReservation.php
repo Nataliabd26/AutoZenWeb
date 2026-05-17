@@ -22,7 +22,6 @@ if ($id) {
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        // Es mejor devolver siempre un booleano 'success' para el JS
         echo json_encode(["success" => true, "message" => "Reserva eliminada"]); 
     } catch (PDOException $e) {
         http_response_code(500);

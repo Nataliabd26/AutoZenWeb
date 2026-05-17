@@ -11,7 +11,7 @@ function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
     $mail = new PHPMailer(true);
 
     try {
-        // Configuración de tu nuevo Sandbox en Mailtrap
+        // Configuración de Sandbox en Mailtrap
         $mail->isSMTP();
         $mail->Host = "sandbox.smtp.mailtrap.io"; 
         $mail->SMTPAuth = true;
@@ -32,8 +32,7 @@ function enviarcorreo($direcciondeenvio, $asunto, $cuerpodecorreo) {
         $mail->Body = $cuerpodecorreo;
 
         $mail->send();
-        
-        // IMPORTANTE: NO HACER ECHO AQUÍ. Retornamos true para que el flujo de PHP siga limpio.
+
         return true; 
     } catch (Exception $e) {
         error_log("Error al enviar correo: " . $mail->ErrorInfo);

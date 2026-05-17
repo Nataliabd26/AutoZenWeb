@@ -12,7 +12,7 @@ require_once "../../config/conexion.php";
 
 header('Content-Type: application/json; charset=utf-8');
 
-// 1. Validar el Rol del Solicitante (Priorizamos el POST enviado por WorkerController)
+// 1. Validar el Rol del Solicitante 
 $rolSolicitante = $_POST['rol_solicitante'] ?? null;
 
 if ($rolSolicitante !== 'administrador') {
@@ -51,7 +51,7 @@ if ($dni && !preg_match('/^[0-9]{8}[A-Z]$/', $dni)) {
     exit;
 }
 
-// CORRECCIÓN: Validar Email en servidor exigiendo obligatoriamente @empresa.com
+// Validar Email en servidor exigiendo obligatoriamente @empresa.com
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@empresa.com')) {
     echo json_encode(["success" => false, "message" => "El correo electrónico debe pertenecer al dominio @empresa.com."]);
     exit;

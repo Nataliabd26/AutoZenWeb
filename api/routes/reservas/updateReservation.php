@@ -18,7 +18,6 @@ try {
         exit;
     }
 
-    // Extraemos y saneamos
     $id           = intval($data['ID']);
     $usuarioID    = intval($data['UsuarioID']);
     $vehiculoID   = intval($data['VehiculoID']);

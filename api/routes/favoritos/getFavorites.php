@@ -11,10 +11,8 @@ if (!isset($_GET['UsuarioID']) || !is_numeric($_GET['UsuarioID'])) {
 
 $usuarioID = intval($_GET['UsuarioID']);
 
-// --- CAMBIO AQUÍ: Añadimos la carpeta doble AutoZenWeb/AutoZenWeb ---
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
 $host = $_SERVER['HTTP_HOST'];
-// Ajustado a tu estructura real de carpetas
 $baseImgUrl = $protocol . $host . "/AutoZenWeb/AutoZenWeb/vehicles_images/";
 
 try {

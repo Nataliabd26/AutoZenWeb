@@ -33,7 +33,7 @@ try {
     $worker = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($worker) {
-        // Aseguramos tipos adecuados: id como int, id_filial puede ser null o int
+        //id como int, id_filial puede ser null o int
         $worker['id'] = isset($worker['id']) ? (int)$worker['id'] : null;
         $worker['id_filial'] = isset($worker['id_filial']) ? ($worker['id_filial'] === null ? null : (int)$worker['id_filial']) : null;
 

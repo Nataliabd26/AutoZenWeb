@@ -41,11 +41,11 @@ try {
         exit;
     }
 
-    // 4. CONEXIÓN REAL DE TU XAMPP (Copiada milimétricamente de tu conexion.php)
+    // 4. CONEXIÓN 
     $host = "localhost";
     $dbname = "AutoZenWeb"; 
     $user = "root";
-    $pass = "1234"; // <--- Tu contraseña real
+    $pass = "1234"; 
     
     $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass);
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

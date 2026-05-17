@@ -63,7 +63,7 @@ if ($usuarioID) {
             unset($reserva['imagenRuta']); 
         }
 
-        // Devolvemos el array de reservas (aunque esté vacío, es una respuesta válida)
+        // Devolvemos el array de reservas (aunque esté vacío)
         echo json_encode($reservas);
 
     } catch (PDOException $e) {

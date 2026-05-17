@@ -17,18 +17,17 @@
         /* --- SISTEMA LOCAL DE MODALES (Compatibilidad SPA - FIX PREMIUM) --- */
         #worker-modal, #delete-confirm-modal, 
         #vehicle-modal, #delete-modal {
-            background-color: rgba(15, 23, 42, 0.75) !important; /* Capa oscura global idéntica a Admin */
-            backdrop-filter: blur(8px) !important;              /* Desenfoque atmosférico */
+            background-color: rgba(15, 23, 42, 0.75) !important; 
+            backdrop-filter: blur(8px) !important;              
             position: fixed !important;
             inset: 0 !important;
             z-index: 9999 !important;
-            display: none !important;                           /* Oculto estricto por defecto */
+            display: none !important;                          
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
         }
 
-        /* Despertar modales únicamente cuando posean la clase activa inyectada por JS */
         #vehicle-modal.active,
         #delete-modal.active,
         #worker-modal.active,

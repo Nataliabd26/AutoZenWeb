@@ -1,6 +1,5 @@
 -- ============================================================
 -- BASE DE DATOS: AutoZenWeb
--- DESCRIPCIÓN: Versión Final Limpia (Solo Reservas y Flota)
 -- ============================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -46,7 +45,7 @@ INSERT INTO Usuarios (Nombre, Apellidos, Email, Password, DNI, Usuario) VALUES
 ('Gonzalo', 'Díaz', 'gonzalo@gmail.com', '$2y$10$MWkglbN41ZTZqmGDnd/.w.r2MfwTQGw/78JtAO.sNTCy81/VT3VU6', '34567890C', 'gondiaz'),
 ('Carlos', 'Gómez', 'carlos@gmail.com', '$2y$10$wLWm/ihrp4Zu.B.LG5ucbuLAQ7OgYqwLqxD.vVo.ligl8fjt/0eXW', '56789012E', 'cargomz');
 
--- 3. TABLA: Trabajadores (ROL ASESOR ELIMINADO)
+-- 3. TABLA: Trabajadores 
 CREATE TABLE Trabajadores (
   ID INT AUTO_INCREMENT PRIMARY KEY,
   Email VARCHAR(255) UNIQUE NOT NULL,
@@ -104,7 +103,7 @@ INSERT INTO Vehiculos (Marca, Modelo, Ano, Kilometros, Precio, Ciudad, Plazas, T
 ('Citroen', 'Berlingo', 2022, 30000, 66, 'Sevilla', 6, 'Automático', 'citroen_berlingo.jpg'),
 ('Citroen', 'Jumpy Furgon', 2022, 30000, 50, 'Madrid', 6, 'Manual', 'citroen_jumpyfurgon.jpg');
 
--- 5. TABLA: Favoritos (Vacía)
+-- 5. TABLA: Favoritos 
 CREATE TABLE Favoritos (
     UsuarioID INT NOT NULL,
     VehiculoID INT NOT NULL,
@@ -113,7 +112,7 @@ CREATE TABLE Favoritos (
     FOREIGN KEY (VehiculoID) REFERENCES Vehiculos(ID) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 6. TABLA: Reservas (Vacía y con BIZUM)
+-- 6. TABLA: Reservas 
 CREATE TABLE Reservas (
     ID INT AUTO_INCREMENT PRIMARY KEY,
     UsuarioID INT,

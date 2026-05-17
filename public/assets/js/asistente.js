@@ -2,8 +2,8 @@
  * assets/js/asistente.js
  * Gestión del Asistente Virtual Zenny para AutoZen
  * ------------------------------------------------
- * Este script controla la apertura, cierre y comunicación con la IA.
- * Se ha optimizado para evitar conflictos con la carga dinámica de vehículos.
+ * Controla la apertura, cierre y comunicación con la IA
+ * evita conflictos con la carga dinámica de vehículos
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,10 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /**
      * 1. CONFIGURACIÓN DE SEGURIDAD INICIAL
-     * -------------------------------------
-     * En la pantalla principal (index.html), a veces el CSS de Tailwind tarda en 
-     * procesarse debido a la carga de coches. Para evitar que el chat "parpadee" 
-     * o se quede abierto por error, forzamos el cierre por JavaScript nada más cargar.
      */
     if (chatWindow) {
         chatWindow.classList.add('hidden'); // Ocultamos por clase (Tailwind)
@@ -35,24 +31,19 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     if (chatToggle) {
         chatToggle.addEventListener('click', (e) => {
-            // Evitamos que el clic afecte a elementos que estén debajo del botón
             e.stopPropagation(); 
             
-            // Alternamos la clase 'hidden'
             const isNowHidden = chatWindow.classList.toggle('hidden');
             
             if (isNowHidden) {
-                // SI SE CIERRA:
-                chatWindow.style.display = 'none';   // Aseguramos que desaparezca
-                iconOpen.classList.remove('hidden'); // Mostramos icono de mensaje
-                iconClose.classList.add('hidden');    // Ocultamos el aspa (X)
+                chatWindow.style.display = 'none';   
+                iconOpen.classList.remove('hidden'); 
+                iconClose.classList.add('hidden');    
             } else {
-                // SI SE ABRE:
-                chatWindow.style.display = 'flex';   // Forzamos modo flex para que luzca bien
-                iconOpen.classList.add('hidden');    // Ocultamos icono de mensaje
-                iconClose.classList.remove('hidden'); // Mostramos el aspa (X)
+                chatWindow.style.display = 'flex';   
+                iconOpen.classList.add('hidden');    
+                iconClose.classList.remove('hidden'); 
                 
-                // Pequeño truco de UX: ponemos el cursor en el input automáticamente
                 setTimeout(() => chatInput.focus(), 100);
             }
         });
@@ -104,8 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
      * FUNCIÓN AUXILIAR: appendMsg
      * ---------------------------
      * Esta función elabora las burbujas de texto en el HTML sobre la marcha.
-     * @param {string} role - Quién habla: 'user' o 'bot'
-     * @param {string} text - El mensaje
      */
     function appendMsg(role, text) {
         const wrapper = document.createElement('div');
@@ -126,7 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (chatMessages) {
             chatMessages.appendChild(wrapper);
-            // Auto-scroll: siempre bajamos al último mensaje para que el usuario no tenga que mover la rueda
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
         

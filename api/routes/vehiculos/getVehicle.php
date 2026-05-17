@@ -48,8 +48,7 @@ try {
 
     /**
      * 4. Procesamiento de resultados
-     * Iteramos sobre cada vehículo para "cocinar" la URL completa de su imagen.
-     * Esto evita que el Frontend tenga que adivinar la ruta.
+     * Iteramos sobre cada vehículo para cojnseguir la URL completa de su imagen.
      */
     foreach ($vehiculos as &$v) { 
         // Intentamos obtener el nombre del archivo de la columna correspondiente

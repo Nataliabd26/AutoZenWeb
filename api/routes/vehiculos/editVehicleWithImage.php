@@ -41,7 +41,7 @@ try {
             // Si se subió bien la nueva, actualizamos la variable para la BD
             $nombreArchivo = $nuevoNombre;
             
-            // Opcional: Borrar la imagen antigua del servidor si no es la default
+            // OBorrar la imagen antigua del servidor si no es la default
             if ($vehiculoActual['imagenRuta'] && file_exists($directorioDestino . $vehiculoActual['imagenRuta'])) {
                 // unlink($directorioDestino . $vehiculoActual['imagenRuta']); 
             }
