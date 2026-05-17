@@ -1,6 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/Admin/management_reservas.js
- * Descripción: Controlador dinámico para la visualización y cancelación de reservas activas por filial.
+ * src/Infrastructure/UI/Admin/management_reservas.js
+ * ontrolador dinámico para la visualización y cancelación de reservas activas por filial.
  */
 import { ReservasController } from '../../Controllers/ReservasController.js';
 import { FilialController } from '../../Controllers/FilialController.js';
@@ -38,7 +38,6 @@ export async function initManagementReservas() {
                 `<option value="${f.ID}">${f.Nombre} (${f.Ciudad})</option>`
             ).join('');
 
-            // Restricción estricta de jerarquía AutoZen:
             if (userData && userData.rol === 'administrador_filial' && userData.id_filial) {
                 selectFilial.value = userData.id_filial;
                 selectFilial.disabled = true;
@@ -52,7 +51,7 @@ export async function initManagementReservas() {
     };
 
     /**
-     * Carga las reservas del backend basándose en la filial seleccionada
+     * Carga las reservas basándose en la filial seleccionada
      */
     const loadReservas = async () => {
         if (!selectFilial || !selectFilial.value) return;
@@ -79,7 +78,7 @@ export async function initManagementReservas() {
     };
 
     /**
-     * Filtra las reservas en memoria según el criterio de búsqueda
+     * Filtra las reservas en memoria 
      */
     const applyFilters = () => {
         const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -94,7 +93,7 @@ export async function initManagementReservas() {
     };
 
     /**
-     * Renderiza las tarjetas mapeando de forma exacta la respuesta de la Base de Datos
+     * Renderiza las tarjetas
      */
     const renderReservas = (lista) => {
         if (!grid) return;
@@ -120,8 +119,7 @@ export async function initManagementReservas() {
             let nombreArchivoFinal = '';
 
             if (stringRutaOriginal) {
-                // 2. CORRECCIÓN CRÍTICA: Extraemos únicamente el nombre del archivo (ej. 'ford_focus.jpg') 
-                // eliminando cualquier prefijo de URL o subcarpetas que venga guardado en la base de datos
+                // Extraemos únicamente el nombre del archivo 
                 nombreArchivoFinal = stringRutaOriginal.substring(stringRutaOriginal.lastIndexOf('/') + 1);
             }
 
@@ -130,7 +128,7 @@ export async function initManagementReservas() {
                 nombreArchivoFinal = 'default_vehicle.jpg';
             }
             
-            // 4. Construimos la URL absoluta limpia dirigida a la carpeta pública de tu XAMPP
+            // 4. Construimos la URL absoluta limpia 
             const finalImg = `/AutoZenWeb/AutoZenWeb/public/vehicles_images/${nombreArchivoFinal}`;
 
             const fInicio = new Date(r.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });

@@ -8,9 +8,6 @@ import { UserController } from '../../Controllers/UserController.js';
 const favoriteController = new FavoriteController();
 const userController = new UserController();
 
-/**
- * CONFIGURACIÓN DE RUTA ABSOLUTA
- */
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
 async function initFavorites() {
@@ -29,7 +26,7 @@ async function initFavorites() {
         return;
     }
 
-    // 2. Configuración de UI del Navbar (Saludo y Logout)
+    // 2. Configuración de UI del Navbar 
     if (userNameDisplay) userNameDisplay.textContent = user.nombre;
     
     if (btnLogout) {
@@ -58,10 +55,8 @@ async function initFavorites() {
         favorites.forEach(vehicle => {
             const clone = template.content.cloneNode(true);
 
-            // --- GESTIÓN DE IMAGEN ---
             const imgElement = clone.querySelector('.card-img');
             
-            // Extraemos solo el nombre del archivo
             const fileName = vehicle.imagenRuta ? vehicle.imagenRuta.split(/[\\/]/).pop() : 'car.png';
             
             imgElement.src = BASE_IMG_URL + fileName;
@@ -74,7 +69,6 @@ async function initFavorites() {
                 }
             };
 
-            // --- ASIGNACIÓN DE TEXTOS ---
             clone.querySelector('.card-title').textContent = `${vehicle.Marca} ${vehicle.Modelo}`;
             clone.querySelector('.card-transmission').textContent = vehicle.Transmision || 'Manual';
             clone.querySelector('.card-city').textContent = vehicle.Ciudad || 'Consultar';

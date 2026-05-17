@@ -1,6 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/admin_filial/management_reservas.js
- * Descripción: Inicializador exclusivo de reservas adaptado para el Administrador de Filial.
+ * src/Infrastructure/UI/admin_filial/management_reservas.js
+ * Inicializador exclusivo de reservas adaptado para el Administrador de Filial.
  */
 import { ReservasController } from '../../Controllers/ReservasController.js';
 
@@ -15,7 +15,6 @@ export async function initManagementReservas() {
     const searchInput = document.getElementById('reserva-search');
     const deleteModal = document.getElementById('reserva-delete-modal');
 
-    // --- Estado Interno ---
     let currentReservas = [];
     let idReservaToDelete = null;
 
@@ -167,7 +166,7 @@ export async function initManagementReservas() {
         if (countLabel) countLabel.textContent = `${lista.length} reservas activas en tu sede`;
     };
 
-    // --- Control de Modales (Parcheado para Compatibilidad SPA y sin recuadro blanco) ---
+    // --- Control de Modales 
     window.openDeleteReservaModal = (id) => {
         idReservaToDelete = id;
         if (deleteModal) {
@@ -202,6 +201,5 @@ export async function initManagementReservas() {
         }
     });
 
-    // --- Ejecutar Flujo ---
     await loadReservas();
 }

@@ -1,7 +1,6 @@
 /**
  * src/Infrastructure/Repositories/UserRepository.js
- * Implementación concreta del repositorio de usuarios.
- * Gestiona la comunicación con las rutas de Usuarios y Trabajadores.
+ * Gestiona la comunicación con las rutas de Usuarios y Trabajadores
  */
 
 import { UserRepositoryInterface } from '../../Domain/Interfaces/UserRepositoryInterface.js';
@@ -9,13 +8,13 @@ import { UserRepositoryInterface } from '../../Domain/Interfaces/UserRepositoryI
 export class UserRepository extends UserRepositoryInterface {
     constructor() {
         super();
-        // Definimos las dos rutas base debido a tu estructura de carpetas en el backend
+        // Definimos las dos rutas 
         this.baseUsuarios = '/AutoZenWeb/AutoZenWeb/api/routes/usuarios/';
         this.baseTrabajadores = '/AutoZenWeb/AutoZenWeb/api/routes/trabajadores/';
     }
 
     /**
-     * Lógica de Login Híbrida:
+     * Lógica de Login para los dos:
      * Intenta autenticar primero como Cliente y luego como Trabajador.
      */
     async login(email, password) {
@@ -27,7 +26,6 @@ export class UserRepository extends UserRepositoryInterface {
             if (respCli.ok) {
                 const dataCli = await respCli.json();
                 if (dataCli.success && dataCli.user) {
-                    // Normalizamos el rol ya que la tabla Usuarios no lo tiene explícito
                     return { ...dataCli.user, rol: 'cliente' };
                 }
             }
@@ -38,9 +36,8 @@ export class UserRepository extends UserRepositoryInterface {
 
             if (respTrab.ok) {
                 const dataTrab = await respTrab.json();
-                // Tu PHP de trabajadores devuelve un array [{...}] si hay éxito o [] si falla
                 if (Array.isArray(dataTrab) && dataTrab.length > 0) {
-                    return dataTrab[0]; // Retorna el objeto del trabajador (incluye ID, Rol, etc.)
+                    return dataTrab[0]; // Retorna el objeto del trabajador 
                 }
             }
             
@@ -68,7 +65,6 @@ export class UserRepository extends UserRepositoryInterface {
             const response = await fetch(`${this.baseUsuarios}signup.php`, {
                 method: 'POST',
                 body: formData
-                // No establecemos Content-Type; el navegador lo hace automáticamente con FormData
             });
 
             if (!response.ok) {
@@ -106,7 +102,6 @@ export class UserRepository extends UserRepositoryInterface {
             let response;
 
             if (esTrabajador) {
-                // El backend de trabajadores usa parámetros tradicionales ($_POST / FormData)
                 const formData = new FormData();
                 formData.append('id', currentUser.id || currentUser.ID);
                 formData.append('nombre', userData.nombre);
@@ -119,12 +114,12 @@ export class UserRepository extends UserRepositoryInterface {
                     body: formData
                 });
             } else {
-                // CASO CLIENTE: Envío de JSON puro con cabecera explícita para modify.php
+                // CASO CLIENTE:
                 const payload = {
                     id: currentUser.id || currentUser.ID,
                     nombre: userData.nombre,
                     apellidos: userData.apellidos,
-                    password: userData.password || '' // Se mapea la clave opcional si fue digitada
+                    password: userData.password || '' 
                 };
 
                 response = await fetch(url, {

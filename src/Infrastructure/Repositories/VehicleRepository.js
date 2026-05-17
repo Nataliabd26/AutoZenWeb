@@ -1,7 +1,6 @@
 /**
  * src/Infrastructure/Repositories/VehicleRepository.js
  * Repositorio encargado de la gestión de vehículos y comunicación con la API.
- * Implementa la interfaz VehicleRepositoryInterface siguiendo Clean Architecture.
  */
 
 import { Vehiculo } from '../../Domain/Entities/Vehiculo.js';
@@ -10,15 +9,10 @@ import { VehicleRepositoryInterface } from '../../Domain/Interfaces/VehicleRepos
 export class VehicleRepository extends VehicleRepositoryInterface {
     constructor() {
         super();
-        /**
-         * Ruta base para las peticiones de vehículos.
-         */
         this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/vehiculos/';    }
 
     /**
      * Obtiene la lista de vehículos desde el servidor.
-     * @param {number|null} idFilial - ID opcional para filtrar por sede.
-     * @returns {Promise<Vehiculo[]>} Array de objetos de la entidad Vehiculo.
      */
     async getAll(idFilial = null) {
         try {
@@ -63,8 +57,6 @@ export class VehicleRepository extends VehicleRepositoryInterface {
 
     /**
      * Registra un nuevo vehículo en el sistema.
-     * @param {FormData} formData - Datos del vehículo incluyendo el archivo de imagen.
-     * @returns {Promise<Object>} Resultado de la operación.
      */
     async save(formData) {
         try {
@@ -81,9 +73,6 @@ export class VehicleRepository extends VehicleRepositoryInterface {
 
     /**
      * Elimina un vehículo validando el rol del solicitante.
-     * @param {number} id - ID del vehículo a borrar.
-     * @param {string} rol - Rol del usuario (ej: 'admin').
-     * @param {number} idFilial - ID de la filial del administrador.
      */
     async delete(id, rol, idFilial = 0) {
         const formData = new FormData();
@@ -105,12 +94,11 @@ export class VehicleRepository extends VehicleRepositoryInterface {
 
     /**
      * Crea una nueva reserva para un vehículo y usuario específicos.
-     * @param {Object} data - Objeto con fechas, IDs y método de pago.
      */
     async saveReservation(data) {
         try {
             const formData = new FormData();
-            // Mapeo exacto para que coincida con lo que espera addReservation.php
+            // Mapeo 
             formData.append('UsuarioID', data.UsuarioID);
             formData.append('VehiculoID', data.VehiculoID);
             formData.append('FechaInicio', data.FechaInicio);

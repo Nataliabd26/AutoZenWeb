@@ -11,11 +11,10 @@ export class UserController {
     }
 
     /**
-     * Registro de nuevo usuario (Viene del Signup por pasos)
+     * Registro de nuevo usuario
      */
     async handleSignup(userData) {
         try {
-            // El repositorio se encargará de hacer el INSERT en la tabla 'Usuarios'
             const result = await this.repository.save(userData);
             return result;
         } catch (error) {
@@ -46,7 +45,6 @@ export class UserController {
 
     logout() {
         sessionStorage.removeItem('user');
-        // Redirigir al nivel superior para salir de client/ o admin/
         window.location.href = '../login.html';
     }
 
@@ -68,7 +66,6 @@ export class UserController {
 
     async requestPasswordReset(email) {
     try {
-        // Ruta actualizada apuntando a la carpeta correo
         const response = await fetch('http://localhost/AutoZenWeb/AutoZenWeb/api/routes/correo/solicitar_recuperacion.php', {
             method: 'POST',
             headers: {

@@ -9,7 +9,6 @@ export class GetUserReservations {
     }
 
     async execute(userId) { 
-        // (aquí se puede añadir lógica de negocio(ej. filtrar solo reservas activas, etc.)
         return await this.reservationRepository.getByUserId(userId);
     }
 }

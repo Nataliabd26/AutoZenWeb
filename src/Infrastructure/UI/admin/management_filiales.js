@@ -1,6 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/Admin/management_filiales.js
- * Descripción: Lógica para la gestión dinámica del CRUD de Filiales en el panel de control.
+ * src/Infrastructure/UI/Admin/management_filiales.js
+ * Lógica para la gestión dinámica del CRUD de Filiales en el panel de control.
  */
 import { FilialController } from '../../Controllers/FilialController.js';
 
@@ -59,7 +59,7 @@ export async function initManagementFiliales() {
     };
 
     /**
-     * 3. Renderizado de Tarjetas de Filiales (Sincronizado con management_filiales.css)
+     * 3. Renderizado de Tarjetas de Filiales 
      */
     const renderFiliales = (filiales) => {
         if (!grid) return;
@@ -167,7 +167,7 @@ export async function initManagementFiliales() {
                 return;
             }
 
-            // CORRECCIÓN ESTRICTA: Validar que tenga exactamente 9 números y empiece obligatoriamente por 9
+            // Validar que tenga exactamente 9 números y empiece obligatoriamente por 9
             const telefonoRegex = /^9\d{8}$/;
             if (!telefonoRegex.test(data.telefono)) {
                 alert("El teléfono debe tener exactamente 9 dígitos y comenzar por 9.");
@@ -176,7 +176,6 @@ export async function initManagementFiliales() {
 
             let result;
             if (id && id.trim() !== "") {
-                // Es Edición -> Enviamos FormData vía POST
                 const fd = new FormData();
                 fd.append('id', id);
                 fd.append('nombre', data.nombre);
@@ -185,7 +184,6 @@ export async function initManagementFiliales() {
                 fd.append('telefono', data.telefono);
                 result = await filialController.editFilial(fd);
             } else {
-                // Es Creación -> Enviamos vía GET
                 result = await filialController.addFilial(data);
             }
 
@@ -202,7 +200,7 @@ export async function initManagementFiliales() {
     }
 
     /**
-     * 6. Funciones globales de tarjeta (mapeadas en el objeto window)
+     * 6. Funciones globales de tarjeta (
      */
     window.editFilial = (id) => {
         const target = allFiliales.find(f => f.ID == id);

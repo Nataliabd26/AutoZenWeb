@@ -8,7 +8,7 @@ const favoriteController = new FavoriteController();
 
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
-// --- NUEVO: Estado global en memoria para no alterar flujos intermedios ---
+// Estado en memoria 
 let allVehiclesInMemory = []; 
 let userFavoritesInMemory = [];
 
@@ -112,7 +112,7 @@ async function loadVehicleCatalog(container) {
 }
 
 /**
- * FUNCIÓN REFACTORIZADA DE RENDERIZADO 
+ * FUNCIÓN DE RENDERIZADO 
  */
 function renderVehicleCards(vehiclesList, container) {
     const btnVerTodosContainer = document.getElementById('container-ver-todos');
@@ -134,7 +134,7 @@ function renderVehicleCards(vehiclesList, container) {
         const cardWrapper = clone.querySelector('.vehicle-card');
         const vehicleId = v.ID || v.id;
 
-        // Se mantiene tu lógica original de ocultación de filas adicionales a partir del 4º vehículo
+        // lógica de ocultación de filas adicionales a partir del 4º vehículo
         if (index >= 3) {
             cardWrapper.style.display = 'none'; 
             cardWrapper.classList.add('vehicle-hidden-item');
@@ -217,8 +217,8 @@ function renderVehicleCards(vehiclesList, container) {
 }
 
 /**
- * NUEVO: LÓGICA DEL MOTOR DE BÚSQUEDA INTERACTIVO
- * Filtra por Ubicación (Ciudad) y Transmisión de manera cruzada y limpia.
+ * LÓGICA DEL MOTOR DE BÚSQUEDA INTERACTIVO
+ * Filtra por Ciudad y Transmisión
  */
 function initSearchEngine(container) {
     const btnBuscar = document.getElementById('btn-buscar-vehiculos');
@@ -231,35 +231,31 @@ function initSearchEngine(container) {
         const fechaInicio = document.getElementById('search-fecha-inicio').value;
         const fechaFin = document.getElementById('search-fecha-fin').value;
 
-        // Validaciones sanitarias de fechas si el usuario selecciona una
         if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
             showStatusAlert("La fecha de recogida no puede ser posterior a la de devolución.");
             return;
         }
 
-        // Aplicamos el filtro sobre la colección completa en memoria
         const filteredVehicles = allVehiclesInMemory.filter(v => {
             const ciudadVehiculo = (v.ciudad || v.Ciudad || '').toLowerCase();
             const transmisionVehiculo = (v.transmision || v.Transmision || '').toUpperCase();
 
-            // 1. Filtro geográfico por coincidencia de subcadena
+            // 1. Filtro geográfico 
             const cumpleUbicacion = txtUbicacion === '' || ciudadVehiculo.includes(txtUbicacion);
 
             // 2. Filtro estricto por transmisión (MANUAL / AUTOMATICO)
-            // Hacemos un include parcial por si en BD viene como 'Manual' o 'Automático'
             const cumpleTransmision = txtTransmision === '' || transmisionVehiculo.includes(txtTransmision);
 
             return cumpleUbicacion && cumpleTransmision;
         });
 
-        // Guardamos las fechas en sessionStorage por comodidad del usuario si decide ir a reservar
+        // Guardamos las fechas en sessionStorage 
         if (fechaInicio) sessionStorage.setItem('filtro_fecha_inicio', fechaInicio);
         if (fechaFin) sessionStorage.setItem('filtro_fecha_fin', fechaFin);
 
         // Repintamos la sección de tarjetas con el set de datos filtrado
         renderVehicleCards(filteredVehicles, container);
 
-        // Desplazamos suavemente al catálogo para ver los resultados directos
         document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
     });
 }

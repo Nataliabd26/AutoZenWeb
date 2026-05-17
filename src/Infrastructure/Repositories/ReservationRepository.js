@@ -1,20 +1,15 @@
 /**
  * src/Infrastructure/Repositories/ReservationRepository.js
  * Repositorio encargado de la gestión de la persistencia de Reservas.
- * Centraliza todas las llamadas a la API relacionadas con el ciclo de vida de una reserva.
  */
 
 export class ReservationRepository {
     constructor() {
-        // Ruta base relativa al index.html para las rutas de reservas
         this.baseUrl = '/AutoZenWeb/AutoZenWeb/api/routes/reservas/';
     }
 
     /**
      * Registra una nueva reserva en la base de datos.
-     * Utiliza FormData para ser compatible con la recepción de $_POST en PHP.
-     * @param {Object} data - Datos de la reserva.
-     * @returns {Promise<Object>} Resultado de la operación.
      */
     async save(data) {
         try {
@@ -30,13 +25,12 @@ export class ReservationRepository {
             formData.append('MetodoPago', data.MetodoPago);
             formData.append('ImporteTotal', data.ImporteTotal);
 
-            // Campos opcionales (por si se usan en el futuro)
             if (data.NombrePagador) formData.append('NombrePagador', data.NombrePagador);
             if (data.ApellidosPagador) formData.append('ApellidosPagador', data.ApellidosPagador);
 
             const response = await fetch(`${this.baseUrl}addReservation.php`, {
                 method: 'POST',
-                body: formData // Enviamos como FormData
+                body: formData 
             });
 
             if (!response.ok) {
@@ -52,8 +46,6 @@ export class ReservationRepository {
 
     /**
      * Obtiene todas las reservas asociadas a un usuario.
-     * @param {number} userId - El ID del usuario logueado.
-     * @returns {Promise<Array>} Lista de objetos de reserva.
      */
     async getByUserId(userId) {
         try {
@@ -91,7 +83,6 @@ export class ReservationRepository {
 
     /**
      * Elimina una reserva de la base de datos de forma permanente.
-     * @param {number|string} reservaId - El ID único de la reserva.
      */
     async deleteReservation(reservaId) {
         try {
@@ -128,8 +119,6 @@ export class ReservationRepository {
 
     /**
      * Obtiene las fechas ocupadas para un vehículo específico.
-     * @param {number} vehiculoID - El ID del vehículo.
-     * @returns {Promise<Array>} Lista de fechas ocupadas.
      */
     async getOccupiedDates(vehiculoID) {
     const response = await fetch(`${this.baseUrl}getOccupiedDates.php?vehiculoID=${vehiculoID}`);
@@ -138,8 +127,6 @@ export class ReservationRepository {
 
     /**
      * Obtiene todas las reservas de los vehículos pertenecientes a una filial específica.
-     * @param {number|string} idFilial - ID de la filial a consultar.
-     * @returns {Promise<Object>} Datos de la filial y su lista de reservas agrupadas.
      */
     async getByFilialId(idFilial) {
         try {

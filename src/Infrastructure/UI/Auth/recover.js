@@ -22,8 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.disabled = true;
 
             try {
-                // Aquí llamarías a un método de tu controlador
-                // const result = await userController.requestPasswordReset(email);
                 
                 // Simulación para visualización
                 setTimeout(() => {

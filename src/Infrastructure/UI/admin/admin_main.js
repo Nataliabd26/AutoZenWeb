@@ -1,6 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/Admin/admin_main.js
- * Descripción: Controlador principal del Panel de Administración (SPA)
+ *src/Infrastructure/UI/Admin/admin_main.js
+ *Controlador principal del Panel de Administración (SPA)
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
 import { FilialController } from '../../Controllers/FilialController.js';
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * Carga el HTML dinámico, inyecta su CSS independiente si existe, y ejecuta la inicialización.
+ * Carga el HTML dinámicon.
  */
 async function loadDynamicSection(htmlFileName, initFunction) {
     const dynamicArea = document.getElementById('dynamic-content-area');
@@ -122,7 +122,7 @@ async function loadDynamicSection(htmlFileName, initFunction) {
         dynamicArea.innerHTML = html;
 
         // --- INYECCIÓN AUTOMÁTICA DE CSS INDEPENDIENTE ---
-        const sectionName = htmlFileName.split('.')[0]; // Ej: "management_filiales"
+        const sectionName = htmlFileName.split('.')[0]; 
         const cssId = `css-${sectionName}`;
         
         if (!document.getElementById(cssId)) {
@@ -133,7 +133,6 @@ async function loadDynamicSection(htmlFileName, initFunction) {
             document.head.appendChild(link);
         }
 
-        // Tras cargar el HTML, repoblamos los selectores de filiales del DOM actual
         await loadGlobalFiliales();
 
         if (initFunction) {

@@ -1,12 +1,6 @@
 /**
  * src/Infrastructure/UI/Client/reservas.js
  * Orquestador completo de la vista de reservas de AutoZen.
- * Gestiona: 
- * - Carga de vehículo (Triple verificación de ID).
- * - Calendarios inteligentes con Flatpickr (Días bloqueados).
- * - Máscaras de entrada avanzadas para pasarelas financieras.
- * - Reglas de Negocio: Bloqueo de Bizum > 1000€ (Tarjeta y Efectivo permitidos).
- * - Validaciones de formato Regex de tarjetas, CVV, Caducidad y Bizum (6x/7x).
  */
 
 import { VehiclesController } from '../../Controllers/VehiclesController.js';
@@ -63,14 +57,13 @@ async function initReserva() {
     let allVehicles = [];
 
     // ===================================================================
-    // PARCHE DE SEGURIDAD CRÍTICO: Extraer el array real de vehículos
+    // Extraer el array real de vehículos
     // ===================================================================
     if (response && Array.isArray(response)) {
         allVehicles = response;
     } else if (response && typeof response === 'object') {
         allVehicles = response.vehiculos || response.vehicles || response.data || [];
     }
-    // ===================================================================
 
     const vehicle = allVehicles.find(v => (v.ID || v.id) == vehicleId);
     
@@ -117,18 +110,16 @@ async function initReserva() {
             precioTotalDisplay.textContent = "0.00€";
         }
 
-        // CONTROL DINÁMICO REGLA DE NEGOCIO: Evaluación del Límite de Bizum (1.000€)
+        // Límite de Bizum (1.000€)
         if (total > 1000) {
             if (tabBizum) {
                 tabBizum.disabled = true;
-                // Modificación visual para indicar al cliente que está deshabilitado
                 const labelBizum = document.querySelector('label[for="tab-bizum"]');
                 if (labelBizum) {
                     labelBizum.classList.add('opacity-40', 'cursor-not-allowed', 'bg-slate-100');
                     labelBizum.classList.remove('bg-white');
                     labelBizum.innerHTML = `<span class="text-slate-400 text-lg font-black tracking-tight font-sans">b!</span> Bizum (Límite Máx Superado)`;
                 }
-                // Si el usuario tenía Bizum seleccionado de antes, lo forzamos a cambiar a Tarjeta
                 if (tabBizum.checked && tabTarjeta) {
                     tabTarjeta.checked = true;
                 }
@@ -186,7 +177,7 @@ async function initReserva() {
     inputNumTarjeta?.addEventListener('input', (e) => {
         let v = e.target.value.replace(/\D/g, ''); 
         let formateado = v.match(/.{1,4}/g)?.join(' ') || v;
-        e.target.value = formateado.substring(0, 19); // 16 números + 3 espacios delimitadores
+        e.target.value = formateado.substring(0, 19); 
     });
 
     inputExpTarjeta?.addEventListener('input', (e) => {
@@ -209,7 +200,7 @@ async function initReserva() {
     });
 
     // ---------------------------------------------------------
-    // 5. LÓGICA DE NEGOCIO Y VALIDACIÓN FINANCIERA (OPTIMIZADA)
+    // 5. LÓGICA DE NEGOCIO Y VALIDACIÓN FINANCIERA 
     // ---------------------------------------------------------
     const validarDatosPago = (metodo, total) => {
         if (metodo === 'EFECTIVO') return true;

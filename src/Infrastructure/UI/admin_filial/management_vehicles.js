@@ -1,7 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/admin_filial/management_vehicles.js
- * Lógica de gestión de vehículos adaptada de forma nativa para el Administrador de Filial.
- * Conectado correctamente con VehiclesController respetando la arquitectura limpia del proyecto.
+ * src/Infrastructure/UI/admin_filial/management_vehicles.js
+ * Lógica de gestión de vehículos 
  */
 
 export async function initManagementVehicles() {
@@ -16,7 +15,7 @@ export async function initManagementVehicles() {
     }
     
     const myFilialId = userSession.id_filial;
-    let myFilialCity = ""; // Se rellenará dinámicamente desde la base de datos
+    let myFilialCity = ""; // Se rellenará dinámicamente 
 
     // --- Elementos del DOM ---
     const grid = document.getElementById('vehicles-grid');
@@ -54,7 +53,7 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 1. Inicializar Datos de la Filial y Pintar la Interfaz (Círculo Morado)
+     * 1. Inicializar Datos de la Filial y Pintar la Interfaz 
      */
     const initFilialContext = async () => {
         try {
@@ -63,9 +62,8 @@ export async function initManagementVehicles() {
             const data = await res.json();
             
             if (data.success && data.filial) {
-                myFilialCity = data.filial.Ciudad; // "Madrid", "Barcelona", etc.
+                myFilialCity = data.filial.Ciudad; 
                 if (titleBadge) {
-                    // Actualizamos el círculo morado del título con el nombre corporativo de la filial
                     titleBadge.textContent = data.filial.Nombre; 
                 }
             } else {
@@ -77,18 +75,15 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 2. Carga de Vehículos de la Sede delegando en la capa del Controlador (VehiclesController)
+     * 2. Carga de Vehículos 
      */
     const loadVehicles = async () => {
         try {
-            // Importamos e instanciamos tu controlador de la arquitectura limpia de manera segura
             const { VehiclesController } = await import('../../Controllers/VehiclesController.js');
             const vehiclesController = new VehiclesController();
             
-            // Invocamos el método del controlador pasándole el id de la filial
             const vehiculosData = await vehiclesController.renderVehicleList(myFilialId);
             
-            // Verificamos si la respuesta viene envuelta en un objeto estructurado o como array puro
             if (vehiculosData && vehiculosData.success) {
                 filialVehicles = vehiculosData.vehiculos;
             } else if (Array.isArray(vehiculosData)) {
@@ -113,7 +108,7 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 3. Lógica de Filtrado por Buscador de Texto (Filtra sobre los vehículos de la Sede)
+     * 3. Lógica de Filtrado por Buscador de Texto 
      */
     const applyFilters = () => {
         const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -127,7 +122,7 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 4. Renderizado de Tarjetas Nativo (Mantiene tus clases y estructura CSS intactas)
+     * 4. Renderizado de Tarjetas 
      */
     const renderVehicles = (vehiculos) => {
         if (!grid) return;
@@ -141,7 +136,6 @@ export async function initManagementVehicles() {
             return;
         }
 
-        // Tu bucle map nativo y limpio
         grid.innerHTML = vehiculos.map(v => {
             return `
             <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-lg border border-slate-50 group flex flex-col h-full animate-fade-in">
@@ -236,10 +230,8 @@ export async function initManagementVehicles() {
             e.preventDefault();
             const formData = new FormData(form);
     
-            // Nos aseguramos al 100% que viaja la ciudad blindada de la filial
             formData.set('ciudad', myFilialCity); 
 
-            // Forzamos la captura manual del archivo binario del input
             if (imgInput && imgInput.files.length > 0) {
                 formData.set('imagen', imgInput.files[0]);
             }
@@ -257,7 +249,6 @@ export async function initManagementVehicles() {
                     closeM();
                     await loadVehicles();
                     
-                    // Limpieza preventiva tras el éxito
                     form.reset();
                     if (preview) { preview.src = ''; preview.classList.add('hidden'); }
                     if (placeholder) placeholder.classList.remove('hidden');
@@ -274,7 +265,7 @@ export async function initManagementVehicles() {
     }
 
     /**
-     * 7. Funciones Globales para Tarjetas (Mapeadas a window para los onclicks inline)
+     * 7. Funciones Globales para Tarjetas 
      */
     window.editVehicle = (id) => {
         const v = filialVehicles.find(item => item.ID == id);
@@ -331,9 +322,8 @@ export async function initManagementVehicles() {
         }
     });
 
-    // --- Orquestación Inicial en Cascada Segura ---
     try {
-        await initFilialContext(); // 1. Recuperamos el contexto geográfico (Ciudad y Nombre de Sede)
+        await initFilialContext(); // 1. Recuperamos Ciudad y Nombre
         await loadVehicles();      // 2. Disparamos la sincronización asíncrona de los vehículos a través del Caso de Uso
     } catch (criticalError) {
         console.error("Fallo crítico en el hilo de inicialización de la flota:", criticalError);

@@ -4,7 +4,7 @@
  */
 export class CreateReservation {
     /**
-     * @param {ReservationRepository} reservationRepository - Inyectamos el repo de reservas
+     * @param {ReservationRepository} reservationRepository 
      */
     constructor(reservationRepository) {
         this.reservationRepository = reservationRepository;
@@ -24,7 +24,6 @@ export class CreateReservation {
         }
 
         // 2. Llamada al método save del repositorio de reservas
-        // Usamos .save() que es el método que configuramos con FormData en ReservationRepository.js
         return await this.reservationRepository.save(reservationData);
     }
 }

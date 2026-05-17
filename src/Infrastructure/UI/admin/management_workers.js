@@ -194,7 +194,7 @@ async function openModal(id = null) {
     document.getElementById('w-id').value = "";
     document.body.classList.add('modal-open');
 
-    // Forzamos visualmente el formato de sugerencia en el placeholder del email
+    // Forzamos visualmente
     if (emailInput) {
         emailInput.placeholder = "example@empresa.com";
     }
@@ -256,7 +256,7 @@ async function handleSave(e) {
         return;
     }
 
-    // 2. CORRECCIÓN: Validar de forma estricta que termine en @empresa.com en cliente
+    // 2. Validar de forma estricta que termine en @empresa.com en cliente
     if (!emailValue.endsWith('@empresa.com')) {
         showStatusFeedback("El email debe terminar en @empresa.com", "error");
         return;
@@ -329,9 +329,6 @@ async function executeDeletion() {
     }
 }
 
-/**
- * Toast Notifications
- */
 function showStatusFeedback(message, type) {
     const msgContainer = document.getElementById('profile-message');
     if (msgContainer) {

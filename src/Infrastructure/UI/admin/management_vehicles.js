@@ -1,10 +1,9 @@
 /**
- * Ubicación: src/Infrastructure/UI/Admin/management_vehicles.js
+ * src/Infrastructure/UI/Admin/management_vehicles.js
  * Lógica para la gestión de flota con buscador y filtros en tiempo real.
- * ACTUALIZADO: Rutas dinámicas, corrección de borrado y consistencia de nombres de filiales.
+    Rutas dinámicas, corrección de borrado y consistencia de nombres de filiales.
  */
 
-// URL base absoluta para evitar fallos de rutas relativas en la SPA
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
 export async function initManagementVehicles() {
@@ -24,7 +23,6 @@ export async function initManagementVehicles() {
     const searchInput = document.getElementById('vehicle-search'); 
     const filterFilial = document.getElementById('filter-filial'); 
 
-    // --- Estado de la aplicación ---
     let allVehicles = []; 
     let vehicleIdToDelete = null;
 
@@ -62,7 +60,7 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 2. Lógica de Filtrado Combinado (CORREGIDO PARA FILIALES)
+     * 2. Lógica de Filtrado 
      */
     const applyFilters = () => {
         const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -70,7 +68,6 @@ export async function initManagementVehicles() {
         
         let ciudadSeleccionada = "";
         if (selectedFilialSelect && selectedFilialSelect.value !== 'all' && selectedFilialSelect.selectedIndex !== -1) {
-            // Limpiamos "Filial " para buscar solo por "Barcelona", "Madrid", etc.
             ciudadSeleccionada = selectedFilialSelect.options[selectedFilialSelect.selectedIndex].text
                 .replace(/Filial\s+/i, '')
                 .toLowerCase()
@@ -94,7 +91,7 @@ export async function initManagementVehicles() {
     };
 
     /**
-     * 3. Renderizado de Tarjetas (CON URL ABSOLUTA)
+     * 3. Renderizado de Tarjetas 
      */
     const renderVehicles = (vehiculos) => {
         if (!grid) return;
@@ -109,7 +106,6 @@ export async function initManagementVehicles() {
         }
 
         grid.innerHTML = vehiculos.map(v => {
-            // Extraer solo el nombre del archivo para evitar rutas duplicadas
             const fileName = v.imagenRuta ? v.imagenRuta.split(/[\\/]/).pop() : 'car.png';
             const rutaImagenFull = BASE_IMG_URL + fileName;
 
@@ -204,9 +200,8 @@ export async function initManagementVehicles() {
             const formData = new FormData(form);
     
             const ciudadSelect = document.getElementById('v-ciudad');
-            // VALIDACIÓN MEJORADA: Comprobar que realmente haya una opción seleccionada
+            // omprobar que realmente haya una opción seleccionada
             if (ciudadSelect && ciudadSelect.selectedIndex !== -1 && ciudadSelect.value !== '') {
-                // Limpiamos el texto para guardar "Barcelona" en lugar de "Filial Barcelona"
                 const ciudadTexto = ciudadSelect.options[ciudadSelect.selectedIndex].text
                     .replace(/Filial\s+/i, '')
                     .trim();
@@ -259,7 +254,6 @@ export async function initManagementVehicles() {
             const ciudadSelect = document.getElementById('v-ciudad');
             if (ciudadSelect) {
                 Array.from(ciudadSelect.options).forEach(opt => {
-                    // Normalizamos el texto de la opción para comparar con la base de datos
                     const optTextoLimpio = opt.text.replace(/Filial\s+/i, '').trim();
                     if (optTextoLimpio === v.Ciudad) opt.selected = true;
                 });
@@ -285,7 +279,6 @@ export async function initManagementVehicles() {
         try {
             const fd = new FormData();
             fd.append('id', vehicleIdToDelete);
-            // IMPORTANTE: Enviamos el rol para validar permisos en deleteVehicle.php
             fd.append('rol_solicitante', 'administrador');
 
             const res = await fetch('../../api/routes/vehiculos/deleteVehicle.php', { method: 'POST', body: fd });

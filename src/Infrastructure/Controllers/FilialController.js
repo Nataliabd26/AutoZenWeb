@@ -4,7 +4,7 @@ export class FilialController {
         this.apiUrl = '/AutoZenWeb/AutoZenWeb/api/routes/filiales'; 
     }
 
-    // Obtener todas las filiales (Mantiene tu lógica original)
+    // Obtener todas las filiales 
     async getAllFiliales() {
         try {
             const response = await fetch(`${this.apiUrl}/getFiliales.php`); 
@@ -17,7 +17,7 @@ export class FilialController {
         }
     }
 
-    // Guardar una nueva filial (Parámetros por GET según tu addFilial.php)
+    // Guardar una nueva filial 
     async addFilial(filialData) {
         try {
             const params = new URLSearchParams({
@@ -35,7 +35,7 @@ export class FilialController {
         }
     }
 
-    // Editar filial existente (Parámetros por POST FormData según tu editFilial.php)
+    // Editar filial existente 
     async editFilial(formData) {
         try {
             const response = await fetch(`${this.apiUrl}/editFilial.php`, {
@@ -50,7 +50,7 @@ export class FilialController {
         }
     }
 
-    // Eliminar filial (Parámetro id por GET según tu deleteFilial.php)
+    // Eliminar filial 
     async deleteFilial(id) {
         try {
             const response = await fetch(`${this.apiUrl}/deleteFilial.php?id=${id}`);

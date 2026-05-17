@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const title = document.getElementById('signup-title');
     const subtitle = document.getElementById('signup-subtitle');
 
-    // Navegación al Paso 2
     btnNext.addEventListener('click', () => {
         const email = document.getElementById('email').value.trim();
         const pass = document.getElementById('password').value;
@@ -29,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
         subtitle.textContent = "Paso 2: Completa tu perfil";
     });
 
-    // Volver al Paso 1
     btnPrev.addEventListener('click', () => {
         step2.classList.add('step-hidden');
         step1.classList.remove('step-hidden');
@@ -38,17 +36,14 @@ document.addEventListener('DOMContentLoaded', () => {
         subtitle.textContent = "Paso 1: Credenciales de acceso";
     });
 
-    // Envío final
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const emailVal = document.getElementById('email').value.trim();
         const dniVal = document.getElementById('dni').value.trim().toUpperCase();
         
-        // Capturamos el nuevo campo de teléfono
         const telefonoVal = document.getElementById('telefono').value.trim();
 
-        // Validación rápida en cliente para que no vaya vacío
         if (!telefonoVal) {
             alert("Por favor, introduce tu número de teléfono.");
             return;
@@ -61,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
             apellidos: document.getElementById('apellidos').value.trim(),
             dni: dniVal,
             usuario: emailVal.split('@')[0], 
-            telefono: telefonoVal // <--- Aquí pasamos el teléfono real escrito por el usuario
+            telefono: telefonoVal 
         };
 
         try {

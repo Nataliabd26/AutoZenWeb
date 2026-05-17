@@ -4,7 +4,6 @@
 
 export class WorkerController {
     constructor() {
-        // Rutas base para los endpoints de trabajadores
         this.apiUrl = '/AutoZenWeb/AutoZenWeb/api/routes/trabajadores';
     }
     /**
@@ -23,7 +22,6 @@ export class WorkerController {
 
     /**
      * Añade un nuevo trabajador
-     * @param {FormData} formData - Datos del formulario (nombre, apellidos, email, password, dni, rol, id_filial)
      */
     async addWorker(formData) {
         try {
@@ -40,7 +38,6 @@ export class WorkerController {
 
     /**
      * Actualiza los datos de un trabajador existente (Gestión)
-     * @param {FormData} formData - Incluye el ID y los campos a modificar
      */
     async updateWorker(formData) {
         try {
@@ -57,7 +54,6 @@ export class WorkerController {
 
     /**
      * Actualiza el perfil del propio administrador logueado
-     * Adaptado para recibir un objeto simple y convertirlo a FormData
      */
     async updateWorkerProfile(userData) {
         try {
@@ -68,7 +64,7 @@ export class WorkerController {
             formData.append('nombre', userData.nombre);
             formData.append('apellidos', userData.apellidos);
             formData.append('password', userData.password || "");
-            formData.append('email', currentUser.email); // El email no cambia en perfil
+            formData.append('email', currentUser.email); 
             formData.append('rol_solicitante', currentUser.rol);
 
             const response = await fetch(`${this.apiUrl}/updateWorker.php`, {
@@ -79,9 +75,8 @@ export class WorkerController {
             const result = await response.json();
             
             if (result.success) {
-                // Sincronizamos la sesión local con los nuevos datos
                 const updatedUser = { ...currentUser, ...userData };
-                delete updatedUser.password; // No guardamos pass en texto plano en session
+                delete updatedUser.password; 
                 sessionStorage.setItem('user', JSON.stringify(updatedUser));
                 return { success: true };
             }

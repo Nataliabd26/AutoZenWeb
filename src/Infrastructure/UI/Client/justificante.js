@@ -1,6 +1,5 @@
 /**
  * src/Infrastructure/UI/Client/justificante.js
- * Orquestador del resumen final de AutoZen.
  * Gestiona la visualización, la edición condicionada y la cancelación de reservas.
  */
 
@@ -38,7 +37,7 @@ const esModoConsulta = sessionStorage.getItem('modoConsulta') === 'true';
 async function init() {
     const user = userController.getCurrentUser();
     
-    // Seguridad: Si no hay usuario o datos de reserva, redirigir al inicio
+    // Si no hay usuario o datos de reserva, redirigir al inicio
     if (!user || (!reserva && !esModoConsulta)) {
         window.location.href = 'index.html';
         return;
@@ -53,7 +52,7 @@ async function init() {
 }
 
 /**
- * 2. RENDERIZADO DINÁMICO DE LOS DATOS TÉCNICOS
+ * 2. RENDERIZADO
  */
 function renderDatosReserva() {
     if (!reserva || !container) return;
@@ -89,13 +88,12 @@ function renderDatosReserva() {
 }
 
 /**
- * 3. LÓGICA DE NEGOCIO: CONFIGURACIÓN DE BOTONES Y EDICIÓN
+ * 3. CONFIGURACIÓN DE BOTONES Y EDICIÓN
  */
 function configurarInterfazSegunReglas() {
     const badge = document.getElementById('status-badge');
     const metodo = (reserva.MetodoPago || reserva.metodo_pago || "").toUpperCase();
 
-    // ESCENARIO A: El usuario viene de "Mis Reservas" para consultar o editar
     if (esModoConsulta) {
         if (badge) {
             badge.textContent = "Confirmada";
@@ -105,12 +103,10 @@ function configurarInterfazSegunReglas() {
         // Ocultamos el bloque de botones secundarios para evitar duplicidad
         if (contenedorAccionesSecundarias) {
             // Solo dejamos visible el botón de Cancelar dentro del bloque si es necesario, 
-            // pero según tu instrucción, el botón principal debe ser Editar.
             btnEditarSecundario?.classList.add('hidden');
         }
 
         /**
-         * REGLA DE EDICIÓN:
          * Solo se permite si el pago es en efectivo ("EN LOCAL" o "EFECTIVO").
          */
         const esPagoEditable = metodo.includes("LOCAL") || metodo.includes("EFECTIVO");
@@ -130,7 +126,7 @@ function configurarInterfazSegunReglas() {
             }
         }
     } 
-    // ESCENARIO B: El usuario ya está en el proceso de confirmar una edición
+    // El usuario ya está en el proceso de confirmar una edición
     else if (esEdicion) {
         if (btnFinalizar) btnFinalizar.textContent = "Confirmar Cambios";
         if (badge) {
@@ -144,14 +140,12 @@ function configurarInterfazSegunReglas() {
  * 4. ACCIONES Y FLUJOS
  */
 
-// Redirige a la pantalla de reservas con los datos precargados
 function ejecutarFlujoEdicion() {
     sessionStorage.setItem('editandoReserva', 'true');
-    // Mantenemos la reservaProvisional intacta para que reservas.js la lea
     window.location.href = 'reservas.html';
 }
 
-// Evento para el botón de Confirmar (solo activo en flujo de nueva reserva o confirmación de edición)
+// Evento para el botón de Confirmar (
 if (btnFinalizar && !esModoConsulta) {
     btnFinalizar.onclick = async () => {
         btnFinalizar.disabled = true;
@@ -163,7 +157,7 @@ if (btnFinalizar && !esModoConsulta) {
                 // Actualizamos reserva existente
                 resultado = await reservasController.updateReservation(reserva);
             } else {
-                // Confirmamos reserva nueva (ya creada en el paso anterior)
+                // Confirmamos reserva nueva 
                 resultado = { success: true };
             }
 
@@ -180,7 +174,7 @@ if (btnFinalizar && !esModoConsulta) {
     };
 }
 
-// Botón editar secundario (por si el usuario lo usa antes de la unificación)
+// Botón editar  
 if (btnEditarSecundario) {
     btnEditarSecundario.onclick = () => ejecutarFlujoEdicion();
 }
@@ -222,10 +216,8 @@ function limpiarSesionYRedirigir(url) {
     window.location.href = url;
 }
 
-// Cerrar modal al hacer clic fuera del recuadro blanco
 window.onclick = (e) => {
     if (e.target === modal) modal.classList.add('hidden');
 };
 
-// Arrancar lógica al cargar el DOM
 document.addEventListener('DOMContentLoaded', init);

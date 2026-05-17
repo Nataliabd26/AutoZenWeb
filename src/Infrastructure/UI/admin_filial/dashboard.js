@@ -1,6 +1,6 @@
 /**
- * Ubicación: src/Infrastructure/UI/admin_filial/dashboard.js
- * Descripción: Enrutador SPA y gestor del perfil del Administrador de Filial.
+ * src/Infrastructure/UI/admin_filial/dashboard.js
+ * Enrutador SPA y gestor del perfil del Administrador de Filial.
  */
 import { WorkerController } from '../../Controllers/WorkerController.js';
 import { initManagementVehicles } from './management_vehicles.js';
@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.addEventListener('click', async () => {
             const target = btn.dataset.section;
 
-            // UI: Alternar clase activa en menú superior
             navButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
@@ -42,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.body.classList.remove('modal-open');
             window.scrollTo(0, 0);
 
-            // Ocultar todas las vistas base
+            // Ocultar todas las vistas 
             profileSection.classList.remove('active');
             dynamicArea.classList.remove('active');
 
@@ -92,7 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 /**
  * Realiza la inyección asíncrona de los fragmentos HTML de la filial
- * Corregida: Ahora acepta un callback (callbackInit) y lo ejecuta tras montar el DOM
+ * acepta un callback (callbackInit) y lo ejecuta tras montar el DOM
  */
 async function loadFilialDynamicSection(htmlFileName, callbackInit = null) {
     const dynamicArea = document.getElementById('dynamic-content-area');
@@ -123,7 +122,6 @@ async function loadFilialDynamicSection(htmlFileName, callbackInit = null) {
             document.head.appendChild(link);
         }
 
-        // ¡CRUCIAL!: Si nos han pasado una función de inicialización, la despertamos aquí
         if (callbackInit && typeof callbackInit === 'function') {
             callbackInit();
         }

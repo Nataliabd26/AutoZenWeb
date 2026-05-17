@@ -1,6 +1,6 @@
 /**
  * Ubicación: src/Domain/Entities/Vehiculo.js
- * Descripción: Entidad del modelo de dominio para representar un Vehículo.
+ * Entidad del modelo de dominio para representar un Vehículo.
  */
 export class Vehiculo {
     /**
@@ -20,9 +20,7 @@ export class Vehiculo {
     }
 
     /**
-     * Ejemplo de lógica de dominio: calcular precio por X días
-     * @param {number} dias 
-     * @returns {number}
+     * calcular precio por X días
      */
     calcularPrecioTotal(dias) {
         return this.precio * dias;

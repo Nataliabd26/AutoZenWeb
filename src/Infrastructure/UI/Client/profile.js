@@ -6,20 +6,16 @@ import { UserController } from '../../Controllers/UserController.js';
 
 const userController = new UserController();
 
-/**
- * CARGA INICIAL DE DATOS
- */
 function loadUserData() {
     const user = userController.getCurrentUser();
     
     // 1. Verificación de sesión
     if (!user) {
-        // Salimos a la carpeta raíz de public para encontrar login.html
         window.location.href = '../login.html';
         return;
     }
 
-    // 2. Actualizar UI del Navbar (Saludo y Logout)
+    // 2. Actualizar navbar
     const userNameDisplay = document.getElementById('user-name-display');
     const btnLogout = document.getElementById('logout-btn');
 
@@ -44,7 +40,7 @@ function loadUserData() {
     Object.entries(fields).forEach(([id, value]) => {
         const element = document.getElementById(id);
         if (element) {
-            element.value = value || ''; // Evitamos "undefined" en los inputs
+            element.value = value || ''; 
         }
     });
 }
@@ -63,7 +59,7 @@ async function handleProfileUpdate(e) {
         dni: document.getElementById('dni').value
     };
 
-    // Gestión de contraseña (solo si el usuario escribe algo)
+    // Gestión de contraseña 
     const passwordInput = document.getElementById('password');
     if (passwordInput && passwordInput.value.trim() !== '') {
         updatedData.password = passwordInput.value.trim();
@@ -73,9 +69,7 @@ async function handleProfileUpdate(e) {
         const result = await userController.updateProfile(updatedData);
         
         if (result && result.success) {
-            // Si el controlador no redirige automáticamente, podemos mostrar un aviso
             console.log("Perfil actualizado con éxito");
-            // Nota: El controlador suele manejar la redirección a index.html?update=success
         } else {
             alert("Error al actualizar: " + (result.message || "Inténtalo de nuevo"));
         }

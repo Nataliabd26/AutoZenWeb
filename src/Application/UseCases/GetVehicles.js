@@ -7,7 +7,6 @@ export class GetVehicles {
     }
 
     async execute(idFilial = null) {
-        // Aquí se puede añadir lógica de negocio 
         return await this.vehicleRepository.getAll(idFilial);
     }
 }

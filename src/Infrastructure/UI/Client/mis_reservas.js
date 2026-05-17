@@ -9,10 +9,6 @@ import { ReservationRepository } from '../../Repositories/ReservationRepository.
 const userController = new UserController();
 const reservationRepository = new ReservationRepository();
 
-/**
- * CONFIGURACIÓN DE RUTA ABSOLUTA (Sincronizado con index.js)
- * Esto evita errores de niveles de carpetas en XAMPP.
- */
 const BASE_IMG_URL = window.location.origin + "/AutoZenWeb/AutoZenWeb/public/vehicles_images/";
 
 async function initMisReservas() {
@@ -54,8 +50,7 @@ async function initMisReservas() {
                 img.className = "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700";
                 
                 /**
-                 * ASIGNACIÓN DE IMAGEN CON RUTA ABSOLUTA
-                 * Extraemos solo el nombre del archivo (ej: 'ford_mondeo.jpg')
+                 * Extraemos solo el nombre del archivo 
                  */
                 const nombreEnBD = res.imagenRuta || res.Imagen || 'car.png';
                 const fileName = nombreEnBD.split(/[\\/]/).pop();
@@ -81,7 +76,7 @@ async function initMisReservas() {
                 const title = document.createElement('h3');
                 title.className = "font-black text-xl text-slate-900 group-hover:text-marine transition-colors";
                 
-                // Priorizamos el nombre completo si el JOIN lo trae, si no lo montamos
+                // Priorizamos el nombre completo 
                 title.textContent = res.MarcaModelo || `${res.Marca} ${res.Modelo}`;
 
                 const dates = document.createElement('p');
