@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 // Llamada al backend de PHP donde reside la lógica de la IA
-                const res = await fetch('api/routes/atencion/asistente.php', {
+                const res = await fetch('../../api/routes/atencion/asistente.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: text })
