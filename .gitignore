@@ -1,0 +1,8 @@
+# Archivos del sistema macOS
+.DS_Store
+**/.DS_Store
+
+# Dependencias y archivos temporales/locales
+api/routes/vendor/
+node_modules/
+*.log
